@@ -134,7 +134,7 @@ description: "中文說明。English description with trigger phrases."
 
 ## 玩家情境檢查（client-check）
 
-- 需要玩家點擊才能驗證的行為（選單）寫在 `verify/client/scenarios.json`，由 `verify/client/` 的測試客戶端執行；
+- 需要玩家操作才能驗證的行為（選單點擊、玩家下指令、聊天、挖方塊）寫在 `verify/client/scenarios.json`，由 `verify/client/` 的測試客戶端執行；
   客戶端的情境寫在 `verify/client/src/scenarios.rs`，只用 azalea 的高階 API，不手寫協定封包。
 - 伺服器以離線模式啟動（`online_mode = false`、`encryption = false`），只監聽 `127.0.0.1`。
 - 客戶端需要 nightly（`verify/client/rust-toolchain.toml` 固定日期）。nightly 自己的 `cargo` 在開發機上會卡住不動
@@ -142,6 +142,10 @@ description: "中文說明。English description with trigger phrases."
   （azalea 的 build script 靠它判斷是否 nightly）。不要直接在 `verify/client` 下 `cargo build`。
 - 目前只在 Windows x64 跑過，不在 CI 裡。技能文件的「Verification status」表要如實區分
   「測試客戶端跑過」與 `not run`。
+- 通用情境 `chat`：依序說出 `say` 的每一行（`/` 開頭是指令，`~40` 表示等 40 tick），收到的訊息印成 `CLIENT CHAT ...`。
+  情境可用 `output`（必須出現）、`absent`（不可出現）、`log`（伺服器記錄必須出現）、`rootToml`（`pumpkin.toml` 最上層設定）。
+- 重生點保護（預設半徑 16）會在事件之前擋下非 OP 的破壞；測方塊事件的情境要設 `spawn_protection = 0`。
+- 跑整套時把輸出存檔再篩選：失敗情境的完整記錄只印一次，被 `grep` 濾掉就沒了。
 - 物品 id 一律不寫 `minecraft:` 前綴：伺服器回報的 key 沒有前綴，`Inventory::count_item` 遇到有前綴的 id 會找不到。
 
 ## 評測（eval）

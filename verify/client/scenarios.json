@@ -395,6 +395,100 @@
         "event-order observed: hi ABCD",
         "event-order edit by observer refused: true"
       ]
+    },
+    {
+      "id": "scheduler-countdown",
+      "skills": [
+        "pumpkin-scheduler"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-scheduler/assets/template"
+        }
+      ],
+      "client": "chat",
+      "say": [
+        "/countdown start 3",
+        "/countdown start 5",
+        "~100",
+        "/countdown stop"
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT Counting down from 3\\.$",
+        "^CLIENT CHAT 3$",
+        "^CLIENT CHAT 2$",
+        "^CLIENT CHAT 1$",
+        "^CLIENT CHAT Go!$",
+        "^CLIENT CHAT Could not parse command: A countdown is already running\\.$",
+        "^CLIENT CHAT Could not parse command: No countdown is running\\.$"
+      ],
+      "absent": [
+        "^CLIENT CHAT [045]$"
+      ],
+      "log": [
+        "INFO tip sent to probe"
+      ]
+    },
+    {
+      "id": "scheduler-stop",
+      "skills": [
+        "pumpkin-scheduler"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-scheduler/assets/template"
+        }
+      ],
+      "client": "chat",
+      "say": [
+        "/countdown start 30",
+        "~40",
+        "/countdown stop",
+        "~100",
+        "/countdown start 2",
+        "~80"
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT 30$",
+        "^CLIENT CHAT Countdown stopped\\.$",
+        "^CLIENT CHAT 2$",
+        "^CLIENT CHAT Go!$"
+      ],
+      "absent": [
+        "^CLIENT CHAT (2[0-5]|1\\d)$"
+      ]
+    },
+    {
+      "id": "scheduler-restart",
+      "skills": [
+        "pumpkin-scheduler"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-scheduler/assets/template"
+        }
+      ],
+      "client": "chat",
+      "say": [
+        "/countdown start 2",
+        "~60",
+        "/countdown start 9",
+        "~20",
+        "/countdown stop",
+        "~40"
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT Go!$",
+        "^CLIENT CHAT 9$",
+        "^CLIENT CHAT 8$",
+        "^CLIENT CHAT Countdown stopped\\.$"
+      ],
+      "absent": [
+        "^CLIENT CHAT [345]$"
+      ]
     }
   ]
 }

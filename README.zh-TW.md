@@ -36,8 +36,11 @@ GitHub Copilot、Gemini CLI 等）。
 |---|---|
 | [`pumpkin-project-setup`](skills/pumpkin-project-setup/SKILL.md) | 能編譯、能載入的最小插件專案；載入失敗的症狀、原因與修法對照表；從 0.2.x API 升級的說明 |
 | [`pumpkin-menu-gui`](skills/pumpkin-menu-gui/SKILL.md) | 用箱子介面做按鈕選單（商店、分頁、確認對話框）：只處理自己的選單、按鈕拿不走、不會重複扣款 |
+| [`pumpkin-commands`](skills/pumpkin-commands/SKILL.md) | 指令：子指令、別名、有型別與選填的參數、自動補全、各子指令的權限 |
+| [`pumpkin-events`](skills/pumpkin-events/SKILL.md) | 事件處理器：修改、取消或觀察事件（聊天、加入、破壞方塊），以及處理器實際的執行順序 |
+| [`pumpkin-scheduler`](skills/pumpkin-scheduler/SKILL.md) | 延遲與重複執行的任務：能取消、不重複啟動、不殘留 |
 
-後續規劃的技能（選單、指令、事件、資料儲存、沙箱權限）通過同樣的驗證後才會列在這裡。
+後續規劃的技能（資料儲存、沙箱權限）通過同樣的驗證後才會列在這裡。
 
 ## 安裝
 
@@ -68,7 +71,7 @@ cargo build --release
 | 靜態 | `node scripts/check-skills.mjs` | registry 與資料夾一致、frontmatter、版本與 `targets.json` 一致、Rust 程式碼區塊是範本的節錄、技能沒有引用資料夾外的檔案 |
 | 編譯 | `node scripts/compile-templates.mjs` | 每個範本以 WebAssembly 目標做 release 編譯，警告視為錯誤，相依套件版本鎖定 |
 | 實機 | `node scripts/runtime-check.mjs` | 下載固定版本的伺服器（核對 SHA-256），在只監聽本機的測試伺服器載入編譯好的插件，並從記錄檔判定結果 |
-| 玩家（僅本機） | `node scripts/client-check.mjs` | 測試客戶端連上測試伺服器，開選單並點擊：購買、把按鈕拉出來、比選單切換更快地點擊。客戶端需要 nightly Rust，所以不在 CI 裡 |
+| 玩家（僅本機） | `node scripts/client-check.mjs` | 測試客戶端連上測試伺服器實際操作：點選單、在聊天下指令、發言、挖方塊。客戶端需要 nightly Rust，所以不在 CI 裡 |
 
 實機檢查不看結束碼：插件載入失敗時 Pumpkin 伺服器照常啟動，結束碼仍是 0。其中一個情境是對照組，
 故意放入壞掉的 `.wasm`，檢查器必須把它判定為失敗。

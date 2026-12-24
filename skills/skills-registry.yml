@@ -1,4 +1,4 @@
-version: "0.3.0"
+version: "0.4.0"
 updated: "2026-12-24"
 description: "Pumpkin Plugin Skills 技能索引：Pumpkin（Rust 寫的 Minecraft 伺服器）WebAssembly 插件開發 / Skill index for WebAssembly plugins of Pumpkin, the Minecraft server written in Rust"
 
@@ -151,3 +151,35 @@ skills:
       - "event listener"
       - "EventPriority"
       - "register_event_handler"
+
+  - id: pumpkin-scheduler
+    version: "1.0.0"
+    status: active
+    category: scheduler
+    description: "排程延遲與重複執行的任務（倒數、定時公告、延後提示），能取消、不重複啟動、不殘留 / Schedule delayed and repeating tasks (countdown, periodic announcement, delayed tip) that can be cancelled, do not start twice and do not linger"
+    skill_file: pumpkin-scheduler/SKILL.md
+    examples_file: pumpkin-scheduler/examples.md
+    templates: [pumpkin-scheduler/assets/template]
+    inputs:
+      - name: tasks
+        description: "要延後或定期做什麼、間隔多少 tick、何時結束"
+        required: true
+    outputs:
+      - name: "src/countdown.rs"
+        description: "可啟動、可停止、會自行結束的重複任務"
+      - name: "src/tip.rs"
+        description: "玩家加入後延遲執行一次的任務"
+      - name: "src/lib.rs"
+        description: "指令與事件註冊"
+    tags: [pumpkin, rust, wasm, scheduler, task, timer]
+    trigger_keywords:
+      - "排程任務"
+      - "延遲執行"
+      - "重複任務"
+      - "倒數計時"
+      - "定時公告"
+      - "schedule task"
+      - "delayed task"
+      - "repeating task"
+      - "countdown timer"
+      - "schedule_repeating_task"

@@ -3,6 +3,27 @@
 Notable changes to the skills and their verification. Versions of the skill collection are the
 `version` of `skills/skills-registry.yml`.
 
+## 0.4.0 - 2026-12-24
+
+### Added
+
+- Skill `pumpkin-commands` 1.0.0: a `/points` template with subcommands, an alias, typed and optional
+  arguments, suggestions and a per-subcommand permission.
+- Skill `pumpkin-events` 1.0.0: a template that filters and rewrites chat, replaces the join message
+  and protects a block type. Fixture `event-order` shows that handlers run in registration order
+  whatever their priority.
+- Skill `pumpkin-scheduler` 1.0.0: a chat countdown (repeating task that cancels itself, can be
+  stopped) and a delayed tip after joining.
+- Test client: a `chat` scenario (says lines, prints every answer, `~N` waits N ticks) and a `mine`
+  scenario. Player scenarios can expect server log lines, forbid client lines and set top-level
+  server settings. Thirteen new player scenarios and three runtime scenarios.
+
+### Changed
+
+- Evaluation: Claude Code's own skills and plugins no longer count as contamination (they must be
+  equal across runs instead); both conditions may read the web; a stand-in folder for `.cargo/`.
+  Two trial runs are recorded in `eval/RESULTS.md`; there is no result yet.
+
 ## 0.3.0 - 2026-12-24
 
 ### Added

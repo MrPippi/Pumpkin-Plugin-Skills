@@ -32,11 +32,18 @@ pub async fn run(bot: &Client, scenario: &str, lines: &[String]) -> Outcome<()> 
             bot.wait_ticks(20).await;
             Ok(())
         }
-        // Says each line (a command starts with `/`); the answers are printed by the chat handler
+        // Says each line (a command starts with `/`, `~40` waits 40 ticks); the answers are printed by the chat handler
         "chat" => {
             for line in lines {
-                bot.chat(line.as_str());
-                bot.wait_ticks(ANSWER_TICKS).await;
+                // `~40` waits 40 ticks without saying anything
+                match line.strip_prefix('~').map(str::parse::<usize>) {
+                    Some(Ok(ticks)) => bot.wait_ticks(ticks).await,
+                    Some(Err(_)) => return fail(format!("{line} is not a wait in ticks")),
+                    None => {
+                        bot.chat(line.as_str());
+                        bot.wait_ticks(ANSWER_TICKS).await;
+                    }
+                }
             }
             Ok(())
         }

@@ -237,6 +237,31 @@
           "my-events 0\\.1\\.0 loaded"
         ]
       }
+    },
+    {
+      "id": "scheduler-load",
+      "skills": [
+        "pumpkin-scheduler"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-scheduler/assets/template"
+        }
+      ],
+      "commands": [
+        "plugins",
+        "countdown stop"
+      ],
+      "expect": {
+        "verdict": "pass",
+        "plugins": [
+          "my-scheduler"
+        ],
+        "log": [
+          "my-scheduler 0\\.1\\.0 loaded",
+          "Could not parse command: No countdown is running\\."
+        ]
+      }
     }
   ]
 }
