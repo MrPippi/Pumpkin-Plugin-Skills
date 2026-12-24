@@ -51,6 +51,8 @@ jobs:
           rustup toolchain install "$channel" --profile minimal
           rustup default "$channel"
           rustup target add "$(node -p "require('./targets.json').rust.target")"
+          # Target of the fixture that is built with the previous API on purpose
+          rustup target add "$(node -p "require('./targets.json').legacy.rust.target")"
 
       - name: Cache Cargo
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -59,7 +61,7 @@ jobs:
             ~/.cargo/registry
             ~/.cargo/git
             .cache/cargo-target
-          key: cargo-${{ runner.os }}-${{ hashFiles('targets.json', 'skills/**/Cargo.lock') }}
+          key: cargo-${{ runner.os }}-${{ hashFiles('targets.json', 'skills/**/Cargo.lock', 'verify/fixtures/**/Cargo.lock') }}
 
       # The script checks the SHA-256 of a cached binary again before running it
       - name: Cache Pumpkin server

@@ -44,6 +44,13 @@ export function targetsProblems(targets) {
     problems.push(`pluginApi.requirement "${targets.pluginApi.requirement}" must pin one version, like "=1.2.3"`);
   }
   if (!/^\d+\.\d+$/.test(targets.rust.minimum)) problems.push(`rust.minimum "${targets.rust.minimum}" must look like "1.97"`);
+  const legacy = targets.legacy;
+  if (legacy) {
+    if (!/^=\d+\.\d+\.\d+$/.test(legacy.pluginApi?.requirement ?? '')) problems.push('legacy.pluginApi.requirement must pin one version');
+    if (legacy.pluginApi?.requirement === targets.pluginApi.requirement) problems.push('legacy.pluginApi.requirement equals the current requirement');
+    if (typeof legacy.rust?.target !== 'string' || !legacy.rust.target) problems.push('legacy.rust.target must be a non-empty string');
+    if (!Array.isArray(legacy.usedBy) || !legacy.usedBy.length) problems.push('legacy.usedBy must list the fixtures that use it');
+  }
   const servers = Object.entries(targets.server ?? {});
   if (!servers.length) problems.push('server must list at least one platform');
   for (const [platform, server] of servers) {
@@ -51,6 +58,19 @@ export function targetsProblems(targets) {
     if (!/^[0-9a-f]{64}$/.test(server?.sha256 ?? '')) problems.push(`server.${platform}.sha256 is not a lowercase SHA-256`);
   }
   return problems;
+}
+
+/**
+ * The targets a folder is held to: the legacy versions for the folders targets.json lists in
+ * `legacy.usedBy`, the current ones for everything else.
+ */
+export function targetsFor(targets, repoPath) {
+  if (!targets.legacy?.usedBy?.includes(repoPath)) return targets;
+  return {
+    ...targets,
+    pluginApi: { ...targets.pluginApi, requirement: targets.legacy.pluginApi.requirement },
+    rust: { ...targets.rust, target: targets.legacy.rust.target },
+  };
 }
 
 /** Reads and validates targets.json; throws when it is malformed. */

@@ -3,7 +3,7 @@
  * Loads the compiled templates into a real Pumpkin server and checks what the server says.
  *
  *   node scripts/compile-templates.mjs
- *   node scripts/runtime-check.mjs [scenario ...]
+ *   node scripts/runtime-check.mjs [--logs] [scenario ...]      --logs prints every server log, not only those of failed scenarios
  *
  * The server binary is the one targets.json pins for this platform; it is downloaded once into
  * .cache/server/ and its SHA-256 is checked. Each scenario in verify/runtime/scenarios.json
@@ -20,7 +20,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { CACHE_DIR, REPO_ROOT, readTargets, readText, rel } from './lib/repo.mjs';
 import { readRegistry } from './lib/registry.mjs';
-import { listTemplates } from './lib/templates.mjs';
+import { listFixtures, listTemplates } from './lib/templates.mjs';
 import { downloadServer, freePort, pinnedServer, runServer, serverConfig } from './lib/pumpkin-server.mjs';
 import { judge } from './lib/server-log.mjs';
 
@@ -48,28 +48,29 @@ function loadScenarios(only, registry) {
   return scenarios.filter((s) => only.length === 0 || only.includes(s.id));
 }
 
-/** Puts a scenario's plugins into `pluginsDir`: a compiled template, or a file with the given text. */
-function installPlugins(scenario, templates, pluginsDir) {
+/** Puts a scenario's plugins into `pluginsDir`: a compiled template or fixture, or a file with the given text. */
+function installPlugins(scenario, projects, pluginsDir) {
   fs.mkdirSync(pluginsDir, { recursive: true });
   for (const plugin of scenario.plugins) {
-    if (plugin.template) {
-      const template = templates.find((t) => t.id === plugin.template);
-      if (!template) throw new Error(`${scenario.id}: "${plugin.template}" is not a template in the registry`);
-      if (!fs.existsSync(template.wasm)) throw new Error(`${rel(template.wasm)} is missing. Run: node scripts/compile-templates.mjs`);
-      fs.copyFileSync(template.wasm, path.join(pluginsDir, path.basename(template.wasm)));
+    if (plugin.template || plugin.fixture) {
+      const [kind, id] = plugin.template ? ['templates', plugin.template] : ['fixtures', plugin.fixture];
+      const built = projects[kind].find((p) => p.id === id);
+      if (!built) throw new Error(`${scenario.id}: "${id}" is not one of the ${kind} (${projects[kind].map((p) => p.id).join(', ')})`);
+      if (!fs.existsSync(built.wasm)) throw new Error(`${rel(built.wasm)} is missing. Run: node scripts/compile-templates.mjs`);
+      fs.copyFileSync(built.wasm, path.join(pluginsDir, path.basename(built.wasm)));
     } else if (PLUGIN_FILE.test(plugin.file ?? '') && typeof plugin.text === 'string') {
       fs.writeFileSync(path.join(pluginsDir, plugin.file), plugin.text);
     } else {
-      throw new Error(`${scenario.id}: a plugin is {"template": "<registry path>"} or {"file": "<name>.wasm", "text": "<content>"}`);
+      throw new Error(`${scenario.id}: a plugin is {"template": "<registry path>"}, {"fixture": "<folder in verify/fixtures>"} or {"file": "<name>.wasm", "text": "<content>"}`);
     }
   }
 }
 
-async function runScenario(scenario, templates, binary) {
+async function runScenario(scenario, projects, binary) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), `pumpkin-runtime-${scenario.id}-`));
   try {
-    installPlugins(scenario, templates, path.join(dir, 'plugins'));
-    fs.writeFileSync(path.join(dir, 'pumpkin.toml'), serverConfig(await freePort()));
+    installPlugins(scenario, projects, path.join(dir, 'plugins'));
+    fs.writeFileSync(path.join(dir, 'pumpkin.toml'), serverConfig(await freePort()) + (scenario.pumpkinToml ? `\n${scenario.pumpkinToml}` : ''));
     const run = await runServer(binary, dir, scenario.commands ?? []);
     return { scenario, run, ...judge(run, scenario.expect) };
   } finally {
@@ -77,7 +78,7 @@ async function runScenario(scenario, templates, binary) {
   }
 }
 
-function report(server, results) {
+function report(server, results, allLogs) {
   const lines = [];
   for (const r of results) {
     const control = r.scenario.expect.verdict === 'fail';
@@ -88,7 +89,7 @@ function report(server, results) {
   }
   console.log(`\n${server}\n${lines.join('\n')}`);
 
-  for (const r of results.filter((x) => !x.ok)) {
+  for (const r of results.filter((x) => allLogs || !x.ok)) {
     console.log(`\n----- server log of ${r.scenario.id} -----\n${r.run.lines.join('\n')}\n----- end of log -----`);
   }
 
@@ -105,17 +106,18 @@ async function main() {
   const targets = readTargets();
   pinnedServer(targets); // fails here, before any download, on a platform without a pinned server
   const registry = readRegistry();
-  const scenarios = loadScenarios(process.argv.slice(2), registry);
-  const templates = listTemplates(registry, targets.rust.target);
+  const args = process.argv.slice(2);
+  const scenarios = loadScenarios(args.filter((arg) => arg !== '--logs'), registry);
+  const projects = { templates: listTemplates(registry, targets), fixtures: listFixtures(targets) };
 
   const binary = await downloadServer(targets, path.join(CACHE_DIR, 'server', targets.pumpkin.release));
   const server = `Pumpkin ${targets.pumpkin.release} (${rel(binary)}, SHA-256 verified)`;
   const results = [];
   for (const scenario of scenarios) {
     console.log(`running ${scenario.id} ...`);
-    results.push(await runScenario(scenario, templates, binary));
+    results.push(await runScenario(scenario, projects, binary));
   }
-  report(server, results);
+  report(server, results, args.includes('--logs'));
   if (results.some((r) => !r.ok)) process.exit(1);
 }
 

@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
- * Builds every Cargo template the registry lists, in release mode for the target in
- * targets.json, with warnings as errors.
+ * Builds every Cargo template the registry lists and every test fixture in verify/fixtures/,
+ * in release mode for the target in targets.json, with warnings as errors.
  *
- *   node scripts/compile-templates.mjs [template ...]
+ *   node scripts/compile-templates.mjs [template or fixture ...]
  *
  * Templates are independent projects (no workspace); they are built one by one into the shared
  * target directory .cache/cargo-target so their dependencies compile once. `--locked` makes a
@@ -15,7 +15,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import { readTargets, rel } from './lib/repo.mjs';
 import { readRegistry } from './lib/registry.mjs';
-import { listTemplates, TARGET_DIR } from './lib/templates.mjs';
+import { listFixtures, listTemplates, TARGET_DIR } from './lib/templates.mjs';
 
 const WASM_MAGIC = Buffer.from([0x00, 0x61, 0x73, 0x6d]);
 
@@ -32,7 +32,7 @@ const versionAtLeast = (version, minimum) => {
 };
 
 /** Fails early, with the fix, when the toolchain cannot build the templates. */
-function checkToolchain(rust) {
+function checkToolchain(rust, needed) {
   const rustc = capture('rustc', ['--version']);
   const version = rustc.match(/^rustc (\d+\.\d+)\.\d+/)?.[1];
   if (!version) throw new Error(`cannot read the Rust version from "${rustc}"`);
@@ -40,14 +40,13 @@ function checkToolchain(rust) {
     throw new Error(`${rustc} is older than Rust ${rust.minimum}, the minimum in targets.json. Run: rustup update ${rust.channel}`);
   }
   const installed = capture('rustup', ['target', 'list', '--installed']).split(/\r?\n/);
-  if (!installed.includes(rust.target)) {
-    throw new Error(`Rust target ${rust.target} is not installed. Run: rustup target add ${rust.target}`);
-  }
+  const missing = needed.filter((target) => !installed.includes(target));
+  if (missing.length) throw new Error(`Rust target ${missing.join(', ')} is not installed. Run: rustup target add ${missing.join(' ')}`);
   return rustc;
 }
 
-function build(template, target) {
-  const args = ['build', '--release', '--locked', '--target', target];
+function build(template) {
+  const args = ['build', '--release', '--locked', '--target', template.target];
   const result = spawnSync('cargo', args, {
     cwd: template.dir,
     stdio: 'inherit',
@@ -66,16 +65,17 @@ function build(template, target) {
 function main() {
   const targets = readTargets();
   const only = process.argv.slice(2);
-  const all = listTemplates(readRegistry(), targets.rust.target);
+  const all = [...listTemplates(readRegistry(), targets), ...listFixtures(targets).map((f) => ({ ...f, id: `fixture:${f.id}` }))];
   const unknown = only.filter((id) => !all.some((t) => t.id === id));
   if (unknown.length) throw new Error(`Unknown template(s): ${unknown.join(', ')}. Known: ${all.map((t) => t.id).join(', ')}`);
   const templates = all.filter((t) => only.length === 0 || only.includes(t.id));
   if (!templates.length) throw new Error('The registry lists no templates');
 
-  console.log(`${checkToolchain(targets.rust)}, target ${targets.rust.target}, warnings are errors`);
+  const needed = [...new Set(templates.map((t) => t.target))];
+  console.log(`${checkToolchain(targets.rust, needed)}, target ${needed.join(', ')}, warnings are errors`);
   const results = templates.map((template) => {
-    console.log(`\n== ${template.id} (${template.package})`);
-    return { template, error: build(template, targets.rust.target) };
+    console.log(`\n== ${template.id} (${template.package}, ${template.target})`);
+    return { template, error: build(template) };
   });
 
   console.log('');

@@ -16,7 +16,8 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { REGISTRY_PATH, REPO_ROOT, SKILLS_DIR, TARGETS_PATH, readTargets, readText, rel } from './lib/repo.mjs';
+import { REGISTRY_PATH, REPO_ROOT, SKILLS_DIR, TARGETS_PATH, readTargets, readText, rel, targetsFor } from './lib/repo.mjs';
+import { FIXTURES_DIR } from './lib/templates.mjs';
 import { readRegistry } from './lib/registry.mjs';
 import { CJK, fencedBlocks, headings, isContiguousExcerpt, linkTargets, sectionRange, splitFrontmatter, withoutCode } from './lib/markdown.mjs';
 import { versionMismatches } from './lib/versions.mjs';
@@ -163,7 +164,11 @@ function checkSelfContained(skillDir, file, text) {
 }
 
 function checkTemplate(skill, template, targets) {
-  const dir = path.join(SKILLS_DIR, ...template.split('/'));
+  checkCargoProject(path.join(SKILLS_DIR, ...template.split('/')), targets);
+}
+
+/** A template or fixture: an independent Cargo project pinned to the versions in `targets`. */
+function checkCargoProject(dir, targets) {
   const manifestPath = path.join(dir, 'Cargo.toml');
   const required = ['Cargo.toml', 'Cargo.lock', '.cargo/config.toml', 'src/lib.rs'];
   const missing = required.filter((name) => !fs.existsSync(path.join(dir, ...name.split('/'))));
@@ -174,7 +179,8 @@ function checkTemplate(skill, template, targets) {
   const escaped = targets.pluginApi.crate.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const dependency = manifest.match(new RegExp(`^${escaped}\\s*=\\s*"([^"]+)"`, 'm'));
   if (!dependency) problem(manifestPath, `must depend on ${targets.pluginApi.crate} = "${targets.pluginApi.requirement}"`);
-  if (!/^rust-version\s*=/m.test(manifest)) problem(manifestPath, `must set rust-version = "${targets.rust.minimum}"`);
+  else if (dependency[1] !== targets.pluginApi.requirement) problem(manifestPath, `${targets.pluginApi.crate} must be "${targets.pluginApi.requirement}", not "${dependency[1]}"`);
+  if (dir.startsWith(SKILLS_DIR) && !/^rust-version\s*=/m.test(manifest)) problem(manifestPath, `must set rust-version = "${targets.rust.minimum}"`);
   if (!/^crate-type\s*=\s*\["cdylib"\]/m.test(manifest)) problem(manifestPath, 'must build a cdylib (crate-type = ["cdylib"])');
   if (/^\[workspace\b/m.test(manifest) || /\bworkspace\s*=\s*true\b/.test(manifest)) problem(manifestPath, 'a template is not part of a workspace');
   if (/\bpath\s*=/.test(manifest.replace(/^\[lib\][\s\S]*?(?=^\[|(?![\s\S]))/m, ''))) problem(manifestPath, 'path dependencies do not exist once the template is copied');
@@ -243,6 +249,29 @@ function checkPinnedActions(file) {
   });
 }
 
+/**
+ * Test plugins in verify/fixtures/ follow the current versions too. The only exception is a
+ * fixture that targets.json names in `legacy.usedBy`: it must use exactly the legacy versions.
+ */
+function checkFixtures(targets) {
+  const names = fs.existsSync(FIXTURES_DIR)
+    ? fs.readdirSync(FIXTURES_DIR, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name)
+    : [];
+  for (const used of targets.legacy?.usedBy ?? []) {
+    const match = used.match(/^verify\/fixtures\/([\w-]+)$/);
+    if (!match || !names.includes(match[1])) problem(TARGETS_PATH, `legacy.usedBy "${used}" is not a folder in verify/fixtures/`);
+  }
+  for (const name of names) {
+    const dir = path.join(FIXTURES_DIR, name);
+    const held = targetsFor(targets, `verify/fixtures/${name}`);
+    checkCargoProject(dir, held);
+    for (const file of filesUnder(dir)) {
+      const versioned = VERSIONED_EXTENSIONS.includes(path.extname(file)) && path.basename(file) !== 'Cargo.lock';
+      if (versioned) checkVersions(file, held);
+    }
+  }
+}
+
 function checkRepositoryVersions(targets) {
   const workflows = path.join(REPO_ROOT, '.github', 'workflows');
   const files = [
@@ -262,6 +291,7 @@ function main() {
   checkRegistryHeader(registry);
   const skills = checkRegistryAgainstFolders(registry);
   for (const skill of skills) checkSkill(skill, targets);
+  checkFixtures(targets);
   checkRepositoryVersions(targets);
 
   for (const warning of warnings) console.log(`warning: ${warning}`);
