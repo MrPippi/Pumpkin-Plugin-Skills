@@ -14,6 +14,12 @@
     "minimum": "1.97",
     "target": "wasm32-wasip3"
   },
+  "legacy": {
+    "$comment": "A deliberately old API, only for the fixtures listed in usedBy: the server must refuse what they build. Nothing else may use these versions.",
+    "pluginApi": { "requirement": "=0.2.1" },
+    "rust": { "target": "wasm32-wasip2" },
+    "usedBy": ["verify/fixtures/old-api"]
+  },
   "server": {
     "linux-x64": {
       "asset": "pumpkin-X64-Linux",
