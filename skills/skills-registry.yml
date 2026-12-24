@@ -1,4 +1,4 @@
-version: "0.1.0"
+version: "0.2.0"
 updated: "2026-12-24"
 description: "Pumpkin Plugin Skills 技能索引：Pumpkin（Rust 寫的 Minecraft 伺服器）WebAssembly 插件開發 / Skill index for WebAssembly plugins of Pumpkin, the Minecraft server written in Rust"
 
@@ -6,7 +6,7 @@ description: "Pumpkin Plugin Skills 技能索引：Pumpkin（Rust 寫的 Minecra
 # A skill is listed here only once its folder, template and checks exist.
 skills:
   - id: pumpkin-project-setup
-    version: "1.0.0"
+    version: "1.1.0"
     status: active
     category: project
     description: "建立能編譯、能被 Pumpkin 載入的最小 Rust 插件專案（wasm 元件），並排查載入失敗與舊版升級 / Scaffold a minimal Rust plugin that compiles to a WebAssembly component and loads on Pumpkin; diagnose load failures and upgrade from the previous API"

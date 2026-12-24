@@ -104,8 +104,14 @@ Request: "My plugin must write a file; the server runs as a service."
 1. Declare the permission in the metadata instead of an empty list, for example
    `permissions: vec!["fs.write.data".into()]` (`fs.write.data` includes reading).
 2. A server with a terminal asks the operator once. A service, container or CI job has no terminal:
-   the server logs `No interactive console to confirm permissions` and skips the plugin, again with a
-   normal start and exit code 0.
+   the server logs the two warnings below and skips the plugin, again with a normal start and exit
+   code 0.
+
+```text
+WARN No interactive console to confirm permissions for plugin "my-plugin"; pre-approve them with `allowed_permissions` in `[plugins.overrides."my-plugin"]`
+WARN Permission denied for plugin "my-plugin", skipping loading.
+```
+
 3. Pre-approve it in `pumpkin.toml`, under the plugin's name:
 
 ```toml
@@ -116,4 +122,5 @@ allowed_permissions = ["fs.write.data"]
 4. Use dots. `fs:write:data` is not a permission name; the server compares names literally and
    ignores it.
 
-This example is taken from the server source and configuration; the checks of this skill do not run it.
+Each step of this example is run on a real server by the checks of this skill: denied without the
+entry, loaded with it, and still denied with the colon spelling.

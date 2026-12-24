@@ -3,6 +3,23 @@
 Notable changes to the skills and their verification. Versions of the skill collection are the
 `version` of `skills/skills-registry.yml`.
 
+## 0.2.0 - 2026-12-24
+
+### Added
+
+- Runtime check on Windows x64 (a second pinned server binary in `targets.json`).
+- Test fixtures in `verify/fixtures/` and five scenarios: a plugin built with the previous API is
+  refused, an `on_load` error is reported, a permission without pre-approval is denied, a pre-approved
+  permission loads, and a permission written with colons is still denied.
+- `check-skills.mjs` checks the fixtures and that workflows pin actions to a commit SHA.
+- Dependabot for the pinned actions.
+
+### Changed
+
+- `pumpkin-project-setup` 1.1.0: the load failure table now quotes messages seen on a real server for
+  the three cases above.
+- Workflow actions are pinned to full commit SHAs.
+
 ## 0.1.0 - 2026-12-24
 
 First version, for Pumpkin `0.3.0+26.4-26.70`.

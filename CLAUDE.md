@@ -27,7 +27,9 @@ Pumpkin-Plugin-Skills/
 │       ├── SKILL.md
 │       ├── examples.md           ← 至少 2 個情境
 │       └── assets/template/      ← 可獨立編譯的 Cargo 專案（Cargo.toml、Cargo.lock、.cargo/config.toml、src/）
-├── verify/runtime/scenarios.json ← 實機情境
+├── verify/
+│   ├── runtime/scenarios.json    ← 實機情境
+│   └── fixtures/<name>/          ← 測試用插件（故意寫壞或用舊版 API），是獨立 Cargo 專案，不屬於任何技能
 ├── scripts/                      ← Node.js .mjs，不加 npm 套件
 │   ├── check-skills.mjs          ← 靜態檢查
 │   ├── compile-templates.mjs     ← 編譯範本
@@ -52,6 +54,9 @@ Pumpkin-Plugin-Skills/
 
 升級版本時：先改 `targets.json`（含伺服器執行檔的 SHA-256），再改範本、文件，三個腳本全部通過才算完成。
 文件中刻意提到其他版本的那一行（例如升級說明）在行內加 `<!-- not-current -->`，檢查會略過該行。
+
+`verify/fixtures/old-api` 刻意鎖定舊版（`targets.json` 的 `legacy`：API `=0.2.1`、目標 `wasm32-wasip2`），用來驗證伺服器會拒絕舊插件。 <!-- not-current -->
+只有 `legacy.usedBy` 列出的資料夾可以用舊版，而且必須剛好是 `legacy` 的版本；其他素材與範本一律照目前版本檢查。
 
 ## 常用指令
 
@@ -108,6 +113,7 @@ description: "中文說明。English description with trigger phrases."
    `skill_file`、`examples_file`、`templates`、`inputs`、`outputs`、`tags`、`trigger_keywords`）。
    版面規則見 `scripts/lib/registry.mjs` 開頭；觸發關鍵字不可與其他技能重複。
 4. 在 `verify/runtime/scenarios.json` 加至少一個情境，驗證範本在真的伺服器上的行為。
+   需要「故意失敗」的插件時放 `verify/fixtures/<name>/`，不可放技能的 `assets/`（那會跟著技能安裝到使用者的專案）。
 5. 三個腳本都通過後，更新兩份 README 的技能表、`CHANGELOG.md`，並把 registry 的 `version`、`updated` 往上調。
 
 ## 實機檢查的設計

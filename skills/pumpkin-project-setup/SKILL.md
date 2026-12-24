@@ -174,11 +174,11 @@ and were not reproduced; the others were seen on a real server.
 |---|---|---|
 | `Failed to load plugin from "./plugins/x.wasm": ...` and the plugin is missing from `plugins` | The file is not a loadable plugin; the text after the colon says why (next rows). | See the matching row. |
 | `... Failed to load plugin as component: magic header not detected ...` | The file is not WebAssembly at all: truncated or corrupted copy, or another file renamed to `.wasm`. | Rebuild with the target above and copy the file from `target/wasm32-wasip3/release/`. |
-| `... Plugin is built against an unsupported version of the API: <n>` | Built with a `pumpkin-plugin-api` release this server does not accept, for example 0.2.x (which reports `0.1.0`, per the source). | Set the dependency to the version in the table above, fix the code (next section), rebuild. |
+| `... Plugin is built against an unsupported version of the API: 0.1.0` (or another number) | Built with a `pumpkin-plugin-api` release this server does not accept. A 0.2.x build reports `0.1.0`: the number is the interface version, not the crate version. | Set the dependency to the version in the table above, fix the code (next section), rebuild. |
 | `... Could not identify the plugin API version (does not export pumpkin:plugin/metadata?)` (not run) | `register_plugin!` is missing, or the crate is not a `cdylib`. | Add the macro call and `crate-type = ["cdylib"]`. |
 | `... built against a different iteration of the API` (not run) | Imports do not match the server, for example a canary server with a release API crate. | Use the server release that matches the API crate. |
-| `Failed to initialize plugin <name>: Initialization failed: <text>` (not run) | `on_load` returned `Err(<text>)`. | Fix the cause; the text is the plugin's own error. |
-| `No interactive console to confirm permissions for plugin "<name>"` followed by `Permission denied for plugin "<name>", skipping loading.` (not run) | `permissions` is not empty and the server has no terminal to ask on (service, container, CI). | Pre-approve in `pumpkin.toml`, see below. |
+| `Failed to initialize plugin <name>: Initialization failed: <text>` | `on_load` returned `Err(<text>)`. `on_unload` has already run when this line appears. | Fix the cause; the text is the plugin's own error. |
+| `No interactive console to confirm permissions for plugin "<name>"; pre-approve them ...` followed by `Permission denied for plugin "<name>", skipping loading.` (both are `WARN`, not `ERROR`) | `permissions` is not empty and the server has no terminal to ask on (service, container, CI), or the pre-approval does not name the permission exactly. | Pre-approve in `pumpkin.toml`, see below. |
 | `Plugin "<name>": name <name> is reserved by the server` or `... contains ':'` (not run) | Invalid plugin name. | Rename the package. |
 | A second file is skipped with `another file declares the name` (not run) | Two files in `plugins/` declare the same name, usually an old build under another file name. | Delete the old file. |
 | No log line about the plugin at all | The file is not directly in `plugins/` of the server's working directory, does not end in `.wasm`, or `[plugins] enabled = false`. | Move the file; check `pumpkin.toml`. |
@@ -187,19 +187,23 @@ and were not reproduced; the others were seen on a real server.
 
 Pre-approving permissions for a server without an interactive console, in `pumpkin.toml` (the file only
 needs the keys that differ from the defaults). Permission names use dots and are compared literally;
-`fs:read:data` is not a permission and has no effect:
+`fs:read:data` is not a permission: with it the plugin is still denied.
 
 ```toml
 [plugins.overrides.my-plugin]
 allowed_permissions = ["fs.read.data", "fs.write.data"]
 ```
 
+An approved plugin logs `Plugin "<name>" uses the following permissions: [...]` after `Loaded ...`.
+`context.get_data_folder()` then returns the path as the plugin sees it (`data`); on disk it is
+`plugins/data/<name>/` under the server's working directory.
+
 ## Upgrading from 0.2.x
 
 A plugin built with 0.2.x is refused by this server (`unsupported version of the API`), so upgrading
 means rebuilding. Compared from the published sources of `pumpkin-plugin-api` 0.2.1 and 0.3.0. <!-- not-current -->
-Only the lifecycle part is compiled and run by this skill's checks; the other rows are read from the
-crate source and marked "source only".
+The refusal of a 0.2.x build and the lifecycle part are compiled and run by this skill's checks; the
+other rows are read from the crate source and marked "source only".
 
 1. `Cargo.toml`: set `pumpkin-plugin-api = "=0.3.0"` and keep `tracing` as a direct dependency.
 2. Build for `wasm32-wasip3` (`.cargo/config.toml` above).
