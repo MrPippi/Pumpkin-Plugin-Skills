@@ -1,0 +1,15 @@
+# Build output and downloads of the verification scripts (scripts/)
+/.cache/
+
+# Cargo build output of a template built in place
+target/
+
+# Node
+node_modules/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.log

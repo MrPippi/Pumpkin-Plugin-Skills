@@ -1,0 +1,23 @@
+{
+  "$comment": "The only place versions are written. Templates, skill documents, READMEs and workflows must agree with this file; scripts/check-skills.mjs checks that. Verified 2026-12-24.",
+  "pumpkin": {
+    "release": "0.3.0+26.4-26.70",
+    "version": "0.3.0",
+    "repository": "Pumpkin-MC/Pumpkin"
+  },
+  "pluginApi": {
+    "crate": "pumpkin-plugin-api",
+    "requirement": "=0.3.0"
+  },
+  "rust": {
+    "channel": "stable",
+    "minimum": "1.97",
+    "target": "wasm32-wasip3"
+  },
+  "server": {
+    "linux-x64": {
+      "asset": "pumpkin-X64-Linux",
+      "sha256": "2faa9a85fe88d8d11769e2d9fd470ca16a649e9d96ca4efbc4be7f8ca9751739"
+    }
+  }
+}
