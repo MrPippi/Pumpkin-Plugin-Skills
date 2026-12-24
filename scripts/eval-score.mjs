@@ -21,7 +21,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { CACHE_DIR, SKILLS_DIR, readTargets, readText, rel } from './lib/repo.mjs';
 import { readRegistry } from './lib/registry.mjs';
-import { CONDITIONS, PLUGIN_NAME, loadTasks } from './lib/eval.mjs';
+import { CONDITIONS, PLUGIN_NAME, environmentDrift, loadTasks } from './lib/eval.mjs';
 import { CLIENT, runClientScenario } from './lib/client-run.mjs';
 import { downloadServer, freePort, runServer, serverConfig } from './lib/pumpkin-server.mjs';
 import { judge } from './lib/server-log.mjs';
@@ -165,10 +165,12 @@ async function main() {
       const graded = meta.error
         ? { pass: false, checks: [{ id: 'agent', ok: false, detail: meta.error }] }
         : await grade(task, path.join(dir, 'project'), targets, binary);
-      results.push({ task: task.id, skill: task.skill, condition: meta.condition, repeat: meta.repeat, model: meta.model, contaminated: meta.contaminated, skillsUsed: meta.session?.skillsUsed ?? [], ...graded });
+      results.push({ task: task.id, skill: task.skill, condition: meta.condition, repeat: meta.repeat, model: meta.model, contaminated: meta.contaminated ?? [], environment: meta.environment ?? null, skillsUsed: meta.session?.skillsUsed ?? [], ...graded });
       console.log(`${graded.pass ? 'PASS' : 'FAIL'}  ${task.id}-${run}${meta.contaminated?.length ? ' (contaminated, not counted)' : ''}`);
     }
   }
+  const drifted = environmentDrift(results.map((r) => ({ name: `${r.task}-${r.condition}-${r.repeat}`, environment: r.environment })));
+  for (const r of results) if (drifted.includes(`${r.task}-${r.condition}-${r.repeat}`)) r.contaminated = [...r.contaminated, 'its built-in skills, plugins or tools differ from the other runs'];
   fs.writeFileSync(path.join(out, 'results.json'), `${JSON.stringify(results, null, 2)}\n`);
   const text = summary(results, `Pumpkin ${targets.pumpkin.release}, model ${results[0]?.model ?? 'unknown'}`);
   fs.writeFileSync(path.join(out, 'summary.md'), text);

@@ -71,19 +71,43 @@ export function readTranscript(lines) {
 }
 
 /**
- * Reasons why a run does not count: something other than this repo's skills was loaded, or the
- * `none` condition saw a skill. An empty list means the two conditions differed only by the skills.
+ * Reasons why a run does not count: an MCP server was loaded, the `none` condition saw one of
+ * this repo's skills, or the `skills` condition did not see all of them.
+ *
+ * Claude Code always loads skills and plugins of its own (`deep-research`, `cc-plugin-...`);
+ * they cannot be switched off and are the same in both conditions, so their presence is not a
+ * reason. They are returned by `environment` and compared across runs by `environmentDrift`.
  */
 export function contamination(condition, session, repoSkillIds) {
-  const reasons = [];
   if (!session.loaded) return ['the transcript has no init event, so what was loaded is unknown'];
-  const { skills, plugins, mcpServers } = session.loaded;
-  if (plugins?.length) reasons.push(`plugins were loaded: ${plugins.join(', ')}`);
+  const reasons = [];
+  const { skills, mcpServers } = session.loaded;
   if (mcpServers?.length) reasons.push(`MCP servers were loaded: ${mcpServers.join(', ')}`);
-  const foreign = (skills ?? []).filter((id) => !repoSkillIds.includes(id));
-  if (foreign.length) reasons.push(`skills from outside this repository were loaded: ${foreign.join(', ')}`);
   const ours = (skills ?? []).filter((id) => repoSkillIds.includes(id));
   if (condition === 'none' && ours.length) reasons.push(`the "none" condition saw skills: ${ours.join(', ')}`);
-  if (condition === 'skills' && skills && ours.length !== repoSkillIds.length) reasons.push(`the "skills" condition saw ${ours.length} of ${repoSkillIds.length} skills`);
+  if (condition === 'skills' && ours.length !== repoSkillIds.length) reasons.push(`the "skills" condition saw ${ours.length} of ${repoSkillIds.length} skills`);
   return reasons;
+}
+
+/** Everything loaded besides this repo's skills, as one comparable string. */
+export function environment(session, repoSkillIds) {
+  if (!session.loaded) return null;
+  const sorted = (list) => [...(list ?? [])].sort();
+  return JSON.stringify({
+    tools: sorted(session.loaded.tools),
+    skills: sorted((session.loaded.skills ?? []).filter((id) => !repoSkillIds.includes(id))),
+    plugins: sorted(session.loaded.plugins),
+  });
+}
+
+/**
+ * Names of the runs whose environment differs from the most common one. The conditions may
+ * differ only by this repo's skills, so such a run is not counted.
+ * @param runs `{ name, environment }[]`
+ */
+export function environmentDrift(runs) {
+  const counts = new Map();
+  for (const run of runs) counts.set(run.environment, (counts.get(run.environment) ?? 0) + 1);
+  const usual = [...counts.entries()].sort((x, y) => y[1] - x[1])[0]?.[0];
+  return runs.filter((run) => run.environment !== usual).map((run) => run.name);
 }

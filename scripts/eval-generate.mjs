@@ -13,7 +13,8 @@
  * `npx skills add` installs). The agent has the file tools, the Skill tool and a shell that may
  * only run `cargo`. User settings, hooks, plugins and MCP servers are left out
  * (--setting-sources project, --strict-mcp-config); what was actually loaded is read back from
- * the transcript, and a run where anything else was loaded is marked as contaminated.
+ * the transcript: a run that saw an MCP server or the wrong set of this repo's skills is marked
+ * as contaminated, and the scorer drops runs whose other loaded skills and plugins differ.
  */
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
@@ -21,7 +22,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { CACHE_DIR, SKILLS_DIR } from './lib/repo.mjs';
 import { readRegistry } from './lib/registry.mjs';
-import { CONDITIONS, contamination, loadTasks, readTranscript } from './lib/eval.mjs';
+import { CONDITIONS, contamination, environment, loadTasks, readTranscript } from './lib/eval.mjs';
 
 const RUN_TIMEOUT_MS = 40 * 60 * 1000;
 const TOOLS = 'Read,Write,Edit,Glob,Grep,Skill,Bash';
@@ -136,7 +137,7 @@ async function main() {
       fs.rmSync(workspace, { recursive: true, force: true, maxRetries: 5, retryDelay: 500 });
     }
     const contaminated = session ? contamination(condition, session, skillIds) : [];
-    const meta = { task: task.id, condition, repeat: n, model: options.model, skill: task.skill, session, contaminated, error, seconds: Math.round((Date.now() - started) / 1000) };
+    const meta = { task: task.id, condition, repeat: n, model: options.model, skill: task.skill, session, contaminated, environment: session ? environment(session, skillIds) : null, error, seconds: Math.round((Date.now() - started) / 1000) };
     fs.writeFileSync(path.join(dir, 'meta.json'), `${JSON.stringify(meta, null, 2)}\n`);
     const used = session?.skillsUsed?.length ? ` skills=${session.skillsUsed.join('+')}` : '';
     const flag = contaminated.length ? ` CONTAMINATED: ${contaminated.join('; ')}` : '';

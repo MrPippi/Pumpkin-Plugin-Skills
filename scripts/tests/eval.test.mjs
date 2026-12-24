@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { contamination, loadTasks, readTranscript } from '../lib/eval.mjs';
+import { contamination, environment, environmentDrift, loadTasks, readTranscript } from '../lib/eval.mjs';
 import { readRegistry } from '../lib/registry.mjs';
 
 const line = (value) => JSON.stringify(value);
@@ -37,9 +37,19 @@ test('a clean run of each condition is not contaminated', () => {
 
 test('contamination is reported', () => {
   assert.match(contamination('none', readTranscript([init({ skills: ['pumpkin-menu-gui'] })]), SKILLS)[0], /"none" condition saw skills/);
-  assert.match(contamination('skills', readTranscript([init({ skills: [...SKILLS, 'caveman'] })]), SKILLS)[0], /outside this repository/);
-  assert.match(contamination('none', readTranscript([init({ plugins: [{ name: 'superpowers' }] })]), SKILLS)[0], /plugins were loaded/);
   assert.match(contamination('none', readTranscript([init({ mcp_servers: [{ name: 'github' }] })]), SKILLS)[0], /MCP servers were loaded/);
   assert.match(contamination('skills', readTranscript([init({ skills: ['pumpkin-menu-gui'] })]), SKILLS)[0], /1 of 2 skills/);
   assert.match(contamination('none', readTranscript([]), SKILLS)[0], /no init event/);
+});
+
+test('what Claude Code loads by itself is not contamination, but must be the same in every run', () => {
+  const builtIn = { skills: ['deep-research'], plugins: [{ name: 'cc-plugin-privacy' }] };
+  const withSkills = readTranscript([init({ ...builtIn, skills: [...SKILLS, 'deep-research'] })]);
+  const without = readTranscript([init(builtIn)]);
+  const extra = readTranscript([init({ ...builtIn, plugins: [{ name: 'cc-plugin-privacy' }, { name: 'superpowers' }] })]);
+  assert.deepEqual(contamination('skills', withSkills, SKILLS), []);
+  assert.deepEqual(contamination('none', without, SKILLS), []);
+  assert.equal(environment(withSkills, SKILLS), environment(without, SKILLS));
+  const runs = [['a', withSkills], ['b', without], ['c', extra]].map(([name, session]) => ({ name, environment: environment(session, SKILLS) }));
+  assert.deepEqual(environmentDrift(runs), ['c']);
 });

@@ -33,9 +33,10 @@ User settings, hooks, plugins and MCP servers are left out, so the two condition
   decides on its own whether to use one;
 - **none**: no skills.
 
-What was really loaded is read back from the start of each transcript. A run in which a plugin, an MCP
-server or a foreign skill was loaded, or in which the `none` condition saw a skill, is marked
-`contaminated` and is not counted.
+What was really loaded is read back from the start of each transcript. A run that saw an MCP server,
+or the wrong set of this repository's skills for its condition, is marked `contaminated` and is not
+counted. Claude Code also loads skills and plugins of its own that cannot be switched off; those must
+be identical in every run, and a run where they differ is dropped too.
 
 ## Running it
 

@@ -1,14 +1,29 @@
 # Evaluation results
 
-No agent runs have been made yet.
+No result yet. One trial of the generator was made and showed that the setup is not usable as it is.
 
-What exists so far (2026-12-24, Pumpkin `0.3.0+26.4-26.70`, Windows x64):
+## Trial of 2026-12-24 (not a result)
 
-- `node scripts/eval-score.mjs --self-test`: the graders accept the reference solution of all three
-  tasks and reject the unsolved starting project of `upgrade-from-0-2`.
-- `node scripts/eval-generate.mjs --dry-run`: 18 sessions planned (3 tasks, 2 conditions, 3 repeats,
-  Sonnet). The generator has never started an agent, so its `claude` flags and its reading of the
-  transcript are untested.
+`node scripts/eval-generate.mjs --tasks minimal-plugin --repeat 1`, Sonnet, Windows x64, Claude Code
+2.1.358. Two sessions, about 0.15 USD in total. Neither produced a plugin, for reasons that lie in the
+setup and not in the agent or the skills:
+
+| Run | What happened |
+|---|---|
+| `minimal-plugin-skills-1` | Invoked `pumpkin-project-setup`, wrote `Cargo.toml` and `src/lib.rs`, then stopped: Claude Code refused to write `.cargo/config.toml` as a sensitive file, and `cp` is not `cargo`. |
+| `minimal-plugin-none-1` | Tried `gh` and `curl` to read the plugin API, was refused (only `cargo` is allowed), wrote nothing and said it would not guess. |
+
+What it did confirm: the `claude` flags work, user plugins, hooks and MCP servers were not loaded, the
+skills were visible only in the `skills` condition, and the transcript is read correctly.
+
+Open before any counted run:
+
+- the agent must be able to write `.cargo/config.toml`;
+- whether both conditions may read the web. With `cargo` only, the condition without skills has no
+  way to learn the API except from the crate source that `cargo` downloads.
+
+Also still true: `node scripts/eval-score.mjs --self-test` accepts the reference solution of all three
+tasks and rejects the unsolved starting project of `upgrade-from-0-2`.
 
 Results are added here as they are, including runs that fail and tasks on which the skills make no
 difference.
