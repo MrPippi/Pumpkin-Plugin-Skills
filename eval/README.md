@@ -75,4 +75,4 @@ node scripts/eval-score.mjs .cache/eval/run1     # writes results.json and summa
 - The starting project of `upgrade-from-0-2` is known to compile against the previous API; it was not
   run on a previous server, because none is pinned here. <!-- not-current -->
 - Only Windows x64 has been used for the player scenarios so far.
-- The generator has been dry-run only until the first results are recorded in `RESULTS.md`.
+- Only two-session trials of the generator have been made (see `RESULTS.md`); the full run has not.

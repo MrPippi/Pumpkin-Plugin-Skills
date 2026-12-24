@@ -1,6 +1,7 @@
 # Evaluation results
 
-No result yet. One trial of the generator was made and showed that the setup is not usable as it is.
+No result yet. Three trials of two sessions each were made to get the setup working; the third
+shows that it works. Two sessions are not a measurement.
 
 ## Trial of 2026-12-24 (not a result)
 
@@ -23,7 +24,19 @@ Same command after allowing web search and fetch in both conditions and adding a
 still refused to write `.cargo/config.toml` in both conditions, so both failed the build check for the
 same reason. The run without skills had chosen `wasm32-wasip2`, which the server does not load. <!-- not-current -->
 
-After this trial the `.cargo/` stand-in folder described in `README.md` was added. It is untested.
+After this trial the `.cargo/` stand-in folder described in `README.md` was added.
+
+## Trial of 2026-12-25, third (the setup works; not a result)
+
+Same command with the stand-in folder. Two sessions, about 0.26 USD. Both agents wrote
+`dot-cargo/config.toml`, finished, and were graded without being excluded.
+
+| Run | Graded | What it built |
+|---|---|---|
+| `minimal-plugin-skills-1` | pass | Invoked `pumpkin-project-setup`; `pumpkin-plugin-api = "=0.3.0"`, target `wasm32-wasip3`; 12 turns |
+| `minimal-plugin-none-1` | fail (build) | The API crate from the Git repository's default branch and target `wasm32-wasip2`, so no plugin for the target the server loads; 20 turns | <!-- not-current -->
+
+One run per condition says nothing about how often either happens.
 
 Open before the first trial (kept for the record; both are now addressed):
 
@@ -31,7 +44,7 @@ Open before the first trial (kept for the record; both are now addressed):
 - whether both conditions may read the web. With `cargo` only, the condition without skills has no
   way to learn the API except from the crate source that `cargo` downloads.
 
-Also still true: `node scripts/eval-score.mjs --self-test` accepts the reference solution of all three
+Also still true: `node scripts/eval-score.mjs --self-test` accepts the reference solution of all six
 tasks and rejects the unsolved starting project of `upgrade-from-0-2`.
 
 Results are added here as they are, including runs that fail and tasks on which the skills make no
