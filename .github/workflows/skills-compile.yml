@@ -1,0 +1,59 @@
+# Static checks of the skills (scripts/check-skills.mjs) and a release build of every Cargo
+# template for the target in targets.json, warnings as errors (scripts/compile-templates.mjs).
+name: Skills compile
+
+on:
+  pull_request:
+    branches: ["main"]
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: skills-compile-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compile:
+    name: Check and compile
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+
+      - name: Test the scripts
+        run: node --test "scripts/tests/*.test.mjs"
+
+      - name: Check skills
+        run: node scripts/check-skills.mjs
+
+      # Toolchain and target come from targets.json, not from this file
+      - name: Setup Rust
+        run: |
+          channel="$(node -p "require('./targets.json').rust.channel")"
+          rustup toolchain install "$channel" --profile minimal
+          rustup default "$channel"
+          rustup target add "$(node -p "require('./targets.json').rust.target")"
+
+      - name: Cache Cargo
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            .cache/cargo-target
+          key: cargo-${{ runner.os }}-${{ hashFiles('targets.json', 'skills/**/Cargo.lock') }}
+
+      - name: Compile templates
+        run: node scripts/compile-templates.mjs

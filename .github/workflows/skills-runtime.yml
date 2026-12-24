@@ -1,0 +1,75 @@
+# Loads the compiled templates into the Pumpkin server pinned in targets.json and checks the
+# server log (verify/runtime/scenarios.json, scripts/runtime-check.mjs).
+name: Skills runtime
+
+on:
+  pull_request:
+    branches: ["main"]
+    paths:
+      - "skills/**"
+      - "verify/**"
+      - "scripts/**"
+      - "targets.json"
+      - ".github/workflows/skills-runtime.yml"
+  push:
+    branches: ["main"]
+    paths:
+      - "skills/**"
+      - "verify/**"
+      - "scripts/**"
+      - "targets.json"
+      - ".github/workflows/skills-runtime.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: skills-runtime-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  runtime:
+    name: Pumpkin server
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+
+      # Toolchain and target come from targets.json, not from this file
+      - name: Setup Rust
+        run: |
+          channel="$(node -p "require('./targets.json').rust.channel")"
+          rustup toolchain install "$channel" --profile minimal
+          rustup default "$channel"
+          rustup target add "$(node -p "require('./targets.json').rust.target")"
+
+      - name: Cache Cargo
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            .cache/cargo-target
+          key: cargo-${{ runner.os }}-${{ hashFiles('targets.json', 'skills/**/Cargo.lock') }}
+
+      # The script checks the SHA-256 of a cached binary again before running it
+      - name: Cache Pumpkin server
+        uses: actions/cache@v6
+        with:
+          path: .cache/server
+          key: pumpkin-server-${{ runner.os }}-${{ hashFiles('targets.json') }}
+
+      - name: Compile templates
+        run: node scripts/compile-templates.mjs
+
+      - name: Run on Pumpkin
+        run: node scripts/runtime-check.mjs
