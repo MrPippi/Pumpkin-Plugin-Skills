@@ -101,8 +101,8 @@ fn title(menu: Menu) -> &'static str {
 
 pub async fn open(player: &Player, menu: Menu) {
     let gui = Gui::new(SCREEN, TextComponent::text(title(menu)));
-    // A new menu lets players take items out and put items in. Switch both off on the menu
-    // itself; do not rely on cancelling click events alone.
+    // A new menu lets players take items out and put items in. Switch both off here and keep
+    // the click handler that cancels: with these flags alone a test client still lost items.
     gui.set_allow_grab_items(false).await;
     gui.set_allow_put_items(false).await;
     for button in layout(menu) {

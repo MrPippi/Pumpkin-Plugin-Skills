@@ -54,7 +54,7 @@ Read from the 0.3.0 server and confirmed with a test client unless marked.
 
 | Behaviour | Consequence |
 |---|---|
-| A new `Gui` allows taking items out and putting items in. A test client took the item out of a menu left at the defaults. | Call `set_allow_grab_items(false)` and `set_allow_put_items(false)` before opening. With both off and all clicks cancelled, the client could neither take a button nor insert an emerald. Which of the two measures suffices alone was not tested: use both. |
+| A new `Gui` allows taking items out and putting items in. A test client took the item out of a menu left at the defaults. | Call `set_allow_grab_items(false)` and `set_allow_put_items(false)` before opening, and cancel every click. With both, the client could neither take a button nor insert an emerald. With the flags but without cancelling, the client's emeralds were gone after the attempt (where they went was not investigated). With cancelling but without the flags, the same attempts failed; the flags stay as the protection that does not depend on a handler running. |
 | `open_gui` consumes the `Gui`; the two flags are read at that moment. | Set flags and items first, then open. Build a new `Gui` for every open. |
 | `InventoryClickEvent` has `window_type` but no title and no menu id. | The plugin must remember which player has which of its menus open. Checking only the window size hijacks every chest and every other plugin's menu of that size. |
 | Opening a menu while another screen is open fires that screen's `InventoryCloseEvent` first, inside `open_gui`. | A close handler that simply deletes the player's record deletes the record of the menu being opened. |
@@ -99,8 +99,8 @@ players run between the awaits of a handler: take the lock, read or change, rele
 ```rust
 pub async fn open(player: &Player, menu: Menu) {
     let gui = Gui::new(SCREEN, TextComponent::text(title(menu)));
-    // A new menu lets players take items out and put items in. Switch both off on the menu
-    // itself; do not rely on cancelling click events alone.
+    // A new menu lets players take items out and put items in. Switch both off here and keep
+    // the click handler that cancels: with these flags alone a test client still lost items.
     gui.set_allow_grab_items(false).await;
     gui.set_allow_put_items(false).await;
     for button in layout(menu) {
@@ -166,7 +166,10 @@ click check cannot tell those apart.
 
 ### Actions that spend or grant
 
-Claim the menu before the first await, so the second of two fast clicks finds nothing to do:
+Claim the menu before the first await, so a second click cannot start the same action again. In the
+test the server delivered two fast clicks one after the other and the purchase ran once even without
+the claim, so this is a safeguard that the tests do not prove necessary; keep it, because it costs
+one line and the alternative is a double charge:
 
 ```rust
             Action::Confirm(offer) => {
@@ -214,7 +217,8 @@ A record that outlives its menu cancels that player's clicks in every chest.
 | Template compiles, loads, `/shop` opens the menu | compiled and run on the server |
 | Buying, refusal without emeralds, paging forward and back | played by the test client |
 | Buttons cannot be taken, nothing can be inserted (left click, shift click) | played by the test client |
-| A click sent for the previous menu is ignored; a double click buys once | played by the test client |
+| A click sent for the previous menu is ignored (fails when buttons are matched by slot only) | played by the test client |
+| A double click on confirm buys once | played by the test client; also passes without `claim` |
 | Chests still work after the menu was used | played by the test client |
 | A menu left at the defaults can be robbed | played by the test client (negative control) |
 | Drag, number-key swap, drop key, double-click collect on a button | not run: cancelled by the same handler, not exercised by the client |
