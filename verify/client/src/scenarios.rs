@@ -2,8 +2,8 @@
 use azalea::{prelude::*, registry::builtin::ItemKind};
 
 use crate::steps::{
-    Outcome, expect_item, expect_owned, fail, own_slot_with, run_command, screen, wait_closed, wait_for_chest,
-    wait_for_screen, wait_owned,
+    Outcome, expect_item, expect_owned, fail, open_block, own_slot_with, run_command, screen, wait_closed,
+    wait_for_chest, wait_for_screen, wait_owned,
 };
 
 pub const NAMES: &[&str] = &["chest", "chest-after-menu", "buy", "poor", "pages", "steal", "stale", "take-unsafe"];
@@ -42,16 +42,17 @@ pub async fn run(bot: &Client, scenario: &str) -> Outcome<()> {
 async fn chest(bot: &Client) -> Outcome<()> {
     let pos = wait_for_chest(bot).await?;
     bot.wait_ticks(20).await;
-    let opened = bot.open_container_at(pos).await?.ok_or("the chest did not open")?;
+    let opened = open_block(bot, pos).await?;
     expect_item(&opened, 0, Some(ItemKind::Diamond))?;
     opened.left_click(0usize);
     bot.wait_ticks(5).await;
     opened.left_click(5usize);
     bot.wait_ticks(10).await;
     opened.close();
+    wait_closed(bot).await?;
     bot.wait_ticks(10).await;
     // What the server sends on reopening is what it stored, not what this client predicted
-    let reopened = bot.open_container_at(pos).await?.ok_or("the chest did not reopen")?;
+    let reopened = open_block(bot, pos).await?;
     expect_item(&reopened, 0, None)?;
     expect_item(&reopened, 5, Some(ItemKind::Diamond))?;
     println!("CLIENT CHEST moved the diamond");

@@ -21,6 +21,23 @@ pub fn fail<T>(message: impl Into<String>) -> Outcome<T> {
     Err(message.into().into())
 }
 
+/// Waits until the player has not moved for a second (it falls to the ground after joining).
+pub async fn wait_until_still(bot: &Client) -> Outcome<()> {
+    const STILL_TICKS: usize = 20;
+    let mut last = bot.position()?;
+    let mut still = 0;
+    for _ in 0..PATIENCE_TICKS * 4 {
+        bot.wait_ticks(1).await;
+        let now = bot.position()?;
+        still = if now == last { still + 1 } else { 0 };
+        last = now;
+        if still >= STILL_TICKS {
+            return Ok(());
+        }
+    }
+    fail("the player never came to rest")
+}
+
 /// The screen the client has open now; id 0 is the player's own inventory.
 pub fn screen(bot: &Client) -> Outcome<ContainerHandleRef> {
     Ok(bot.get_inventory()?)
@@ -93,6 +110,22 @@ pub async fn wait_for_screen(bot: &Client, previous: i32) -> Outcome<ContainerHa
         bot.wait_ticks(1).await;
     }
     fail(format!("no new screen opened (still on screen {})", screen(bot)?.id()))
+}
+
+/// Right-clicks the block at `pos` and waits for its screen. azalea's own `open_container_at`
+/// is not used: it stops waiting at the first inventory packet, also one for the player's own
+/// inventory, and then reports that nothing opened.
+pub async fn open_block(bot: &Client, pos: BlockPos) -> Outcome<ContainerHandleRef> {
+    const ATTEMPTS: usize = 3;
+    let mut last = fail("the block was never clicked");
+    for _ in 0..ATTEMPTS {
+        bot.block_interact(pos);
+        last = wait_for_screen(bot, 0).await;
+        if last.is_ok() {
+            break;
+        }
+    }
+    last
 }
 
 pub async fn wait_closed(bot: &Client) -> Outcome<()> {

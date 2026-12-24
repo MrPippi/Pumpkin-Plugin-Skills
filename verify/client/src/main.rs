@@ -21,6 +21,9 @@ const WATCHDOG: Duration = Duration::from_secs(90);
 /// `Event::Spawn` fires again after a reconnect; the scenario must run once.
 static STARTED: AtomicBool = AtomicBool::new(false);
 static SCENARIO: OnceLock<String> = OnceLock::new();
+/// The test script says this in chat once its setup commands were answered.
+const READY_WORD: &str = "probe-ready";
+static READY: AtomicBool = AtomicBool::new(false);
 
 #[tokio::main]
 async fn main() {
@@ -48,11 +51,26 @@ async fn main() {
 }
 
 async fn handle(bot: Client, event: Event, _state: NoState) {
+    if let Event::Chat(chat) = &event
+        && chat.message().to_string().contains(READY_WORD)
+    {
+        READY.store(true, Ordering::SeqCst);
+    }
     if !matches!(event, Event::Spawn) || STARTED.swap(true, Ordering::SeqCst) {
         return;
     }
     let scenario = SCENARIO.get().map_or("", String::as_str);
+    // The test script places blocks relative to the player: stand still first
+    if let Err(error) = steps::wait_until_still(&bot).await {
+        println!("CLIENT FAIL {error}");
+        exit(1);
+    }
     println!("CLIENT SPAWNED");
+    // Nothing is touched before the world is set up: a chest opened too early is still empty
+    while !READY.load(Ordering::SeqCst) {
+        bot.wait_ticks(1).await;
+    }
+    println!("CLIENT READY");
     match scenarios::run(&bot, scenario).await {
         Ok(()) => {
             println!("CLIENT PASS");
