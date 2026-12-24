@@ -75,8 +75,8 @@ starts and exits with 0. One scenario is a negative control with a deliberately 
 checker must report as a failure.
 
 The scripts need Node.js 22 or newer and no npm packages. Compiling needs rustup with the stable
-toolchain and the target above. The runtime check needs Linux x64 (the pinned server binary); on
-Windows run it in WSL 2. Both run in GitHub Actions on every change
+toolchain and the target above. The runtime check runs on Linux x64 and Windows x64, the platforms
+`targets.json` pins a server binary for. Both run in GitHub Actions on every change
 ([`skills-compile.yml`](.github/workflows/skills-compile.yml),
 [`skills-runtime.yml`](.github/workflows/skills-runtime.yml)).
 

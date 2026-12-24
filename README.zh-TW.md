@@ -72,7 +72,7 @@ cargo build --release
 故意放入壞掉的 `.wasm`，檢查器必須把它判定為失敗。
 
 腳本需要 Node.js 22 以上，不需要任何 npm 套件。編譯需要 rustup 的 stable 工具鏈與上表的編譯目標。
-實機檢查需要 Linux x64（固定版本的伺服器執行檔）；Windows 請在 WSL 2 執行。兩者在每次變更時都會由
+實機檢查可在 Linux x64 與 Windows x64 執行（`targets.json` 有固定伺服器執行檔的平台）。兩者在每次變更時都會由
 GitHub Actions 執行（[`skills-compile.yml`](.github/workflows/skills-compile.yml)、
 [`skills-runtime.yml`](.github/workflows/skills-runtime.yml)）。
 

@@ -1,0 +1,8 @@
+# Workflows pin actions to a full commit SHA with the version in a comment.
+# Dependabot proposes the new SHA and updates that comment.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

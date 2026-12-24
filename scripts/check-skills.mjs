@@ -10,6 +10,7 @@
  * 4. Every `rust` code block in a skill document is a contiguous excerpt of a file in that
  *    skill's assets/ (blocks tagged `rust,bad` show mistakes and are not compared).
  * 5. A skill is self-contained: it links and refers to nothing outside its own folder.
+ * 6. Workflows pin actions to a full commit SHA.
  *
  * Exits with 1 and lists every problem when a check fails.
  */
@@ -231,6 +232,17 @@ function checkSkill(skill, targets) {
   }
 }
 
+/** Third-party code in CI is pinned to a commit, with the version it stands for in a comment. */
+function checkPinnedActions(file) {
+  readText(file).split('\n').forEach((line, index) => {
+    const uses = line.match(/^\s*(?:-\s*)?uses:\s*(\S+)(.*)$/);
+    if (!uses || uses[1].startsWith('./')) return;
+    if (!/@[0-9a-f]{40}$/.test(uses[1]) || !/#\s*v\d+\.\d+\.\d+/.test(uses[2])) {
+      problem(file, `line ${index + 1}: "${uses[1]}" must be pinned to a full commit SHA followed by "# v1.2.3"`);
+    }
+  });
+}
+
 function checkRepositoryVersions(targets) {
   const workflows = path.join(REPO_ROOT, '.github', 'workflows');
   const files = [
@@ -240,6 +252,7 @@ function checkRepositoryVersions(targets) {
   for (const file of files) {
     if (fs.existsSync(file)) checkVersions(file, targets);
     else problem(file, 'file is missing');
+    if (path.dirname(file) === workflows) checkPinnedActions(file);
   }
 }
 

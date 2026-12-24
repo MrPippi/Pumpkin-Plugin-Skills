@@ -5,7 +5,7 @@
  *   node scripts/compile-templates.mjs
  *   node scripts/runtime-check.mjs [scenario ...]
  *
- * The server binary is the one pinned in targets.json (Linux x64); it is downloaded once into
+ * The server binary is the one targets.json pins for this platform; it is downloaded once into
  * .cache/server/ and its SHA-256 is checked. Each scenario in verify/runtime/scenarios.json
  * runs in a new temporary folder on a free 127.0.0.1 port: the plugins go into plugins/, the
  * script waits for the server to start, sends the scenario's console commands, then `stop`.

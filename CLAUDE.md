@@ -34,7 +34,7 @@ Pumpkin-Plugin-Skills/
 │   ├── runtime-check.mjs         ← 實機檢查
 │   ├── lib/                      ← 共用模組
 │   └── tests/                    ← lib 的單元測試（node:test）
-└── .github/workflows/            ← skills-compile.yml、skills-runtime.yml（權限唯讀）
+└── .github/                      ← workflows/skills-compile.yml、skills-runtime.yml（權限唯讀）、dependabot.yml
 ```
 
 `.cache/`（下載的伺服器、共用的 Cargo target）不進版控。
@@ -59,7 +59,7 @@ Pumpkin-Plugin-Skills/
 node --test "scripts/tests/*.test.mjs"   # 腳本的單元測試
 node scripts/check-skills.mjs            # 靜態檢查，不需要 Rust
 node scripts/compile-templates.mjs       # 需要 rustup stable 與 targets.json 的編譯目標
-node scripts/runtime-check.mjs           # 需要 Linux x64（Windows 用 WSL 2）；先跑過 compile-templates
+node scripts/runtime-check.mjs           # Linux x64 或 Windows x64；先跑過 compile-templates
 ```
 
 ## 關鍵規則（Key Invariants）
@@ -124,3 +124,4 @@ description: "中文說明。English description with trigger phrases."
 
 - 預設分支 `main`。Commit 訊息用英文祈使句（`feat: add ...`、`fix: ...`、`docs: ...`）。
 - 未經確認不要 push、建立 GitHub repo 或發布。
+- Workflow 裡的 action 固定到完整 commit SHA，行尾註明版本（`# v1.2.3`）；`check-skills.mjs` 會檢查，Dependabot 每週提出更新。

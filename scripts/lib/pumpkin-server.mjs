@@ -28,7 +28,7 @@ export function pinnedServer(targets, platform = hostPlatform()) {
   if (!server) {
     throw new Error(
       `targets.json pins no Pumpkin server for ${platform} (only ${Object.keys(targets.server).join(', ')}). ` +
-        'Run this script on one of those platforms (for example WSL 2 or the GitHub Actions workflow).',
+        'Run this script on one of those platforms.',
     );
   }
   // GitHub needs the "+" of the tag percent-encoded

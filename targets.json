@@ -1,5 +1,5 @@
 {
-  "$comment": "The only place versions are written. Templates, skill documents, READMEs and workflows must agree with this file; scripts/check-skills.mjs checks that. Verified 2026-12-24.",
+  "$comment": "The only place versions are written. server keys are Node's <process.platform>-<process.arch>. Templates, skill documents, READMEs and workflows must agree with this file; scripts/check-skills.mjs checks that. Verified 2026-12-24.",
   "pumpkin": {
     "release": "0.3.0+26.4-26.70",
     "version": "0.3.0",
@@ -18,6 +18,10 @@
     "linux-x64": {
       "asset": "pumpkin-X64-Linux",
       "sha256": "2faa9a85fe88d8d11769e2d9fd470ca16a649e9d96ca4efbc4be7f8ca9751739"
+    },
+    "win32-x64": {
+      "asset": "pumpkin-X64-Windows.exe",
+      "sha256": "ad006e79c42ce080fab60cf88704b7a740981d85ad6c57e56ba91a7e26d022d2"
     }
   }
 }

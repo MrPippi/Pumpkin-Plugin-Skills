@@ -52,6 +52,8 @@ rename. Renaming the `MyPlugin` type is optional.
 ## Project files
 
 Copy `assets/template/` (including the hidden `.cargo/` folder and `Cargo.lock`), then edit `Cargo.toml`.
+`Cargo.lock` holds the dependency versions the template was verified with. After renaming the package,
+build once without `--locked` (Cargo rewrites the package's own entry), then use `--locked` in CI.
 
 `Cargo.toml`:
 
