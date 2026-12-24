@@ -1,0 +1,44 @@
+version: "0.1.0"
+updated: "2026-12-24"
+description: "Pumpkin Plugin Skills 技能索引：Pumpkin（Rust 寫的 Minecraft 伺服器）WebAssembly 插件開發 / Skill index for WebAssembly plugins of Pumpkin, the Minecraft server written in Rust"
+
+# The only list of skills. Layout rules: scripts/lib/registry.mjs. Checked by scripts/check-skills.mjs.
+# A skill is listed here only once its folder, template and checks exist.
+skills:
+  - id: pumpkin-project-setup
+    version: "1.0.0"
+    status: active
+    category: project
+    description: "建立能編譯、能被 Pumpkin 載入的最小 Rust 插件專案（wasm 元件），並排查載入失敗與舊版升級 / Scaffold a minimal Rust plugin that compiles to a WebAssembly component and loads on Pumpkin; diagnose load failures and upgrade from the previous API"
+    skill_file: pumpkin-project-setup/SKILL.md
+    examples_file: pumpkin-project-setup/examples.md
+    templates: [pumpkin-project-setup/assets/template]
+    inputs:
+      - name: plugin_name
+        description: "插件名稱（Cargo package name，也是伺服器看到的名稱）"
+        required: true
+      - name: authors
+        description: "作者清單"
+        required: false
+      - name: description
+        description: "一句話描述"
+        required: false
+    outputs:
+      - name: "Cargo.toml"
+        description: "鎖定 API 版本的 cdylib 專案"
+      - name: ".cargo/config.toml"
+        description: "預設編譯目標"
+      - name: "src/lib.rs"
+        description: "Plugin 實作與 register_plugin!"
+    tags: [pumpkin, rust, wasm, plugin, setup]
+    trigger_keywords:
+      - "Pumpkin 插件"
+      - "Pumpkin 插件專案"
+      - "建立 Pumpkin 插件"
+      - "插件載入失敗"
+      - "Pumpkin plugin"
+      - "new Pumpkin plugin"
+      - "pumpkin-plugin-api"
+      - "register_plugin"
+      - "Failed to load plugin"
+      - "unsupported version of the API"
