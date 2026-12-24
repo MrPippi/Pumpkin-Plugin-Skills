@@ -156,6 +156,30 @@
           "Permission denied for plugin \"needs-permission\""
         ]
       }
+    },
+    {
+      "id": "menu-gui-loads",
+      "skills": [
+        "pumpkin-menu-gui"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-menu-gui/assets/template"
+        }
+      ],
+      "commands": [
+        "plugins"
+      ],
+      "expect": {
+        "verdict": "pass",
+        "plugins": [
+          "my-menu"
+        ],
+        "log": [
+          "Loaded my-menu \\(0\\.1\\.0\\)",
+          "my-menu 0\\.1\\.0 loaded"
+        ]
+      }
     }
   ]
 }

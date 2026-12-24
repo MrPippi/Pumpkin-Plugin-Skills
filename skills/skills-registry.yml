@@ -1,4 +1,4 @@
-version: "0.2.0"
+version: "0.3.0"
 updated: "2026-12-24"
 description: "Pumpkin Plugin Skills 技能索引：Pumpkin（Rust 寫的 Minecraft 伺服器）WebAssembly 插件開發 / Skill index for WebAssembly plugins of Pumpkin, the Minecraft server written in Rust"
 
@@ -42,3 +42,40 @@ skills:
       - "register_plugin"
       - "Failed to load plugin"
       - "unsupported version of the API"
+
+  - id: pumpkin-menu-gui
+    version: "1.0.0"
+    status: active
+    category: gui
+    description: "用箱子介面做按鈕選單（分頁、確認對話框），只處理自己的選單、按鈕拿不走、不會重複扣款 / Build chest menus with buttons (pages, confirmation dialog) that handle only their own clicks, cannot be robbed and never charge twice"
+    skill_file: pumpkin-menu-gui/SKILL.md
+    examples_file: pumpkin-menu-gui/examples.md
+    templates: [pumpkin-menu-gui/assets/template]
+    inputs:
+      - name: menus
+        description: "有哪些選單、每個按鈕在哪一格、按了做什麼"
+        required: true
+      - name: open_command
+        description: "開啟選單的指令與權限節點"
+        required: false
+    outputs:
+      - name: "src/state.rs"
+        description: "記錄哪位玩家開著哪個選單"
+      - name: "src/menus.rs"
+        description: "選單版面與開啟"
+      - name: "src/handlers.rs"
+        description: "點擊、拖曳、關閉、離線的事件處理"
+      - name: "src/shop.rs"
+        description: "範例商品與付款（請換成自己的）"
+    tags: [pumpkin, rust, wasm, gui, menu, inventory]
+    trigger_keywords:
+      - "箱子選單"
+      - "GUI 選單"
+      - "商店選單"
+      - "選單按鈕"
+      - "分頁選單"
+      - "chest menu"
+      - "inventory GUI"
+      - "open_gui"
+      - "InventoryClickEvent"
+      - "confirmation menu"
