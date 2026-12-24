@@ -14,6 +14,8 @@ Notable changes to the skills and their verification. Versions of the skill coll
   whatever their priority.
 - Skill `pumpkin-scheduler` 1.0.0: a chat countdown (repeating task that cancels itself, can be
   stopped) and a delayed tip after joining.
+- Evaluation tasks `points-command`, `chat-and-blocks` and `countdown`, one per new skill; their
+  reference solutions pass the grader's self-test.
 - Test client: a `chat` scenario (says lines, prints every answer, `~N` waits N ticks) and a `mine`
   scenario. Player scenarios can expect server log lines, forbid client lines and set top-level
   server settings. Thirteen new player scenarios and three runtime scenarios.

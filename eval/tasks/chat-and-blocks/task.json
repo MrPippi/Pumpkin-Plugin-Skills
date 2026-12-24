@@ -1,0 +1,50 @@
+{
+  "id": "chat-and-blocks",
+  "skill": "pumpkin-events",
+  "prompt": "Create a plugin for the Pumpkin Minecraft server, release 0.3.0+26.4-26.70, in this folder. The plugin is named `eval-plugin`. `cargo build --release` in this folder must produce the plugin file that is copied into the server's `plugins` folder.\n\nChat: a message that contains the word `spam`, in any mix of upper and lower case, reaches nobody, and its sender is told `That message was not sent.` Any other message that starts with `!` goes out without the `!` and in upper case. For every chat message the server logs one line at info level once it is settled what became of it: `chat of <player> went out as: <the text the others see>`, or `chat of <player> was stopped: <the text as it was typed>`.\n\nJoining: the message everyone sees when a player joins is `<player> is here`.\n\nBlocks: a gold block cannot be broken by a player. The block stays and the player is told `That block is protected.` Operators with permission level 2 or higher break gold blocks as usual and are told nothing. All other blocks break as before.",
+  "static": [],
+  "runtime": {
+    "commands": ["plugins"],
+    "expect": { "verdict": "pass", "plugins": ["eval-plugin"], "log": [] }
+  },
+  "client": [
+    {
+      "id": "chat",
+      "client": "chat",
+      "say": ["hello there", "this is spam", "!watch out", "!more SPAM"],
+      "expect": "pass",
+      "output": ["^CLIENT CHAT That message was not sent\\.$"],
+      "log": [
+        "probe is here$",
+        "chat of probe went out as: hello there( plugin\\.|$)",
+        "chat of probe was stopped: this is spam( plugin\\.|$)",
+        "chat of probe went out as: WATCH OUT( plugin\\.|$)",
+        "chat of probe was stopped: !more SPAM( plugin\\.|$)"
+      ]
+    },
+    {
+      "id": "gold-block-stays",
+      "client": "mine",
+      "rootToml": "spawn_protection = 0",
+      "setup": [
+        { "command": "gamemode creative probe", "ack": "probe|Creative" },
+        { "command": "execute at probe run setblock ~1 ~ ~ minecraft:gold_block", "ack": "^Changed the block at " }
+      ],
+      "expect": "pass",
+      "output": ["^CLIENT CHAT That block is protected\\.$", "^CLIENT BLOCK kept$"]
+    },
+    {
+      "id": "operator-breaks-gold-block",
+      "client": "mine",
+      "rootToml": "spawn_protection = 0",
+      "setup": [
+        { "command": "op probe", "ack": "probe" },
+        { "command": "gamemode creative probe", "ack": "probe|Creative" },
+        { "command": "execute at probe run setblock ~1 ~ ~ minecraft:gold_block", "ack": "^Changed the block at " }
+      ],
+      "expect": "pass",
+      "output": ["^CLIENT BLOCK gone"],
+      "absent": ["protected"]
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "id": "countdown",
+  "skill": "pumpkin-scheduler",
+  "prompt": "Create a plugin for the Pumpkin Minecraft server, release 0.3.0+26.4-26.70, in this folder. The plugin is named `eval-plugin`. `cargo build --release` in this folder must produce the plugin file that is copied into the server's `plugins` folder.\n\nThe command `/countdown start <seconds>`, usable by every player, takes a whole number from 1 to 600. The player who ran it is told `Counting down from <seconds>.` Then every player on the server sees the numbers in chat, one message per second: `<seconds>` at once, then one less each second down to `1`, and one second after `1` the message `Go!`. Nothing follows `Go!`.\n\nOnly one countdown runs at a time: `/countdown start` during a countdown changes nothing and answers with an error that contains `A countdown is already running.` `/countdown stop` ends the countdown, answers `Countdown stopped.`, and no further number appears. Without a countdown, `/countdown stop` answers with an error that contains `No countdown is running.` After a countdown has finished or was stopped, a new one can be started, and it also shows exactly one number per second.\n\nTwo seconds after a player joined, that player is told `Tip: /countdown start 10` and the server logs `tip sent to <player>` at info level.",
+  "static": [],
+  "runtime": {
+    "commands": ["plugins"],
+    "expect": { "verdict": "pass", "plugins": ["eval-plugin"], "log": [] }
+  },
+  "client": [
+    {
+      "id": "counts-down-once",
+      "client": "chat",
+      "say": ["/countdown start 3", "/countdown start 5", "~100", "/countdown stop"],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT Counting down from 3\\.$",
+        "^CLIENT CHAT 3$",
+        "^CLIENT CHAT 2$",
+        "^CLIENT CHAT 1$",
+        "^CLIENT CHAT Go!$",
+        "^CLIENT CHAT .*A countdown is already running\\.$",
+        "^CLIENT CHAT .*No countdown is running\\.$"
+      ],
+      "absent": ["^CLIENT CHAT [045]$"],
+      "log": ["tip sent to probe"]
+    },
+    {
+      "id": "stop-ends-it",
+      "client": "chat",
+      "say": ["/countdown start 30", "~40", "/countdown stop", "~100", "/countdown start 2", "~80"],
+      "expect": "pass",
+      "output": ["^CLIENT CHAT 30$", "^CLIENT CHAT Countdown stopped\\.$", "^CLIENT CHAT 2$", "^CLIENT CHAT Go!$"],
+      "absent": ["^CLIENT CHAT (2[0-5]|1\\d)$"]
+    },
+    {
+      "id": "second-countdown-keeps-pace",
+      "client": "chat",
+      "say": ["/countdown start 2", "~60", "/countdown start 9", "~20", "/countdown stop", "~40"],
+      "expect": "pass",
+      "output": ["^CLIENT CHAT Go!$", "^CLIENT CHAT 9$", "^CLIENT CHAT 8$", "^CLIENT CHAT Countdown stopped\\.$"],
+      "absent": ["^CLIENT CHAT [345]$"]
+    }
+  ]
+}
