@@ -117,16 +117,16 @@ export function runServer(binary, dir, commands, timeouts = {}) {
     const lines = () => toLines(output);
     const collect = (chunk) => {
       output += chunk.toString('utf8');
-      if (watcher && watcher.test(lines())) watcher.done(true);
+      if (watcher && watcher.test()) watcher.done(true);
     };
     child.stdout.on('data', collect);
     child.stderr.on('data', collect);
     child.stdin.on('error', () => {}); // the server may be gone when a command is written
 
-    /** Resolves true when `test(lines)` holds, false after `ms` or when the server exits first. */
+    /** Resolves true when `test()` holds, false after `ms` or when the server exits first. */
     const waitFor = (test, ms) =>
       new Promise((done) => {
-        if (test(lines())) return done(true);
+        if (test()) return done(true);
         if (exited) return done(false);
         const timer = setTimeout(() => finish(false), ms);
         const finish = (value) => {
@@ -149,15 +149,16 @@ export function runServer(binary, dir, commands, timeouts = {}) {
     });
 
     (async () => {
-      const started = await waitFor((all) => all.some((line) => STARTED.test(line)), startMs);
+      const started = await waitFor(() => lines().some((line) => STARTED.test(line)), startMs);
       if (!started && !exited) kill(`"Server is now running" (${startMs / 1000} s)`);
 
       if (started) {
         for (const command of commands) {
-          const before = lines().length;
+          // Only output written after the command counts as its answer
+          const sent = output.length;
           child.stdin.write(`${command}\n`);
           const answered = command !== 'plugins' || (await waitFor(
-            (all) => all.slice(before).some((line) => PLUGIN_LIST.test(line) || NO_PLUGINS.test(line)),
+            () => toLines(output.slice(sent)).some((line) => PLUGIN_LIST.test(line) || NO_PLUGINS.test(line)),
             commandMs,
           ));
           if (!answered && !exited) {

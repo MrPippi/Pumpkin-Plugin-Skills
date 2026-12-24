@@ -158,20 +158,21 @@ Do not rely on the server starting or on its exit code: **a server whose plugin 
 normally and exits with code 0.** Check both:
 
 1. The log contains `Loaded my-plugin (0.1.0)` and the plugin's own `on_load` message, and no line with `Failed to load plugin` or `Failed to initialize plugin`.
-2. The console command `plugins` answers `Plugins (1): my-plugin`.
+2. The console command `plugins` lists the plugin: `Plugins (1):  my-plugin`.
 
-The log contains ANSI colour codes; strip them before matching text in a script.
+The warning `Plugin './plugins/my_plugin.wasm' is unsigned` is normal for a plugin you built yourself and
+does not stop the load. The log can contain ANSI colour codes; strip them before matching text in a script.
 
 ## Load failures
 
 Messages are from the pinned server release. Rows marked "not run" come from reading the server source
-and were not reproduced.
+and were not reproduced; the others were seen on a real server.
 
 | Log line or symptom | Cause | Fix |
 |---|---|---|
-| `Failed to load plugin from "plugins/x.wasm": ...` and the plugin is missing from `plugins` | The file is not a loadable plugin; the text after the colon says why (next rows). | See the matching row. |
-| `... Failed to load plugin as component: ...` | The file is not a WebAssembly component: truncated copy, wrong file, or built for another target. | Rebuild with the target above and copy the file from `target/wasm32-wasip3/release/`. |
-| `... unsupported version of the API: 0.1.0` (or another number) | Built with a `pumpkin-plugin-api` release this server does not accept, for example 0.2.x. | Set the dependency to the version in the table above, fix the code (next section), rebuild. |
+| `Failed to load plugin from "./plugins/x.wasm": ...` and the plugin is missing from `plugins` | The file is not a loadable plugin; the text after the colon says why (next rows). | See the matching row. |
+| `... Failed to load plugin as component: magic header not detected ...` | The file is not WebAssembly at all: truncated or corrupted copy, or another file renamed to `.wasm`. | Rebuild with the target above and copy the file from `target/wasm32-wasip3/release/`. |
+| `... Plugin is built against an unsupported version of the API: <n>` | Built with a `pumpkin-plugin-api` release this server does not accept, for example 0.2.x (which reports `0.1.0`, per the source). | Set the dependency to the version in the table above, fix the code (next section), rebuild. |
 | `... Could not identify the plugin API version (does not export pumpkin:plugin/metadata?)` (not run) | `register_plugin!` is missing, or the crate is not a `cdylib`. | Add the macro call and `crate-type = ["cdylib"]`. |
 | `... built against a different iteration of the API` (not run) | Imports do not match the server, for example a canary server with a release API crate. | Use the server release that matches the API crate. |
 | `Failed to initialize plugin <name>: Initialization failed: <text>` (not run) | `on_load` returned `Err(<text>)`. | Fix the cause; the text is the plugin's own error. |

@@ -41,11 +41,14 @@ cp target/wasm32-wasip3/release/welcome_sign.wasm /path/to/server/plugins/
 5. Start the server and confirm, in the log and with the `plugins` console command:
 
 ```text
-Loaded welcome-sign (0.1.0)
-welcome-sign 0.1.0 loaded
-> plugins
-Plugins (1): welcome-sign
+WARN Plugin './plugins/welcome_sign.wasm' is unsigned. Unsigned plugins may come from untrusted sources.
+INFO welcome-sign 0.1.0 loaded plugin.target=welcome_sign ...
+INFO Loaded welcome-sign (0.1.0)
+INFO Server is now running. Connect using port: Java Edition: ...
+Plugins (1):  welcome-sign
 ```
+
+   The unsigned warning is expected for a self-built plugin.
 
 ## Example 2: "The server starts fine but my plugin does nothing"
 
@@ -54,7 +57,7 @@ Report: the server starts, exits with code 0 when stopped, and nothing the plugi
 1. Do not trust the clean start. Search the log (colour codes removed) for `Failed to load plugin`:
 
 ```text
-Failed to load plugin from "plugins/old_plugin.wasm": Wasm plugin initialization error: Plugin is built against an unsupported version of the API: 0.1.0
+ERROR Failed to load plugin from "./plugins/old_plugin.wasm": Wasm plugin initialization error: Plugin is built against an unsupported version of the API: 0.1.0
 ```
 
 2. `plugins` in the console confirms it: `No plugins are loaded on the server.`
