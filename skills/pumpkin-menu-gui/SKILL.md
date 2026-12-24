@@ -45,7 +45,7 @@ an API listing: most of the rules below cannot be seen from the type signatures.
 | Input | Goes to | Rules |
 |---|---|---|
 | Menus and their buttons | `Menu` in `src/state.rs`, `layout` in `src/menus.rs` | One `Menu` variant per screen. `layout` is the only place that says which item sits in which slot and what it does. |
-| Opening command and permission | `src/lib.rs`, `PERMISSION` in `src/shop.rs` | The permission node is registered with a default; the command is registered with that node. |
+| Opening command and permission | `src/lib.rs`, `PERMISSION` in `src/shop.rs` | The node is `<plugin name>:<anything>`, registered with a default; the command is registered with that node. |
 | What a button does | `src/handlers.rs`, `src/shop.rs` | Anything that spends or grants goes through one function that rechecks everything. |
 
 ## What the server does
@@ -62,6 +62,7 @@ Read from the 0.3.0 server and confirmed with a test client unless marked.
 | A click sent for the previous menu still fires the event, with `clicked_item` empty; the server then drops it. | Never act on the slot number alone. Act only when the clicked item is the one the current menu put in that slot. |
 | Only a handler registered as blocking can change an event; `set` fails otherwise. | Register click and drag handlers with `blocking = true`. |
 | A clicked item reports its key without namespace (`arrow`, not `minecraft:arrow`). `ItemStack::new` accepts both and silently makes air from an unknown key. `Inventory::count_item` matches only the bare key; `remove_by_id` accepts both. | Write item ids bare, and compare bare. A namespaced id made every purchase fail with "cannot afford" in the template's first run. |
+| A permission node that does not start with `<plugin name>:` fails the load: `Permission my-menu:shop must use the plugin's namespace (other-name)`. | Build the node from the package name, as the template does, so a rename cannot break it. |
 | A plugin that registered a command is not fully unloaded: the server logs `registered commands, keeping its library loaded`. | Do not design around hot reload; restart the server after replacing the file. |
 
 ## Structure of the template

@@ -2,7 +2,8 @@
 
 use pumpkin_plugin_api::{ItemStack, Player};
 
-pub const PERMISSION: &str = "my-menu:shop";
+// A permission node must start with the plugin name and a colon, or the plugin fails to load.
+pub const PERMISSION: &str = concat!(env!("CARGO_PKG_NAME"), ":shop");
 // Item ids are written without the `minecraft:` namespace: that is how the server reports them,
 // and `Inventory::count_item` finds nothing when given a namespaced id.
 pub const CURRENCY: &str = "emerald";
