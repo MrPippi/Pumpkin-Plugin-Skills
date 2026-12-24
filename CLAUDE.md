@@ -1,0 +1,126 @@
+# CLAUDE.md
+
+本檔是維護這個 repo 時的規則（給 Claude Code 與其他 AI 編碼工具）。
+
+## 這個專案是什麼
+
+Pumpkin Plugin Skills：給 **Pumpkin 插件開發者**用的 Agent Skills（開放的 `SKILL.md` 格式，不限 Claude）。
+Pumpkin 是用 Rust 寫的 Minecraft 伺服器，插件編譯成 WebAssembly 元件。
+
+價值是**範本都經過編譯和實機驗證**。不重寫官方文件，不寫語言教學。非官方專案。
+
+參考專案是 [MJP Skills](https://github.com/MrPippi/MJP-Skills)（Paper 插件）。沿用它的三層驗證與「技能可單獨安裝」；
+刻意不沿用：雙份技能資料夾同步、從 Markdown 抽程式碼編譯、網站、多語 README。
+
+## 目錄
+
+```
+Pumpkin-Plugin-Skills/
+├── CLAUDE.md                     ← 本檔（繁體中文）
+├── README.md / README.zh-TW.md   ← 只有英文與繁體中文兩份，內容同步
+├── CHANGELOG.md
+├── LICENSE                       ← MIT
+├── targets.json                  ← 版本的唯一來源
+├── skills/                       ← 技能只有這一份
+│   ├── skills-registry.yml       ← 技能清單的唯一來源
+│   └── <skill-id>/
+│       ├── SKILL.md
+│       ├── examples.md           ← 至少 2 個情境
+│       └── assets/template/      ← 可獨立編譯的 Cargo 專案（Cargo.toml、Cargo.lock、.cargo/config.toml、src/）
+├── verify/runtime/scenarios.json ← 實機情境
+├── scripts/                      ← Node.js .mjs，不加 npm 套件
+│   ├── check-skills.mjs          ← 靜態檢查
+│   ├── compile-templates.mjs     ← 編譯範本
+│   ├── runtime-check.mjs         ← 實機檢查
+│   ├── lib/                      ← 共用模組
+│   └── tests/                    ← lib 的單元測試（node:test）
+└── .github/workflows/            ← skills-compile.yml、skills-runtime.yml（權限唯讀）
+```
+
+`.cache/`（下載的伺服器、共用的 Cargo target）不進版控。
+
+## 版本
+
+目前版本寫在 `targets.json`，其他地方不可自行決定版本：
+
+| 項目 | 值 |
+|---|---|
+| Pumpkin release | `0.3.0+26.4-26.70` |
+| 插件 API | `pumpkin-plugin-api = "=0.3.0"` |
+| 編譯目標 | `wasm32-wasip3` |
+| Rust | Rust 1.97 以上，stable |
+
+升級版本時：先改 `targets.json`（含伺服器執行檔的 SHA-256），再改範本、文件，三個腳本全部通過才算完成。
+文件中刻意提到其他版本的那一行（例如升級說明）在行內加 `<!-- not-current -->`，檢查會略過該行。
+
+## 常用指令
+
+```sh
+node --test "scripts/tests/*.test.mjs"   # 腳本的單元測試
+node scripts/check-skills.mjs            # 靜態檢查，不需要 Rust
+node scripts/compile-templates.mjs       # 需要 rustup stable 與 targets.json 的編譯目標
+node scripts/runtime-check.mjs           # 需要 Linux x64（Windows 用 WSL 2）；先跑過 compile-templates
+```
+
+## 關鍵規則（Key Invariants）
+
+1. **技能自給自足**：每個技能能單獨安裝（`npx skills add ... --skill <id>` 只複製該資料夾）。技能內不可用 `../`
+   或提到 `scripts/`、`verify/`、`targets.json` 這些只存在於本 repo 的路徑。共用內容寧可在各技能重複，也不建立共用資料夾。
+2. **registry 是技能清單的唯一來源**：`skills/` 下每個資料夾都要登錄，反之亦然。還沒寫完的技能不登錄，也不建立空資料夾或空檔案。
+3. **範本是真的 Cargo 專案**：放在 `assets/` 下，不屬於任何 workspace，沒有 `path` 相依，複製到任何地方都能單獨編譯。
+   `Cargo.lock` 一併提交，編譯使用 `--locked`。
+4. **`rust` 程式碼區塊必須是範本檔案的連續節錄**（整行相同、含縮排）。要改程式碼就改範本，再把節錄貼回文件。
+   錯誤示範用 `rust,bad` 標記，不比對。沒有其他 `rust,xxx` 標記。
+5. **版本一致**：範本、技能文件、README、本檔、workflow 出現的版本都要和 `targets.json` 相同。
+6. **語言**：`SKILL.md` 與 `examples.md` 內文用英文（含程式碼註解）；frontmatter `description`、registry 的
+   `description` 與 `trigger_keywords`、`SKILL.md` 的 `## Triggers` 中英並陳。本檔與 `README.zh-TW.md` 用繁體中文。
+7. **授權界線**：Pumpkin 伺服器是 GPL-3.0，插件 API crate 是 MIT OR Apache-2.0。範本只能依賴 API crate，
+   不可複製伺服器原始碼（包含記錄訊息以外的任何程式碼片段）。
+8. **不憑記憶寫 API**：一律查 `pumpkin-plugin-api` 該版本的 crate 原始碼或官方文件。查不到或沒實測的內容，
+   在文件中標明（`not run`、`source only`、`unverified`）。
+9. **測試失敗要找原因**：不可放寬檢查、刪掉情境或改預期值來讓它通過。
+
+## SKILL.md 結構
+
+```markdown
+---
+name: <skill-id>                 ← 必須等於資料夾名稱
+description: "中文說明。English description with trigger phrases."
+---
+
+# 標題
+## Purpose
+## Triggers                      ← 觸發關鍵字中英並列（內文唯一可出現中文的段落）
+## When not to use
+## Versions
+## Inputs
+## （技能本體：檔案、指令、對照表…）
+```
+
+篇幅以 300 行內為目標（超過會警告，超過 500 行算錯誤）。模型本來就懂的 Rust 基礎不寫；
+只寫這個平台特有、容易出錯、經過驗證的事。
+
+## 新增技能
+
+1. 建立 `skills/<id>/`，在 `assets/` 下放可編譯的 Cargo 專案（從既有範本複製，改 `[package] name`）。
+2. 寫 `SKILL.md`、`examples.md`；`rust` 區塊從範本節錄。
+3. 在 `skills/skills-registry.yml` 加一筆（`id`、`version`、`status: active`、`category`、`description`、
+   `skill_file`、`examples_file`、`templates`、`inputs`、`outputs`、`tags`、`trigger_keywords`）。
+   版面規則見 `scripts/lib/registry.mjs` 開頭；觸發關鍵字不可與其他技能重複。
+4. 在 `verify/runtime/scenarios.json` 加至少一個情境，驗證範本在真的伺服器上的行為。
+5. 三個腳本都通過後，更新兩份 README 的技能表、`CHANGELOG.md`，並把 registry 的 `version`、`updated` 往上調。
+
+## 實機檢查的設計
+
+- 伺服器依 `targets.json` 從 GitHub release 下載，核對 SHA-256 後才執行，快取在 `.cache/server/`。
+- 每個情境用全新的暫存目錄、`127.0.0.1` 上的空閒連接埠；關閉 Bedrock、區網廣播、遙測、更新檢查。
+- **不看結束碼**：插件載入失敗時伺服器照常啟動、結束碼仍是 0。判定依據是移除 ANSI 色碼後的記錄檔
+  （`Failed to load plugin` 等）與 `plugins` 指令的輸出。
+- `"verdict": "fail"` 的情境是對照組：檢查器必須回報指定的插件失敗才算通過，用來證明檢查器真的抓得到。
+- 逾時會結束伺服器程序並印出完整記錄。
+- 插件 API 的 GameTest 註冊與模擬玩家在目前版本回傳 `not implemented`，不可拿來設計測試。
+
+## Git
+
+- 預設分支 `main`。Commit 訊息用英文祈使句（`feat: add ...`、`fix: ...`、`docs: ...`）。
+- 未經確認不要 push、建立 GitHub repo 或發布。
