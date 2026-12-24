@@ -22,11 +22,11 @@ import { CACHE_DIR, REPO_ROOT, readTargets, readText, rel } from './lib/repo.mjs
 import { readRegistry } from './lib/registry.mjs';
 import { listFixtures, listTemplates } from './lib/templates.mjs';
 import { downloadServer, freePort, pinnedServer, runServer, serverConfig } from './lib/pumpkin-server.mjs';
+import { installPlugins } from './lib/plugins-dir.mjs';
 import { judge } from './lib/server-log.mjs';
 
 const SCENARIOS_PATH = path.join(REPO_ROOT, 'verify', 'runtime', 'scenarios.json');
 const SCENARIO_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const PLUGIN_FILE = /^[\w.-]+\.wasm$/;
 
 function loadScenarios(only, registry) {
   const { scenarios } = JSON.parse(readText(SCENARIOS_PATH));
@@ -46,24 +46,6 @@ function loadScenarios(only, registry) {
   const unknown = only.filter((id) => !ids.includes(id));
   if (unknown.length) throw new Error(`Unknown scenario(s): ${unknown.join(', ')}. Known: ${ids.join(', ')}`);
   return scenarios.filter((s) => only.length === 0 || only.includes(s.id));
-}
-
-/** Puts a scenario's plugins into `pluginsDir`: a compiled template or fixture, or a file with the given text. */
-function installPlugins(scenario, projects, pluginsDir) {
-  fs.mkdirSync(pluginsDir, { recursive: true });
-  for (const plugin of scenario.plugins) {
-    if (plugin.template || plugin.fixture) {
-      const [kind, id] = plugin.template ? ['templates', plugin.template] : ['fixtures', plugin.fixture];
-      const built = projects[kind].find((p) => p.id === id);
-      if (!built) throw new Error(`${scenario.id}: "${id}" is not one of the ${kind} (${projects[kind].map((p) => p.id).join(', ')})`);
-      if (!fs.existsSync(built.wasm)) throw new Error(`${rel(built.wasm)} is missing. Run: node scripts/compile-templates.mjs`);
-      fs.copyFileSync(built.wasm, path.join(pluginsDir, path.basename(built.wasm)));
-    } else if (PLUGIN_FILE.test(plugin.file ?? '') && typeof plugin.text === 'string') {
-      fs.writeFileSync(path.join(pluginsDir, plugin.file), plugin.text);
-    } else {
-      throw new Error(`${scenario.id}: a plugin is {"template": "<registry path>"}, {"fixture": "<folder in verify/fixtures>"} or {"file": "<name>.wasm", "text": "<content>"}`);
-    }
-  }
 }
 
 async function runScenario(scenario, projects, binary) {
