@@ -28,12 +28,14 @@ Pumpkin-Plugin-Skills/
 │       ├── examples.md           ← 至少 2 個情境
 │       └── assets/template/      ← 可獨立編譯的 Cargo 專案（Cargo.toml、Cargo.lock、.cargo/config.toml、src/）
 ├── verify/
-│   ├── runtime/scenarios.json    ← 實機情境
+│   ├── runtime/scenarios.json    ← 實機情境（只看伺服器記錄）
+│   ├── client/                   ← 測試客戶端（azalea，需要 nightly）與 scenarios.json（需要玩家操作的情境）
 │   └── fixtures/<name>/          ← 測試用插件（故意寫壞或用舊版 API），是獨立 Cargo 專案，不屬於任何技能
 ├── scripts/                      ← Node.js .mjs，不加 npm 套件
 │   ├── check-skills.mjs          ← 靜態檢查
 │   ├── compile-templates.mjs     ← 編譯範本
 │   ├── runtime-check.mjs         ← 實機檢查
+│   ├── client-check.mjs          ← 玩家情境檢查（僅本機，不在 CI）
 │   ├── lib/                      ← 共用模組
 │   └── tests/                    ← lib 的單元測試（node:test）
 └── .github/                      ← workflows/skills-compile.yml、skills-runtime.yml（權限唯讀）、dependabot.yml
@@ -65,6 +67,7 @@ node --test "scripts/tests/*.test.mjs"   # 腳本的單元測試
 node scripts/check-skills.mjs            # 靜態檢查，不需要 Rust
 node scripts/compile-templates.mjs       # 需要 rustup stable 與 targets.json 的編譯目標
 node scripts/runtime-check.mjs           # Linux x64 或 Windows x64；先跑過 compile-templates
+node scripts/client-check.mjs --build    # 玩家情境；--build 會編譯 verify/client（需要它的 nightly 工具鏈）
 ```
 
 ## 關鍵規則（Key Invariants）
@@ -125,6 +128,18 @@ description: "中文說明。English description with trigger phrases."
 - `"verdict": "fail"` 的情境是對照組：檢查器必須回報指定的插件失敗才算通過，用來證明檢查器真的抓得到。
 - 逾時會結束伺服器程序並印出完整記錄。
 - 插件 API 的 GameTest 註冊與模擬玩家在目前版本回傳 `not implemented`，不可拿來設計測試。
+
+## 玩家情境檢查（client-check）
+
+- 需要玩家點擊才能驗證的行為（選單）寫在 `verify/client/scenarios.json`，由 `verify/client/` 的測試客戶端執行；
+  客戶端的情境寫在 `verify/client/src/scenarios.rs`，只用 azalea 的高階 API，不手寫協定封包。
+- 伺服器以離線模式啟動（`online_mode = false`、`encryption = false`），只監聽 `127.0.0.1`。
+- 客戶端需要 nightly（`verify/client/rust-toolchain.toml` 固定日期）。nightly 自己的 `cargo` 在開發機上會卡住不動
+  （試過兩個日期），所以 `--build` 用 stable 的 `cargo` 搭配 nightly 的 `rustc`，並移除 `RUSTUP_TOOLCHAIN`
+  （azalea 的 build script 靠它判斷是否 nightly）。不要直接在 `verify/client` 下 `cargo build`。
+- 目前只在 Windows x64 跑過，不在 CI 裡。技能文件的「Verification status」表要如實區分
+  「測試客戶端跑過」與 `not run`。
+- 物品 id 一律不寫 `minecraft:` 前綴：伺服器回報的 key 沒有前綴，`Inventory::count_item` 遇到有前綴的 id 會找不到。
 
 ## Git
 

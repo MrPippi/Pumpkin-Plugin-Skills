@@ -3,6 +3,17 @@
 Notable changes to the skills and their verification. Versions of the skill collection are the
 `version` of `skills/skills-registry.yml`.
 
+## 0.3.0 - 2026-12-24
+
+### Added
+
+- Skill `pumpkin-menu-gui` 1.0.0: chest menus with buttons, as a shop template with pages and a
+  confirmation dialog.
+- A test client (`verify/client/`, built on azalea) and `scripts/client-check.mjs`: eight scenarios
+  in which a player joins the test server and clicks, including a negative control (a menu left at
+  the defaults can be robbed). Local only, not part of CI.
+- Runtime scenario `menu-gui-loads`; fixture `unsafe-menu`.
+
 ## 0.2.0 - 2026-12-24
 
 ### Added

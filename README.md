@@ -36,6 +36,7 @@ A plugin built for another API version is refused by the server, so the skills p
 | Skill | What it does |
 |---|---|
 | [`pumpkin-project-setup`](skills/pumpkin-project-setup/SKILL.md) | A minimal plugin project that compiles and loads, a table of load failures with causes and fixes, and upgrade notes from the 0.2.x API |
+| [`pumpkin-menu-gui`](skills/pumpkin-menu-gui/SKILL.md) | Chest menus with buttons (shop, pages, confirmation dialog) that handle only their own clicks, cannot be robbed and never charge twice |
 
 More skills (menus, commands, events, data storage, sandbox permissions) are planned and will be
 listed here once they pass the same checks.
@@ -69,6 +70,7 @@ cargo build --release
 | Static | `node scripts/check-skills.mjs` | Registry and folders agree, frontmatter, versions against `targets.json`, Rust code blocks are excerpts of the template, skills refer to nothing outside their folder |
 | Compile | `node scripts/compile-templates.mjs` | Release build of every template for the WebAssembly target, warnings as errors, locked dependencies |
 | Runtime | `node scripts/runtime-check.mjs` | Downloads the pinned server (SHA-256 checked), loads the compiled plugins on a loopback-only test server and judges the run from its log |
+| Player (local only) | `node scripts/client-check.mjs` | A test client joins the test server, opens menus and clicks: buying, pulling buttons out, clicking faster than menus switch. Needs nightly Rust for the client, so it is not part of CI |
 
 The runtime check does not trust the exit code: a Pumpkin server whose plugin failed to load still
 starts and exits with 0. One scenario is a negative control with a deliberately broken `.wasm` that the
