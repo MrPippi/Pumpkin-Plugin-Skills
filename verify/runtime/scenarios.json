@@ -213,6 +213,30 @@
           "Incorrect argument for command"
         ]
       }
+    },
+    {
+      "id": "events-load",
+      "skills": [
+        "pumpkin-events"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-events/assets/template"
+        }
+      ],
+      "commands": [
+        "plugins"
+      ],
+      "expect": {
+        "verdict": "pass",
+        "plugins": [
+          "my-events"
+        ],
+        "log": [
+          "Loaded my-events \\(0\\.1\\.0\\)",
+          "my-events 0\\.1\\.0 loaded"
+        ]
+      }
     }
   ]
 }

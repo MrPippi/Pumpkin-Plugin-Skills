@@ -226,6 +226,175 @@
       "absent": [
         "^CLIENT CHAT Gave "
       ]
+    },
+    {
+      "id": "events-chat",
+      "skills": [
+        "pumpkin-events"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-events/assets/template"
+        }
+      ],
+      "client": "chat",
+      "say": [
+        "hello there",
+        "this is spam",
+        "!watch out",
+        "!more SPAM"
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT That message was not sent\\.$"
+      ],
+      "log": [
+        "INFO welcomed probe",
+        "INFO probe is here$",
+        "chat of probe went out as: hello there",
+        "chat of probe was stopped: this is spam",
+        "chat of probe went out as: WATCH OUT",
+        "chat of probe was stopped: !more SPAM"
+      ]
+    },
+    {
+      "id": "events-protected-block",
+      "skills": [
+        "pumpkin-events"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-events/assets/template"
+        }
+      ],
+      "client": "mine",
+      "setup": [
+        {
+          "command": "gamemode creative probe",
+          "ack": "probe|Creative"
+        },
+        {
+          "command": "execute at probe run setblock ~1 ~ ~ minecraft:gold_block",
+          "ack": "^Changed the block at "
+        }
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT That block is protected\\.$",
+        "^CLIENT BLOCK kept$"
+      ],
+      "log": [
+        "INFO kept minecraft:gold_block at "
+      ],
+      "rootToml": "spawn_protection = 0"
+    },
+    {
+      "id": "events-protected-block-bypass",
+      "skills": [
+        "pumpkin-events"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-events/assets/template"
+        }
+      ],
+      "client": "mine",
+      "setup": [
+        {
+          "command": "op probe",
+          "ack": "probe"
+        },
+        {
+          "command": "gamemode creative probe",
+          "ack": "probe|Creative"
+        },
+        {
+          "command": "execute at probe run setblock ~1 ~ ~ minecraft:gold_block",
+          "ack": "^Changed the block at "
+        }
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT BLOCK gone"
+      ],
+      "rootToml": "spawn_protection = 0",
+      "absent": [
+        "protected"
+      ]
+    },
+    {
+      "id": "events-unprotected-server",
+      "skills": [
+        "pumpkin-events"
+      ],
+      "plugins": [],
+      "client": "mine",
+      "setup": [
+        {
+          "command": "gamemode creative probe",
+          "ack": "probe|Creative"
+        },
+        {
+          "command": "execute at probe run setblock ~1 ~ ~ minecraft:gold_block",
+          "ack": "^Changed the block at "
+        }
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT BLOCK gone"
+      ],
+      "rootToml": "spawn_protection = 0"
+    },
+    {
+      "id": "events-spawn-protection-comes-first",
+      "skills": [
+        "pumpkin-events"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-events/assets/template"
+        }
+      ],
+      "client": "mine",
+      "setup": [
+        {
+          "command": "gamemode creative probe",
+          "ack": "probe|Creative"
+        },
+        {
+          "command": "execute at probe run setblock ~1 ~ ~ minecraft:gold_block",
+          "ack": "^Changed the block at "
+        }
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT probe is under spawn protection$",
+        "^CLIENT BLOCK kept$"
+      ],
+      "absent": [
+        "That block is protected"
+      ]
+    },
+    {
+      "id": "event-handler-order",
+      "skills": [
+        "pumpkin-events"
+      ],
+      "plugins": [
+        {
+          "fixture": "event-order"
+        }
+      ],
+      "client": "chat",
+      "say": [
+        "hi "
+      ],
+      "expect": "pass",
+      "output": [],
+      "log": [
+        "event-order observed: hi ABCD",
+        "event-order edit by observer refused: true"
+      ]
     }
   ]
 }

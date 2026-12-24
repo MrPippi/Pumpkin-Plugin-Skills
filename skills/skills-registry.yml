@@ -114,3 +114,40 @@ skills:
       - "command arguments"
       - "tab completion"
       - "CommandNode"
+
+  - id: pumpkin-events
+    version: "1.0.0"
+    status: active
+    category: events
+    description: "註冊事件處理器來修改、取消或觀察事件（聊天、加入、破壞方塊），了解 blocking 的意義與實際執行順序 / Register event handlers that edit, cancel or observe events (chat, join, block break), with what blocking means and the order handlers really run in"
+    skill_file: pumpkin-events/SKILL.md
+    examples_file: pumpkin-events/examples.md
+    templates: [pumpkin-events/assets/template]
+    inputs:
+      - name: events
+        description: "要處理哪些事件，各自要修改、取消還是只觀察"
+        required: true
+      - name: bypass_permission
+        description: "誰可以不受限制"
+        required: false
+    outputs:
+      - name: "src/chat.rs"
+        description: "聊天過濾、改寫與記錄"
+      - name: "src/protect.rs"
+        description: "取消破壞受保護的方塊"
+      - name: "src/welcome.rs"
+        description: "修改加入訊息"
+      - name: "src/lib.rs"
+        description: "事件處理器註冊（順序有意義）"
+    tags: [pumpkin, rust, wasm, event, listener]
+    trigger_keywords:
+      - "事件處理器"
+      - "取消事件"
+      - "監聽事件"
+      - "聊天過濾"
+      - "事件優先順序"
+      - "event handler"
+      - "cancel event"
+      - "event listener"
+      - "EventPriority"
+      - "register_event_handler"

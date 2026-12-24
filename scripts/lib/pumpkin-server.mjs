@@ -80,8 +80,9 @@ export function freePort() {
  * Loopback only, nothing announced on the network, no telemetry and no update check.
  * `offlineClients` lets the test client join without a Mojang account: no authentication and no
  * encryption, which is acceptable only because the server listens on the loopback interface.
+ * `rootToml` are top-level keys (such as `spawn_protection = 0`); TOML wants them before the tables.
  */
-export const serverConfig = (port, { offlineClients = false } = {}) => `[networking.java]
+export const serverConfig = (port, { offlineClients = false, rootToml = '' } = {}) => `${rootToml ? `${rootToml}\n\n` : ''}[networking.java]
 address = "${LOOPBACK}:${port}"
 ${offlineClients ? 'online_mode = false\nencryption = false\n' : ''}
 [networking.bedrock]

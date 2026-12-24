@@ -144,6 +144,15 @@ pub async fn run_command(bot: &Client, command: &str, previous: i32) -> Outcome<
 }
 
 pub async fn wait_for_chest(bot: &Client) -> Outcome<BlockPos> {
+    wait_for_block(bot, BlockKind::Chest).await
+}
+
+pub fn block_at(bot: &Client, pos: BlockPos) -> Outcome<Option<BlockKind>> {
+    Ok(bot.world()?.read().get_block_state(pos).map(BlockKind::from))
+}
+
+/// A block of this kind that the test script placed within reach.
+pub async fn wait_for_block(bot: &Client, kind: BlockKind) -> Outcome<BlockPos> {
     for _ in 0..PATIENCE_TICKS {
         let centre = BlockPos::from(bot.position()?);
         let world = bot.world()?;
@@ -152,7 +161,7 @@ pub async fn wait_for_chest(bot: &Client) -> Outcome<BlockPos> {
                 for dz in -REACH..=REACH {
                     let pos = BlockPos::new(centre.x + dx, centre.y + dy, centre.z + dz);
                     let state = world.read().get_block_state(pos);
-                    if state.is_some_and(|state| BlockKind::from(state) == BlockKind::Chest) {
+                    if state.is_some_and(|state| BlockKind::from(state) == kind) {
                         return Ok(pos);
                     }
                 }
@@ -160,5 +169,5 @@ pub async fn wait_for_chest(bot: &Client) -> Outcome<BlockPos> {
         }
         bot.wait_ticks(5).await;
     }
-    fail("no chest appeared next to the client")
+    fail(format!("no {kind:?} appeared next to the client"))
 }

@@ -58,7 +58,7 @@ async function sendSetup(setup, server, output) {
 
 /**
  * @param scenario `{ id, client, say?, setup?, expect: 'pass'|'fail', output?, absent?, log? }` as in
- *   verify/client/scenarios.json. `say` are the chat lines of the `chat` scenario, `absent` are patterns no
+ *   verify/client/scenarios.json. `say` are the chat lines of the `chat` scenario, `rootToml` are top-level keys for pumpkin.toml, `absent` are patterns no
  *   client line may match, `log` are patterns the server log must match.
  * @param fillPlugins called with the plugins folder of the new server
  */
@@ -66,7 +66,7 @@ export async function runClientScenario(scenario, fillPlugins, binary) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), `pumpkin-client-${scenario.id}-`));
   const port = await freePort();
   fillPlugins(path.join(dir, 'plugins'));
-  fs.writeFileSync(path.join(dir, 'pumpkin.toml'), serverConfig(port, { offlineClients: true }));
+  fs.writeFileSync(path.join(dir, 'pumpkin.toml'), serverConfig(port, { offlineClients: true, rootToml: scenario.rootToml }));
 
   let serverOut = '';
   let clientOut = '';

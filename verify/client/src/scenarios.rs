@@ -1,12 +1,15 @@
 //! The scenarios. Slot numbers and items are those of the menus under test.
-use azalea::{prelude::*, registry::builtin::ItemKind};
-
-use crate::steps::{
-    Outcome, expect_item, expect_owned, fail, open_block, own_slot_with, run_command, screen, wait_closed,
-    wait_for_chest, wait_for_screen, wait_owned,
+use azalea::{
+    prelude::*,
+    registry::builtin::{BlockKind, ItemKind},
 };
 
-pub const NAMES: &[&str] = &["join", "chat", "chest", "chest-after-menu", "buy", "poor", "pages", "steal", "stale", "take-unsafe"];
+use crate::steps::{
+    Outcome, block_at, expect_item, expect_owned, fail, open_block, own_slot_with, run_command, screen, wait_closed,
+    wait_for_block, wait_for_chest, wait_for_screen, wait_owned,
+};
+
+pub const NAMES: &[&str] = &["join", "chat", "mine", "chest", "chest-after-menu", "buy", "poor", "pages", "steal", "stale", "take-unsafe"];
 
 const MENU_SLOTS: usize = 27;
 const FIRST_OFFER: usize = 0;
@@ -37,6 +40,7 @@ pub async fn run(bot: &Client, scenario: &str, lines: &[String]) -> Outcome<()> 
             }
             Ok(())
         }
+        "mine" => mine(bot).await,
         "chest" => chest(bot).await,
         "chest-after-menu" => {
             let shop = run_command(bot, "shop", 0).await?;
@@ -52,6 +56,19 @@ pub async fn run(bot: &Client, scenario: &str, lines: &[String]) -> Outcome<()> 
         "take-unsafe" => take_unsafe(bot).await,
         other => fail(format!("unknown scenario {other}")),
     }
+}
+
+/// Mines the gold block the test script placed and reports what the server made of it.
+async fn mine(bot: &Client) -> Outcome<()> {
+    let pos = wait_for_block(bot, BlockKind::GoldBlock).await?;
+    bot.mine(pos).await;
+    // The server corrects the client's prediction when it refuses the break
+    bot.wait_ticks(40).await;
+    match block_at(bot, pos)? {
+        Some(BlockKind::GoldBlock) => println!("CLIENT BLOCK kept"),
+        other => println!("CLIENT BLOCK gone ({other:?})"),
+    }
+    Ok(())
 }
 
 /// A chest the test script placed: move its diamond from slot 0 to slot 5 and read it back.
