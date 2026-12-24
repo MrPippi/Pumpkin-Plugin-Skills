@@ -57,7 +57,9 @@ async function sendSetup(setup, server, output) {
 }
 
 /**
- * @param scenario `{ id, client, setup?, expect: 'pass'|'fail', output? }` as in verify/client/scenarios.json
+ * @param scenario `{ id, client, say?, setup?, expect: 'pass'|'fail', output?, absent?, log? }` as in
+ *   verify/client/scenarios.json. `say` are the chat lines of the `chat` scenario, `absent` are patterns no
+ *   client line may match, `log` are patterns the server log must match.
  * @param fillPlugins called with the plugins folder of the new server
  */
 export async function runClientScenario(scenario, fillPlugins, binary) {
@@ -81,7 +83,7 @@ export async function runClientScenario(scenario, fillPlugins, binary) {
     if (!(await waitUntil(() => STARTED.test(serverOut) || server.exitCode !== null, START_TIMEOUT_MS)) || server.exitCode !== null) {
       note = 'the server did not start';
     } else {
-      client = spawn(CLIENT, [`127.0.0.1:${port}`, scenario.client], { stdio: ['ignore', 'pipe', 'pipe'] });
+      client = spawn(CLIENT, [`127.0.0.1:${port}`, scenario.client, ...(scenario.say ?? [])], { stdio: ['ignore', 'pipe', 'pipe'] });
       client.stdout.on('data', (chunk) => (clientOut += chunk));
       client.stderr.on('data', (chunk) => (clientOut += chunk));
       const clientExit = new Promise((resolve) => client.once('close', resolve));
@@ -117,5 +119,13 @@ export async function runClientScenario(scenario, fillPlugins, binary) {
   if (scenario.expect === 'pass' && clientCode !== 0) problems.push(`the client failed (exit code ${clientCode})`);
   if (scenario.expect === 'fail' && clientCode !== 1) problems.push(`negative control: the client was expected to fail a step (exit code 1), got exit code ${clientCode}`);
   for (const pattern of missing) problems.push(`no client line matches /${pattern}/`);
-  return { scenario, ok: problems.length === 0, problems, notes, clientLines, serverLines: toLines(serverOut) };
+  for (const pattern of scenario.absent ?? []) {
+    const hit = clientLines.find((line) => new RegExp(pattern).test(line));
+    if (hit) problems.push(`a client line matches /${pattern}/: ${hit}`);
+  }
+  const serverLines = toLines(serverOut);
+  for (const pattern of scenario.log ?? []) {
+    if (!serverLines.some((line) => new RegExp(pattern).test(line))) problems.push(`no server line matches /${pattern}/`);
+  }
+  return { scenario, ok: problems.length === 0, problems, notes, clientLines, serverLines };
 }

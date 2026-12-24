@@ -163,6 +163,69 @@
       "output": [
         "^CLIENT FAIL took 1 diamond out of the menu$"
       ]
+    },
+    {
+      "id": "commands-as-operator",
+      "skills": [
+        "pumpkin-commands"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-commands/assets/template"
+        }
+      ],
+      "client": "chat",
+      "setup": [
+        {
+          "command": "op probe",
+          "ack": "probe"
+        }
+      ],
+      "say": [
+        "/points show",
+        "/points add probe 5",
+        "/pts add @a 7 for being here",
+        "/points show probe",
+        "/points add probe 101",
+        "/points add probe 0",
+        "/points add nobody 5",
+        "/points show probe extra"
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT probe has 0 point\\(s\\)$",
+        "^CLIENT CHAT You received 5 point\\(s\\): no reason given$",
+        "^CLIENT CHAT Gave 7 point\\(s\\) to probe: for being here$",
+        "^CLIENT CHAT probe has 12 point\\(s\\)$",
+        "^CLIENT CHAT Integer must not be more than 100: found 101$",
+        "^CLIENT CHAT Integer must not be less than 1: found 0$",
+        "^CLIENT CHAT Could not parse command: No such player\\.$",
+        "^CLIENT CHAT Incorrect argument for command$"
+      ]
+    },
+    {
+      "id": "commands-without-permission",
+      "skills": [
+        "pumpkin-commands"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-commands/assets/template"
+        }
+      ],
+      "client": "chat",
+      "say": [
+        "/points add probe 5",
+        "/points show"
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT Could not parse command: Permission denied$",
+        "^CLIENT CHAT probe has 0 point\\(s\\)$"
+      ],
+      "absent": [
+        "^CLIENT CHAT Gave "
+      ]
     }
   ]
 }

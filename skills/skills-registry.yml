@@ -79,3 +79,38 @@ skills:
       - "open_gui"
       - "InventoryClickEvent"
       - "confirmation menu"
+
+  - id: pumpkin-commands
+    version: "1.0.0"
+    status: active
+    category: commands
+    description: "註冊有子指令、型別參數、選填參數與自動補全的指令，正確讀取參數並檢查權限 / Register commands with subcommands, typed and optional arguments and suggestions, read arguments correctly and check permissions"
+    skill_file: pumpkin-commands/SKILL.md
+    examples_file: pumpkin-commands/examples.md
+    templates: [pumpkin-commands/assets/template]
+    inputs:
+      - name: command_tree
+        description: "指令名稱、別名、子指令與每個參數的型別"
+        required: true
+      - name: permissions
+        description: "誰可以用哪個子指令"
+        required: false
+    outputs:
+      - name: "src/tree.rs"
+        description: "指令樹"
+      - name: "src/points.rs"
+        description: "範例處理器與補全（請換成自己的）"
+      - name: "src/lib.rs"
+        description: "權限與指令註冊"
+    tags: [pumpkin, rust, wasm, command, permission]
+    trigger_keywords:
+      - "註冊指令"
+      - "子指令"
+      - "指令參數"
+      - "指令補全"
+      - "指令權限"
+      - "register command"
+      - "subcommand"
+      - "command arguments"
+      - "tab completion"
+      - "CommandNode"

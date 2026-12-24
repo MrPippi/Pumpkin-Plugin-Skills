@@ -180,6 +180,39 @@
           "my-menu 0\\.1\\.0 loaded"
         ]
       }
+    },
+    {
+      "id": "commands-from-console",
+      "skills": [
+        "pumpkin-commands"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-commands/assets/template"
+        }
+      ],
+      "commands": [
+        "plugins",
+        "points show Steve",
+        "pts show Alex",
+        "points show",
+        "points add Steve 5",
+        "points show Steve extra"
+      ],
+      "expect": {
+        "verdict": "pass",
+        "plugins": [
+          "my-commands"
+        ],
+        "log": [
+          "my-commands 0\\.1\\.0 loaded",
+          "Steve has 0 point\\(s\\)",
+          "Alex has 0 point\\(s\\)",
+          "Could not parse command: Say whose points: /points show <name>",
+          "Could not parse command: No such player\\.",
+          "Incorrect argument for command"
+        ]
+      }
     }
   ]
 }

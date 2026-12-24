@@ -6,7 +6,7 @@ use crate::steps::{
     wait_for_chest, wait_for_screen, wait_owned,
 };
 
-pub const NAMES: &[&str] = &["join", "chest", "chest-after-menu", "buy", "poor", "pages", "steal", "stale", "take-unsafe"];
+pub const NAMES: &[&str] = &["join", "chat", "chest", "chest-after-menu", "buy", "poor", "pages", "steal", "stale", "take-unsafe"];
 
 const MENU_SLOTS: usize = 27;
 const FIRST_OFFER: usize = 0;
@@ -19,11 +19,22 @@ const PURSE: i32 = 10;
 /// The first offer: 8 bread for 1 emerald.
 const BREAD: i32 = 8;
 
-pub async fn run(bot: &Client, scenario: &str) -> Outcome<()> {
+/// Ticks to wait for the answers to one chat line.
+const ANSWER_TICKS: usize = 30;
+
+pub async fn run(bot: &Client, scenario: &str, lines: &[String]) -> Outcome<()> {
     match scenario {
         // Joining is the whole scenario: what matters is what the server logged
         "join" => {
             bot.wait_ticks(20).await;
+            Ok(())
+        }
+        // Says each line (a command starts with `/`); the answers are printed by the chat handler
+        "chat" => {
+            for line in lines {
+                bot.chat(line.as_str());
+                bot.wait_ticks(ANSWER_TICKS).await;
+            }
             Ok(())
         }
         "chest" => chest(bot).await,

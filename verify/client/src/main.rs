@@ -1,6 +1,8 @@
 //! Test client for the runtime checks: joins an offline-mode test server and plays one scenario.
 //!
-//!   probe-client <host:port> <scenario>
+//!   probe-client <host:port> <scenario> [chat line ...]
+//!
+//! After the scenario started, every chat message the client receives is printed as `CLIENT CHAT ...`.
 //!
 //! Prints lines starting with `CLIENT`; exit code 0 means every step of the scenario held.
 mod scenarios;
@@ -21,6 +23,8 @@ const WATCHDOG: Duration = Duration::from_secs(90);
 /// `Event::Spawn` fires again after a reconnect; the scenario must run once.
 static STARTED: AtomicBool = AtomicBool::new(false);
 static SCENARIO: OnceLock<String> = OnceLock::new();
+/// What the `chat` scenario sends, one line at a time.
+static LINES: OnceLock<Vec<String>> = OnceLock::new();
 /// The test script says this in chat once its setup commands were answered.
 const READY_WORD: &str = "probe-ready";
 static READY: AtomicBool = AtomicBool::new(false);
@@ -37,6 +41,7 @@ async fn main() {
         exit(2);
     }
     let _ = SCENARIO.set(scenario);
+    let _ = LINES.set(args.collect());
     tokio::spawn(async {
         tokio::time::sleep(WATCHDOG).await;
         println!("CLIENT FAIL timed out");
@@ -52,9 +57,13 @@ async fn main() {
 
 async fn handle(bot: Client, event: Event, _state: NoState) {
     if let Event::Chat(chat) = &event
-        && chat.message().to_string().contains(READY_WORD)
     {
-        READY.store(true, Ordering::SeqCst);
+        let message = chat.message().to_string();
+        if message.contains(READY_WORD) {
+            READY.store(true, Ordering::SeqCst);
+        } else if READY.load(Ordering::SeqCst) {
+            println!("CLIENT CHAT {message}");
+        }
     }
     if !matches!(event, Event::Spawn) || STARTED.swap(true, Ordering::SeqCst) {
         return;
@@ -71,7 +80,7 @@ async fn handle(bot: Client, event: Event, _state: NoState) {
         bot.wait_ticks(1).await;
     }
     println!("CLIENT READY");
-    match scenarios::run(&bot, scenario).await {
+    match scenarios::run(&bot, scenario, LINES.get().map_or(&[], Vec::as_slice)).await {
         Ok(()) => {
             println!("CLIENT PASS");
             exit(0);
