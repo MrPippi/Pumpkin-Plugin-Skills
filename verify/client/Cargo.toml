@@ -1,0 +1,10 @@
+[package]
+name = "probe-client"
+version = "0.1.0"
+edition = "2024"
+description = "Test client for the runtime checks: joins the test server, opens a container and clicks slots."
+publish = false
+
+[dependencies]
+azalea = "=0.17.0"
+tokio = { version = "1.54", features = ["macros", "rt-multi-thread", "time"] }

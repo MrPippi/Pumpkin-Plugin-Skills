@@ -1,0 +1,5 @@
+# azalea needs nightly Rust. Pinned to one day so the client builds the same everywhere;
+# the plugin templates are not affected and stay on stable.
+[toolchain]
+channel = "nightly-2026-12-12"
+profile = "minimal"

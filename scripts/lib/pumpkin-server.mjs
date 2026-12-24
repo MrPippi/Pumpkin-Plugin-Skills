@@ -78,10 +78,12 @@ export function freePort() {
 /**
  * pumpkin.toml of a test server. Only the changed keys are written; the server fills in the rest.
  * Loopback only, nothing announced on the network, no telemetry and no update check.
+ * `offlineClients` lets the test client join without a Mojang account: no authentication and no
+ * encryption, which is acceptable only because the server listens on the loopback interface.
  */
-export const serverConfig = (port) => `[networking.java]
+export const serverConfig = (port, { offlineClients = false } = {}) => `[networking.java]
 address = "${LOOPBACK}:${port}"
-
+${offlineClients ? 'online_mode = false\nencryption = false\n' : ''}
 [networking.bedrock]
 enabled = false
 
