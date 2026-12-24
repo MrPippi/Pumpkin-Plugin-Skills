@@ -1,0 +1,80 @@
+{
+  "$comment": "Run by scripts/client-check.mjs, one fresh offline-mode server per scenario. plugins: as in verify/runtime/scenarios.json. client: the scenario the test client plays (verify/client/src/scenarios.rs). setup: console commands sent once the client is in the world. expect \"pass\": the client exits with 0. expect \"fail\": negative control, the client must fail a step. output: patterns that must each match a line the client printed.",
+  "scenarios": [
+    {
+      "id": "vanilla-chest-click",
+      "skills": ["pumpkin-menu-gui"],
+      "plugins": [],
+      "client": "chest",
+      "setup": [
+        "execute at probe run setblock ~1 ~ ~ minecraft:chest",
+        "execute at probe run item replace block ~1 ~ ~ container.0 with minecraft:diamond 1"
+      ],
+      "expect": "pass",
+      "output": ["^CLIENT CHEST moved the diamond$"]
+    },
+    {
+      "id": "menu-buy",
+      "skills": ["pumpkin-menu-gui"],
+      "plugins": [{ "template": "pumpkin-menu-gui/assets/template" }],
+      "client": "buy",
+      "setup": ["give probe minecraft:emerald 10"],
+      "expect": "pass",
+      "output": ["^CLIENT BOUGHT 8 bread for 1 emerald$"]
+    },
+    {
+      "id": "menu-buy-without-money",
+      "skills": ["pumpkin-menu-gui"],
+      "plugins": [{ "template": "pumpkin-menu-gui/assets/template" }],
+      "client": "poor",
+      "expect": "pass",
+      "output": ["^CLIENT REFUSED without emeralds$"]
+    },
+    {
+      "id": "menu-pages",
+      "skills": ["pumpkin-menu-gui"],
+      "plugins": [{ "template": "pumpkin-menu-gui/assets/template" }],
+      "client": "pages",
+      "expect": "pass",
+      "output": ["^CLIENT PAGED forward and back$"]
+    },
+    {
+      "id": "menu-buttons-cannot-be-taken",
+      "skills": ["pumpkin-menu-gui"],
+      "plugins": [{ "template": "pumpkin-menu-gui/assets/template" }],
+      "client": "steal",
+      "setup": ["give probe minecraft:emerald 10"],
+      "expect": "pass",
+      "output": ["^CLIENT KEPT OUT "]
+    },
+    {
+      "id": "menu-stale-and-double-click",
+      "skills": ["pumpkin-menu-gui"],
+      "plugins": [{ "template": "pumpkin-menu-gui/assets/template" }],
+      "client": "stale",
+      "setup": ["give probe minecraft:emerald 10"],
+      "expect": "pass",
+      "output": ["^CLIENT STALE click was ignored$", "^CLIENT DOUBLE click bought once$"]
+    },
+    {
+      "id": "menu-leaves-chests-alone",
+      "skills": ["pumpkin-menu-gui"],
+      "plugins": [{ "template": "pumpkin-menu-gui/assets/template" }],
+      "client": "chest-after-menu",
+      "setup": [
+        "execute at probe run setblock ~1 ~ ~ minecraft:chest",
+        "execute at probe run item replace block ~1 ~ ~ container.0 with minecraft:diamond 1"
+      ],
+      "expect": "pass",
+      "output": ["^CLIENT CHEST moved the diamond$"]
+    },
+    {
+      "id": "default-menu-can-be-robbed",
+      "skills": ["pumpkin-menu-gui"],
+      "plugins": [{ "fixture": "unsafe-menu" }],
+      "client": "take-unsafe",
+      "expect": "fail",
+      "output": ["^CLIENT FAIL took 1 diamond out of the menu$"]
+    }
+  ]
+}

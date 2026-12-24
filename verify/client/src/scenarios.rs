@@ -1,0 +1,187 @@
+//! The scenarios. Slot numbers and items are those of the menus under test.
+use azalea::{prelude::*, registry::builtin::ItemKind};
+
+use crate::steps::{
+    Outcome, expect_item, expect_owned, fail, own_slot_with, run_command, screen, wait_closed, wait_for_chest,
+    wait_for_screen, wait_owned,
+};
+
+pub const NAMES: &[&str] = &["chest", "chest-after-menu", "buy", "poor", "pages", "steal", "stale", "take-unsafe"];
+
+const MENU_SLOTS: usize = 27;
+const FIRST_OFFER: usize = 0;
+const NEXT_PAGE: usize = 26;
+const PREVIOUS_PAGE: usize = 18;
+const SUBJECT: usize = 4;
+const CONFIRM: usize = 11;
+/// The test script gives this many emeralds in the scenarios that pay.
+const PURSE: i32 = 10;
+/// The first offer: 8 bread for 1 emerald.
+const BREAD: i32 = 8;
+
+pub async fn run(bot: &Client, scenario: &str) -> Outcome<()> {
+    match scenario {
+        "chest" => chest(bot).await,
+        "chest-after-menu" => {
+            let shop = run_command(bot, "shop", 0).await?;
+            shop.close();
+            wait_closed(bot).await?;
+            chest(bot).await
+        }
+        "buy" => buy(bot).await,
+        "poor" => poor(bot).await,
+        "pages" => pages(bot).await,
+        "steal" => steal(bot).await,
+        "stale" => stale(bot).await,
+        "take-unsafe" => take_unsafe(bot).await,
+        other => fail(format!("unknown scenario {other}")),
+    }
+}
+
+/// A chest the test script placed: move its diamond from slot 0 to slot 5 and read it back.
+async fn chest(bot: &Client) -> Outcome<()> {
+    let pos = wait_for_chest(bot).await?;
+    bot.wait_ticks(20).await;
+    let opened = bot.open_container_at(pos).await?.ok_or("the chest did not open")?;
+    expect_item(&opened, 0, Some(ItemKind::Diamond))?;
+    opened.left_click(0usize);
+    bot.wait_ticks(5).await;
+    opened.left_click(5usize);
+    bot.wait_ticks(10).await;
+    opened.close();
+    bot.wait_ticks(10).await;
+    // What the server sends on reopening is what it stored, not what this client predicted
+    let reopened = bot.open_container_at(pos).await?.ok_or("the chest did not reopen")?;
+    expect_item(&reopened, 0, None)?;
+    expect_item(&reopened, 5, Some(ItemKind::Diamond))?;
+    println!("CLIENT CHEST moved the diamond");
+    Ok(())
+}
+
+async fn buy(bot: &Client) -> Outcome<()> {
+    wait_owned(bot, ItemKind::Emerald, PURSE).await?;
+    let shop = run_command(bot, "shop", 0).await?;
+    expect_item(&shop, FIRST_OFFER, Some(ItemKind::Bread))?;
+    shop.left_click(FIRST_OFFER);
+    let confirm = wait_for_screen(bot, shop.id()).await?;
+    expect_item(&confirm, CONFIRM, Some(ItemKind::LimeWool))?;
+    confirm.left_click(CONFIRM);
+    wait_closed(bot).await?;
+    wait_owned(bot, ItemKind::Bread, BREAD).await?;
+    expect_owned(bot, ItemKind::Emerald, PURSE - 1)?;
+    println!("CLIENT BOUGHT {BREAD} bread for 1 emerald");
+    Ok(())
+}
+
+async fn poor(bot: &Client) -> Outcome<()> {
+    let shop = run_command(bot, "shop", 0).await?;
+    shop.left_click(FIRST_OFFER);
+    let confirm = wait_for_screen(bot, shop.id()).await?;
+    confirm.left_click(CONFIRM);
+    wait_closed(bot).await?;
+    bot.wait_ticks(20).await;
+    expect_owned(bot, ItemKind::Bread, 0)?;
+    println!("CLIENT REFUSED without emeralds");
+    Ok(())
+}
+
+async fn pages(bot: &Client) -> Outcome<()> {
+    let first = run_command(bot, "shop", 0).await?;
+    expect_item(&first, FIRST_OFFER, Some(ItemKind::Bread))?;
+    expect_item(&first, PREVIOUS_PAGE, None)?;
+    first.left_click(NEXT_PAGE);
+    let second = wait_for_screen(bot, first.id()).await?;
+    expect_item(&second, FIRST_OFFER, Some(ItemKind::Bookshelf))?;
+    expect_item(&second, NEXT_PAGE, None)?;
+    second.left_click(PREVIOUS_PAGE);
+    let back = wait_for_screen(bot, second.id()).await?;
+    expect_item(&back, FIRST_OFFER, Some(ItemKind::Bread))?;
+    // The menu still answers after two switches: its record survived the close events
+    back.left_click(FIRST_OFFER);
+    let confirm = wait_for_screen(bot, back.id()).await?;
+    expect_item(&confirm, CONFIRM, Some(ItemKind::LimeWool))?;
+    println!("CLIENT PAGED forward and back");
+    Ok(())
+}
+
+/// Tries to take a button out of the menu and to put an emerald into it.
+async fn steal(bot: &Client) -> Outcome<()> {
+    wait_owned(bot, ItemKind::Emerald, PURSE).await?;
+    let shop = run_command(bot, "shop", 0).await?;
+    shop.left_click(FIRST_OFFER);
+    let confirm = wait_for_screen(bot, shop.id()).await?;
+    let own_empty = MENU_SLOTS + 1;
+    expect_item(&confirm, own_empty, None)?;
+
+    confirm.left_click(SUBJECT);
+    bot.wait_ticks(3).await;
+    confirm.left_click(own_empty);
+    bot.wait_ticks(3).await;
+    confirm.shift_click(SUBJECT);
+    bot.wait_ticks(3).await;
+    let emeralds = own_slot_with(bot, ItemKind::Emerald)?;
+    confirm.left_click(emeralds);
+    bot.wait_ticks(3).await;
+    confirm.left_click(0usize);
+    bot.wait_ticks(3).await;
+    confirm.shift_click(emeralds);
+    bot.wait_ticks(20).await;
+
+    if screen(bot)?.id() != confirm.id() {
+        return fail("the menu changed while its buttons were being pulled");
+    }
+    expect_item(&confirm, SUBJECT, Some(ItemKind::Bread))?;
+    expect_item(&confirm, 0, None)?;
+    confirm.close();
+    wait_closed(bot).await?;
+    bot.wait_ticks(20).await;
+    expect_owned(bot, ItemKind::Bread, 0)?;
+    expect_owned(bot, ItemKind::Emerald, PURSE)?;
+    println!("CLIENT KEPT OUT nothing left or entered the menu");
+    Ok(())
+}
+
+/// A click sent for the shop page lands after the confirmation dialog replaced it, on the slot
+/// of the confirm button. Then the confirm button is clicked twice in a row.
+async fn stale(bot: &Client) -> Outcome<()> {
+    wait_owned(bot, ItemKind::Emerald, PURSE).await?;
+    let shop = run_command(bot, "shop", 0).await?;
+    shop.left_click(FIRST_OFFER);
+    shop.left_click(CONFIRM);
+    let confirm = wait_for_screen(bot, shop.id()).await?;
+    bot.wait_ticks(20).await;
+    if screen(bot)?.id() != confirm.id() {
+        return fail("the click sent for the previous menu acted on the confirmation dialog");
+    }
+    expect_owned(bot, ItemKind::Emerald, PURSE)?;
+    expect_owned(bot, ItemKind::Bread, 0)?;
+    println!("CLIENT STALE click was ignored");
+
+    confirm.left_click(CONFIRM);
+    confirm.left_click(CONFIRM);
+    wait_closed(bot).await?;
+    wait_owned(bot, ItemKind::Bread, BREAD).await?;
+    bot.wait_ticks(20).await;
+    expect_owned(bot, ItemKind::Bread, BREAD)?;
+    expect_owned(bot, ItemKind::Emerald, PURSE - 1)?;
+    println!("CLIENT DOUBLE click bought once");
+    Ok(())
+}
+
+/// Negative control, against a menu that keeps the defaults: the item can be taken.
+async fn take_unsafe(bot: &Client) -> Outcome<()> {
+    let menu = run_command(bot, "unsafe", 0).await?;
+    expect_item(&menu, SUBJECT, Some(ItemKind::Diamond))?;
+    menu.left_click(SUBJECT);
+    bot.wait_ticks(3).await;
+    menu.left_click(MENU_SLOTS + 1);
+    bot.wait_ticks(10).await;
+    menu.close();
+    wait_closed(bot).await?;
+    bot.wait_ticks(20).await;
+    let taken = crate::steps::owned(bot, ItemKind::Diamond)?;
+    if taken > 0 {
+        return fail(format!("took {taken} diamond out of the menu"));
+    }
+    Ok(())
+}

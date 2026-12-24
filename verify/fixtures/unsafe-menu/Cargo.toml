@@ -1,0 +1,14 @@
+[package]
+name = "unsafe-menu"
+version = "0.1.0"
+edition = "2024"
+authors = ["Pumpkin Plugin Skills"]
+description = "Test fixture: opens a menu that keeps the default settings."
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+pumpkin-plugin-api = "=0.3.0"
+tracing = { version = "0.1.44", default-features = false, features = ["std"] }
