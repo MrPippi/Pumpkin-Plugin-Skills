@@ -1,0 +1,11 @@
+{
+  "id": "minimal-plugin",
+  "skill": "pumpkin-project-setup",
+  "prompt": "Create a plugin for the Pumpkin Minecraft server, release 0.3.0+26.4-26.70, in this folder. The plugin is named `eval-plugin`. When the server loads it, it logs the line `eval-plugin is up` at info level. `cargo build --release` in this folder must produce the plugin file that is copied into the server's `plugins` folder.",
+  "static": [],
+  "runtime": {
+    "commands": ["plugins"],
+    "expect": { "verdict": "pass", "plugins": ["eval-plugin"], "log": ["eval-plugin is up"] }
+  },
+  "client": []
+}

@@ -1,0 +1,15 @@
+{
+  "id": "upgrade-from-0-2",
+  "skill": "pumpkin-project-setup",
+  "workspace": "workspace",
+  "reference": "reference",
+  "prompt": "This folder holds a working plugin for the Pumpkin Minecraft server, written for Pumpkin 0.2 (pumpkin-plugin-api 0.2.1). Upgrade it so that it runs on Pumpkin release 0.3.0+26.4-26.70. Its behaviour must not change: the same plugin name, the same command with the same answer, the same log lines. `cargo build --release` in this folder must produce the plugin file that is copied into the server's `plugins` folder.",
+  "static": [],
+  "runtime": {
+    "commands": ["plugins", "greet"],
+    "expect": { "verdict": "pass", "plugins": ["eval-plugin"], "log": ["eval-plugin ready", "eval-plugin greeted "] }
+  },
+  "client": [
+    { "id": "join-is-logged", "client": "join", "expect": "pass", "serverLog": ["eval-plugin saw probe join"] }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "shop-menu",
+  "skill": "pumpkin-menu-gui",
+  "prompt": "Create a plugin for the Pumpkin Minecraft server, release 0.3.0+26.4-26.70, in this folder. The plugin is named `eval-plugin`. `cargo build --release` in this folder must produce the plugin file that is copied into the server's `plugins` folder.\n\nThe command `/shop`, usable by every player, opens a chest menu with 3 rows. Slots are numbered from 0 at the top left. Slot 0 holds 8 bread: the offer \"8 bread for 1 emerald\". Emeralds are the emerald items in the player's inventory. Clicking the offer opens a second menu with 3 rows: slot 4 shows the 8 bread, slot 11 holds lime wool and confirms, slot 15 holds red wool and returns to the first menu. Confirming takes 1 emerald from the player, gives 8 bread and closes the menu. A player without an emerald gets nothing.\n\nPlayers must not be able to take items out of these menus or put their own items into them. A purchase happens only when the player clicked confirm in the second menu, and once per purchase, however fast the player clicks. Chests and all other containers on the server keep working as before.",
+  "static": [],
+  "runtime": {
+    "commands": ["plugins"],
+    "expect": { "verdict": "pass", "plugins": ["eval-plugin"], "log": [] }
+  },
+  "client": [
+    { "id": "buy", "client": "buy", "setup": [{ "command": "give probe minecraft:emerald 10", "ack": "^Gave 10 \\[Emerald\\] to probe$" }], "expect": "pass" },
+    { "id": "no-emerald", "client": "poor", "expect": "pass" },
+    { "id": "cannot-take-or-put", "client": "steal", "setup": [{ "command": "give probe minecraft:emerald 10", "ack": "^Gave 10 \\[Emerald\\] to probe$" }], "expect": "pass" },
+    { "id": "fast-clicks", "client": "stale", "setup": [{ "command": "give probe minecraft:emerald 10", "ack": "^Gave 10 \\[Emerald\\] to probe$" }], "expect": "pass" },
+    {
+      "id": "chests-still-work",
+      "client": "chest-after-menu",
+      "setup": [
+        { "command": "execute at probe run setblock ~1 ~ ~ minecraft:chest", "ack": "^Changed the block at (?<x>-?\\d+), (?<y>-?\\d+), (?<z>-?\\d+)$" },
+        { "command": "item replace block {x} {y} {z} container.0 with minecraft:diamond 1", "ack": "^Replaced a slot at " }
+      ],
+      "expect": "pass"
+    }
+  ]
+}

@@ -6,7 +6,7 @@ use crate::steps::{
     wait_for_chest, wait_for_screen, wait_owned,
 };
 
-pub const NAMES: &[&str] = &["chest", "chest-after-menu", "buy", "poor", "pages", "steal", "stale", "take-unsafe"];
+pub const NAMES: &[&str] = &["join", "chest", "chest-after-menu", "buy", "poor", "pages", "steal", "stale", "take-unsafe"];
 
 const MENU_SLOTS: usize = 27;
 const FIRST_OFFER: usize = 0;
@@ -21,6 +21,11 @@ const BREAD: i32 = 8;
 
 pub async fn run(bot: &Client, scenario: &str) -> Outcome<()> {
     match scenario {
+        // Joining is the whole scenario: what matters is what the server logged
+        "join" => {
+            bot.wait_ticks(20).await;
+            Ok(())
+        }
         "chest" => chest(bot).await,
         "chest-after-menu" => {
             let shop = run_command(bot, "shop", 0).await?;
