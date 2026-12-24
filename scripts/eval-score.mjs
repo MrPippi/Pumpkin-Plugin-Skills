@@ -21,7 +21,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { CACHE_DIR, SKILLS_DIR, readTargets, readText, rel } from './lib/repo.mjs';
 import { readRegistry } from './lib/registry.mjs';
-import { CONDITIONS, PLUGIN_NAME, environmentDrift, loadTasks } from './lib/eval.mjs';
+import { CARGO_DIR_STAND_IN, CONDITIONS, PLUGIN_NAME, environmentDrift, loadTasks } from './lib/eval.mjs';
 import { CLIENT, runClientScenario } from './lib/client-run.mjs';
 import { downloadServer, freePort, runServer, serverConfig } from './lib/pumpkin-server.mjs';
 import { judge } from './lib/server-log.mjs';
@@ -39,6 +39,9 @@ function build(project, target) {
   const outDir = path.join(TARGET_DIR, target, 'release');
   if (fs.existsSync(outDir)) for (const file of fs.readdirSync(outDir).filter((f) => f.endsWith('.wasm'))) fs.rmSync(path.join(outDir, file));
   if (!fs.existsSync(path.join(project, 'Cargo.toml'))) return { ok: false, detail: 'no Cargo.toml in the project folder' };
+  // The agent could not write .cargo/ and was told to use this folder instead
+  const standIn = path.join(project, CARGO_DIR_STAND_IN);
+  if (fs.existsSync(standIn) && !fs.existsSync(path.join(project, '.cargo'))) fs.cpSync(standIn, path.join(project, '.cargo'), { recursive: true });
   const result = spawnSync('cargo', ['build', '--release'], { cwd: project, encoding: 'utf8', timeout: BUILD_TIMEOUT_MS, env: { ...process.env, CARGO_TARGET_DIR: TARGET_DIR } });
   if (result.status !== 0) return { ok: false, detail: `cargo build --release failed:\n${(result.stderr ?? '').split('\n').filter((l) => /^(error|warning: unused)/.test(l)).slice(0, 8).join('\n') || result.error?.message}` };
   const built = fs.existsSync(outDir) ? fs.readdirSync(outDir).filter((f) => f.endsWith('.wasm')) : [];

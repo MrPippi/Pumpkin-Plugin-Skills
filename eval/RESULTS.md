@@ -16,7 +16,16 @@ setup and not in the agent or the skills:
 What it did confirm: the `claude` flags work, user plugins, hooks and MCP servers were not loaded, the
 skills were visible only in the `skills` condition, and the transcript is read correctly.
 
-Open before any counted run:
+## Trial of 2026-12-24, second (not a result)
+
+Same command after allowing web search and fetch in both conditions and adding allow rules for
+`.cargo/`. Two sessions, about 0.27 USD. Web access worked and no run was contaminated, but Claude Code
+still refused to write `.cargo/config.toml` in both conditions, so both failed the build check for the
+same reason. The run without skills had chosen `wasm32-wasip2`, which the server does not load. <!-- not-current -->
+
+After this trial the `.cargo/` stand-in folder described in `README.md` was added. It is untested.
+
+Open before the first trial (kept for the record; both are now addressed):
 
 - the agent must be able to write `.cargo/config.toml`;
 - whether both conditions may read the web. With `cargo` only, the condition without skills has no

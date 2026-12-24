@@ -26,12 +26,19 @@ The player scenarios are played by the test client in `verify/client/`.
 ## How the agent runs
 
 `scripts/eval-generate.mjs` starts Claude Code in headless mode (`claude -p`) in a new folder outside
-this repository. The agent has the file tools, the Skill tool and a shell that may only run `cargo`.
+this repository. The agent has the file tools, the Skill tool, web search and fetch, and a shell that may only run
+`cargo`. Both conditions can read the web: without it the condition without skills has no way to
+learn the API, and the comparison would measure access to information instead of the skills.
 User settings, hooks, plugins and MCP servers are left out, so the two conditions differ in one thing:
 
 - **skills**: every skill in `.claude/skills/<id>/`, the layout `npx skills add` installs. The agent
   decides on its own whether to use one;
 - **none**: no skills.
+
+Claude Code refuses to write into a `.cargo/` folder in headless mode, and an allow rule does not
+change that. Both conditions are therefore told, in front of every task, to write such files into
+`dot-cargo/`, which the grader renames to `.cargo/` before it builds. The note says nothing about
+what belongs in the folder.
 
 What was really loaded is read back from the start of each transcript. A run that saw an MCP server,
 or the wrong set of this repository's skills for its condition, is marked `contaminated` and is not

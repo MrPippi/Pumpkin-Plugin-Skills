@@ -9,6 +9,14 @@ export const EVAL_DIR = path.join(REPO_ROOT, 'eval');
 export const TASKS_DIR = path.join(EVAL_DIR, 'tasks');
 /** `skills`: every skill of this repo installed in the project. `none`: no skills. Nothing else differs. */
 export const CONDITIONS = ['skills', 'none'];
+/**
+ * Claude Code refuses to write into `.cargo/` in headless mode (a "sensitive file"; an allow rule
+ * does not lift it). The agent writes that folder under this name instead and the grader renames
+ * it before building. Said to both conditions, in front of every task.
+ */
+export const CARGO_DIR_STAND_IN = 'dot-cargo';
+export const ENVIRONMENT_NOTE = `About this environment: you cannot create or change files in a folder named \`.cargo\` here. If the project needs files in \`.cargo/\`, write them into a folder named \`${CARGO_DIR_STAND_IN}/\` instead; it is renamed to \`.cargo/\` before the project is built and judged. The only shell command you can run is \`cargo\`.\n\n`;
+
 /** Every task asks for a plugin with this name, so the graders can find it. */
 export const PLUGIN_NAME = 'eval-plugin';
 

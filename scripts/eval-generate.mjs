@@ -10,8 +10,8 @@
  *
  * Each run gets a new folder outside this repository: the task's starting project when it has
  * one, and for the `skills` condition every skill copied to .claude/skills/<id>/ (the layout
- * `npx skills add` installs). The agent has the file tools, the Skill tool and a shell that may
- * only run `cargo`. User settings, hooks, plugins and MCP servers are left out
+ * `npx skills add` installs). The agent has the file tools, the Skill tool, web search and fetch,
+ * and a shell that may only run `cargo`. User settings, hooks, plugins and MCP servers are left out
  * (--setting-sources project, --strict-mcp-config); what was actually loaded is read back from
  * the transcript: a run that saw an MCP server or the wrong set of this repo's skills is marked
  * as contaminated, and the scorer drops runs whose other loaded skills and plugins differ.
@@ -22,11 +22,14 @@ import os from 'node:os';
 import path from 'node:path';
 import { CACHE_DIR, SKILLS_DIR } from './lib/repo.mjs';
 import { readRegistry } from './lib/registry.mjs';
-import { CONDITIONS, contamination, environment, loadTasks, readTranscript } from './lib/eval.mjs';
+import { CONDITIONS, ENVIRONMENT_NOTE, contamination, environment, loadTasks, readTranscript } from './lib/eval.mjs';
 
 const RUN_TIMEOUT_MS = 40 * 60 * 1000;
-const TOOLS = 'Read,Write,Edit,Glob,Grep,Skill,Bash';
-const ALLOWED = 'Bash(cargo:*)';
+const TOOLS = 'Read,Write,Edit,Glob,Grep,Skill,Bash,WebSearch,WebFetch';
+/**
+ * Allowed without asking, in both conditions: `cargo` as the only shell command and reading the web.
+ */
+const ALLOWED = ['Bash(cargo:*)', 'WebSearch', 'WebFetch'];
 /** Not copied back from the agent's folder: build output and the installed skills. */
 const LEFT_BEHIND = new Set(['target', '.claude', '.git']);
 
@@ -55,6 +58,9 @@ function parseArgs(argv) {
 function prepareWorkspace(task, condition, name, skillIds) {
   const workspace = fs.mkdtempSync(path.join(os.tmpdir(), `pumpkin-eval-${name}-`));
   if (task.workspace) fs.cpSync(path.join(task.dir, task.workspace), workspace, { recursive: true, filter: (from) => path.basename(from) !== 'target' });
+  // Project settings, the same in both conditions; user settings are not loaded at all
+  fs.mkdirSync(path.join(workspace, '.claude'), { recursive: true });
+  fs.writeFileSync(path.join(workspace, '.claude', 'settings.json'), `${JSON.stringify({ permissions: { allow: ALLOWED } }, null, 2)}\n`);
   if (condition === 'skills') {
     for (const id of skillIds) fs.cpSync(path.join(SKILLS_DIR, id), path.join(workspace, '.claude', 'skills', id), { recursive: true });
   }
@@ -67,7 +73,7 @@ function runAgent(workspace, prompt, model, transcriptFile) {
     '-p', prompt,
     '--model', model,
     '--tools', TOOLS,
-    '--allowedTools', ALLOWED,
+    '--allowedTools', ALLOWED.join(','),
     '--permission-mode', 'acceptEdits',
     '--setting-sources', 'project',
     '--strict-mcp-config',
@@ -128,7 +134,7 @@ async function main() {
     let session = null;
     let error = null;
     try {
-      session = readTranscript(await runAgent(workspace, task.prompt, options.model, path.join(dir, 'transcript.jsonl')));
+      session = readTranscript(await runAgent(workspace, ENVIRONMENT_NOTE + task.prompt, options.model, path.join(dir, 'transcript.jsonl')));
       fs.cpSync(workspace, path.join(dir, 'project'), { recursive: true, filter: (from) => !LEFT_BEHIND.has(path.basename(from)) });
     } catch (e) {
       error = e.message;
