@@ -31,11 +31,14 @@ Pumpkin-Plugin-Skills/
 │   ├── runtime/scenarios.json    ← 實機情境（只看伺服器記錄）
 │   ├── client/                   ← 測試客戶端（azalea，需要 nightly）與 scenarios.json（需要玩家操作的情境）
 │   └── fixtures/<name>/          ← 測試用插件（故意寫壞或用舊版 API），是獨立 Cargo 專案，不屬於任何技能
+├── eval/                         ← 技能評測：tasks/<id>/task.json、README.md、RESULTS.md
 ├── scripts/                      ← Node.js .mjs，不加 npm 套件
 │   ├── check-skills.mjs          ← 靜態檢查
 │   ├── compile-templates.mjs     ← 編譯範本
 │   ├── runtime-check.mjs         ← 實機檢查
 │   ├── client-check.mjs          ← 玩家情境檢查（僅本機，不在 CI）
+│   ├── eval-generate.mjs         ← 評測：讓 agent 解題（會花錢，未經確認不要執行）
+│   ├── eval-score.mjs            ← 評測：評分與 --self-test（不啟動 agent）
 │   ├── lib/                      ← 共用模組
 │   └── tests/                    ← lib 的單元測試（node:test）
 └── .github/                      ← workflows/skills-compile.yml、skills-runtime.yml（權限唯讀）、dependabot.yml
@@ -140,6 +143,17 @@ description: "中文說明。English description with trigger phrases."
 - 目前只在 Windows x64 跑過，不在 CI 裡。技能文件的「Verification status」表要如實區分
   「測試客戶端跑過」與 `not run`。
 - 物品 id 一律不寫 `minecraft:` 前綴：伺服器回報的 key 沒有前綴，`Inventory::count_item` 遇到有前綴的 id 會找不到。
+
+## 評測（eval）
+
+- `eval-generate.mjs` 每次執行都會啟動付費的 `claude -p` 工作階段（預設 3 任務 × 2 條件 × 3 次 = 18 次）。
+  **未經使用者明確同意不可執行**；`--dry-run` 只列出清單，可以隨時跑。
+- `eval-score.mjs --self-test` 不花錢：用參考解答（技能範本改名，或任務的 `reference/`）驗證評分器，
+  並確認未解的起始專案會被判失敗。改了任務、評分器或範本之後都要跑。
+- 兩個條件只能差在有沒有技能：全新資料夾（repo 之外）、只允許 `cargo`、不載入使用者設定、hook、plugin、MCP。
+  產生腳本會從逐字稿開頭讀回實際載入了什麼，有其他東西混入的那一次標為 `contaminated`，不計分。
+- 題目只描述要驗證的行為與評分器需要的固定名稱（插件名 `eval-plugin`、指令、格子），不可提示作法、版本或常見錯誤。
+- 結果如實寫進 `eval/RESULTS.md`，包含失敗與「技能沒有差別」的任務。無技能組全部通過時，先檢討題目，不要再加技能。
 
 ## Git
 

@@ -84,6 +84,12 @@ toolchain and the target above. The runtime check runs on Linux x64 and Windows 
 
 A third layer, comparing what an agent writes with and without a skill, is planned.
 
+## Evaluation
+
+[`eval/`](eval/README.md) measures whether the skills change what an AI coding agent produces: the same
+request with and without the skills, graded on a real server. Results, when there are any, are in
+[`eval/RESULTS.md`](eval/RESULTS.md).
+
 ## Related
 
 - [MJP Skills](https://github.com/MrPippi/MJP-Skills): the sister project for Paper (Java) plugins. Use it, not this one, for Paper, Spigot or Folia.

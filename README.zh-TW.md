@@ -80,6 +80,11 @@ GitHub Actions 執行（[`skills-compile.yml`](.github/workflows/skills-compile.
 
 第三層驗證（比較 AI 在有、無技能時寫出的結果）在規劃中。
 
+## 評測
+
+[`eval/`](eval/README.md) 用來量測技能是否真的改變 AI 編碼工具的產出：同一個需求分別在有技能與沒有技能的情況下交給 agent，
+再用同一套檢查在真的伺服器上評分。結果（有的話）寫在 [`eval/RESULTS.md`](eval/RESULTS.md)。
+
 ## 相關專案
 
 - [MJP Skills](https://github.com/MrPippi/MJP-Skills)：姊妹專案，Paper（Java）插件用的技能。Paper、Spigot、Folia 請用它，不是本專案。

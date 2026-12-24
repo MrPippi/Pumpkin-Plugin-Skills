@@ -13,6 +13,8 @@ Notable changes to the skills and their verification. Versions of the skill coll
   in which a player joins the test server and clicks, including a negative control (a menu left at
   the defaults can be robbed). Local only, not part of CI.
 - Runtime scenario `menu-gui-loads`; fixture `unsafe-menu`.
+- Evaluation framework in `eval/` with three tasks (`minimal-plugin`, `upgrade-from-0-2`,
+  `shop-menu`), `scripts/eval-generate.mjs` and `scripts/eval-score.mjs`. No agent runs yet.
 
 ## 0.2.0 - 2026-12-24
 
