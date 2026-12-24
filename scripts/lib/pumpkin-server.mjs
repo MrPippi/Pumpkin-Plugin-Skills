@@ -1,0 +1,179 @@
+/**
+ * Downloads and runs the Pumpkin server pinned in targets.json (scripts/runtime-check.mjs).
+ *
+ * The binary comes from the GitHub release and is checked against the SHA-256 in targets.json
+ * before it is ever executed. Every run gets its own empty folder and a free loopback port.
+ */
+import { spawn } from 'node:child_process';
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import net from 'node:net';
+import path from 'node:path';
+import { pipeline } from 'node:stream/promises';
+import { Readable } from 'node:stream';
+import { NO_PLUGINS, PLUGIN_LIST, STARTED, toLines } from './server-log.mjs';
+
+const LOOPBACK = '127.0.0.1';
+const USER_AGENT = 'pumpkin-plugin-skills-runtime-check';
+export const START_TIMEOUT_MS = 180_000;
+export const COMMAND_TIMEOUT_MS = 20_000;
+export const STOP_TIMEOUT_MS = 60_000;
+
+/** Key of this machine in targets.json `server`, for example linux-x64. */
+export const hostPlatform = () => `${process.platform}-${process.arch}`;
+
+/** The release asset for this machine; throws when targets.json pins none. */
+export function pinnedServer(targets, platform = hostPlatform()) {
+  const server = targets.server[platform];
+  if (!server) {
+    throw new Error(
+      `targets.json pins no Pumpkin server for ${platform} (only ${Object.keys(targets.server).join(', ')}). ` +
+        'Run this script on one of those platforms (for example WSL 2 or the GitHub Actions workflow).',
+    );
+  }
+  // GitHub needs the "+" of the tag percent-encoded
+  const tag = encodeURIComponent(targets.pumpkin.release);
+  return { ...server, url: `https://github.com/${targets.pumpkin.repository}/releases/download/${tag}/${server.asset}` };
+}
+
+async function sha256(file) {
+  const hash = crypto.createHash('sha256');
+  await pipeline(fs.createReadStream(file), hash);
+  return hash.digest('hex');
+}
+
+/** Downloads the server into `dir` (reused when it is there and the checksum matches); returns its path. */
+export async function downloadServer(targets, dir) {
+  const server = pinnedServer(targets);
+  const file = path.join(dir, server.asset);
+  if (fs.existsSync(file) && (await sha256(file)) === server.sha256) return file;
+
+  fs.mkdirSync(dir, { recursive: true });
+  const partial = `${file}.partial`;
+  const response = await fetch(server.url, { headers: { 'User-Agent': USER_AGENT } });
+  if (!response.ok || !response.body) throw new Error(`${server.url}: HTTP ${response.status}`);
+  await pipeline(Readable.fromWeb(response.body), fs.createWriteStream(partial));
+  const actual = await sha256(partial);
+  if (actual !== server.sha256) {
+    fs.rmSync(partial, { force: true });
+    throw new Error(`${server.asset}: SHA-256 ${actual} does not match targets.json (${server.sha256}); the download was deleted`);
+  }
+  fs.chmodSync(partial, 0o755);
+  fs.renameSync(partial, file);
+  return file;
+}
+
+/** A TCP port that is free on the loopback interface right now. */
+export function freePort() {
+  return new Promise((resolve, reject) => {
+    const probe = net.createServer();
+    probe.once('error', reject);
+    probe.listen(0, LOOPBACK, () => {
+      const { port } = probe.address();
+      probe.close(() => resolve(port));
+    });
+  });
+}
+
+/**
+ * pumpkin.toml of a test server. Only the changed keys are written; the server fills in the rest.
+ * Loopback only, nothing announced on the network, no telemetry and no update check.
+ */
+export const serverConfig = (port) => `[networking.java]
+address = "${LOOPBACK}:${port}"
+
+[networking.bedrock]
+enabled = false
+
+[networking.lan_broadcast]
+enabled = false
+
+[telemetry]
+enabled = false
+
+[update_checker]
+enabled = false
+`;
+
+/**
+ * Starts the server in `dir`, waits until it runs, sends `commands` to its console, stops it
+ * with `stop` and resolves with what happened. A step that takes too long ends the run: the
+ * process is killed and `timedOut` names the step.
+ *
+ * @returns {Promise<{ lines: string[], output: string, exitCode: number | null, timedOut: string | null }>}
+ */
+export function runServer(binary, dir, commands, timeouts = {}) {
+  const startMs = timeouts.start ?? START_TIMEOUT_MS;
+  const commandMs = timeouts.command ?? COMMAND_TIMEOUT_MS;
+  const stopMs = timeouts.stop ?? STOP_TIMEOUT_MS;
+
+  return new Promise((resolve, reject) => {
+    const child = spawn(binary, [], { cwd: dir, stdio: ['pipe', 'pipe', 'pipe'] });
+    let output = '';
+    let exited = false;
+    let timedOut = null;
+    let watcher = null; // { test, done } of the step in progress
+
+    const lines = () => toLines(output);
+    const collect = (chunk) => {
+      output += chunk.toString('utf8');
+      if (watcher && watcher.test(lines())) watcher.done(true);
+    };
+    child.stdout.on('data', collect);
+    child.stderr.on('data', collect);
+    child.stdin.on('error', () => {}); // the server may be gone when a command is written
+
+    /** Resolves true when `test(lines)` holds, false after `ms` or when the server exits first. */
+    const waitFor = (test, ms) =>
+      new Promise((done) => {
+        if (test(lines())) return done(true);
+        if (exited) return done(false);
+        const timer = setTimeout(() => finish(false), ms);
+        const finish = (value) => {
+          clearTimeout(timer);
+          watcher = null;
+          done(value);
+        };
+        watcher = { test, done: finish };
+      });
+    const exit = new Promise((done) => child.once('close', (code) => done(code)));
+    const kill = (step) => {
+      timedOut = step;
+      child.kill('SIGKILL');
+    };
+
+    child.once('error', reject);
+    child.once('close', () => {
+      exited = true;
+      if (watcher) watcher.done(false);
+    });
+
+    (async () => {
+      const started = await waitFor((all) => all.some((line) => STARTED.test(line)), startMs);
+      if (!started && !exited) kill(`"Server is now running" (${startMs / 1000} s)`);
+
+      if (started) {
+        for (const command of commands) {
+          const before = lines().length;
+          child.stdin.write(`${command}\n`);
+          const answered = command !== 'plugins' || (await waitFor(
+            (all) => all.slice(before).some((line) => PLUGIN_LIST.test(line) || NO_PLUGINS.test(line)),
+            commandMs,
+          ));
+          if (!answered && !exited) {
+            kill(`the answer to "${command}" (${commandMs / 1000} s)`);
+            break;
+          }
+        }
+        if (!timedOut && !exited) {
+          child.stdin.write('stop\n');
+          const timer = setTimeout(() => kill(`the server to stop (${stopMs / 1000} s)`), stopMs);
+          await exit;
+          clearTimeout(timer);
+        }
+      }
+      const exitCode = await exit;
+      resolve({ lines: lines(), output, exitCode, timedOut });
+    })().catch(reject);
+  });
+}

@@ -1,0 +1,27 @@
+{
+  "$comment": "Run by scripts/runtime-check.mjs, one fresh server per scenario. plugins: {\"template\": <registry template path>} copies the compiled .wasm; {\"file\", \"text\"} writes a file with that text. commands: console commands sent after the server started (`stop` is always sent last). expect.verdict \"pass\": no plugin failure in the log, `plugins` lists exactly expect.plugins, every expect.log pattern matches a line. expect.verdict \"fail\": negative control, passes only when the checker reports a plugin failure matching every expect.problems pattern.",
+  "scenarios": [
+    {
+      "id": "project-setup-loads",
+      "skills": ["pumpkin-project-setup"],
+      "plugins": [{ "template": "pumpkin-project-setup/assets/template" }],
+      "commands": ["plugins"],
+      "expect": {
+        "verdict": "pass",
+        "plugins": ["my-plugin"],
+        "log": ["Loaded my-plugin \\(0\\.1\\.0\\)", "my-plugin 0\\.1\\.0 loaded"]
+      }
+    },
+    {
+      "id": "broken-wasm-is-detected",
+      "skills": ["pumpkin-project-setup"],
+      "plugins": [{ "file": "broken.wasm", "text": "this is not a WebAssembly component\n" }],
+      "commands": ["plugins"],
+      "expect": {
+        "verdict": "fail",
+        "plugins": [],
+        "problems": ["Failed to load plugin from .*broken\\.wasm"]
+      }
+    }
+  ]
+}
