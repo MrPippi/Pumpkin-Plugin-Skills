@@ -292,3 +292,40 @@ skills:
       - "ghost block"
       - "BlockFlags"
       - "set_block_by_name"
+
+  - id: pumpkin-scoreboard-display
+    version: "1.0.0"
+    status: active
+    category: display
+    description: "把資訊顯示在玩家畫面上並讓它留得住：側邊欄計分板（重啟後還原）、標題、動作列、Boss 條（後加入的玩家也看得到） / Put information on a player's screen and keep it there: sidebar scoreboard (restored after restarts), title, action bar, boss bar (also for later joiners)"
+    skill_file: pumpkin-scoreboard-display/SKILL.md
+    examples_file: pumpkin-scoreboard-display/examples.md
+    templates: [pumpkin-scoreboard-display/assets/template]
+    inputs:
+      - name: what_to_show
+        description: "要顯示哪些數值或文字、顯示在哪裡、給誰看"
+        required: true
+      - name: lifetime
+        description: "數值是否要跨重啟保留、Boss 條何時結束"
+        required: false
+    outputs:
+      - name: "src/coins.rs"
+        description: "範例：側邊欄分數，數值存在玩家身上並在加入時寫回"
+      - name: "src/welcome.rs"
+        description: "範例：加入時的標題，並把玩家加進進行中的 Boss 條"
+      - name: "src/event.rs"
+        description: "範例：存放在 static 裡、可開始與結束的 Boss 條"
+      - name: "src/lib.rs"
+        description: "載入時建立計分板、指令與事件註冊"
+    tags: [pumpkin, rust, wasm, scoreboard, bossbar, title, display]
+    trigger_keywords:
+      - "計分板"
+      - "側邊欄"
+      - "標題訊息"
+      - "動作列"
+      - "Boss 條"
+      - "scoreboard sidebar"
+      - "boss bar"
+      - "action bar"
+      - "show_title"
+      - "add_objective"

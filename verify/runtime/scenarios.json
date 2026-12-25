@@ -430,6 +430,33 @@
           "Could not parse command: Only a player can build a pillar\\."
         ]
       }
+    },
+    {
+      "id": "display-load",
+      "skills": [
+        "pumpkin-scoreboard-display"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-scoreboard-display/assets/template"
+        }
+      ],
+      "commands": [
+        "plugins",
+        "coins add 1",
+        "event stop"
+      ],
+      "expect": {
+        "verdict": "pass",
+        "plugins": [
+          "my-display"
+        ],
+        "log": [
+          "my-display 0\\.1\\.0 loaded",
+          "Could not parse command: Only a player has coins\\.",
+          "Could not parse command: No event is running\\."
+        ]
+      }
     }
   ]
 }

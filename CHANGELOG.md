@@ -20,6 +20,13 @@ Notable changes to the skills and their verification. Versions of the skill coll
   a report of the block stood on. Documents what was measured: a block set without
   `NOTIFY_LISTENERS` is invisible to clients, `set_block_by_name` answers `true` where nothing is
   placed. Fixture `ghost-block` is the negative control. One runtime and five player scenarios.
+- Skill `pumpkin-scoreboard-display` 1.0.0: a sidebar score saved on the player and restored on
+  joining, a welcome title, and an event boss bar. Documents what was measured: the scoreboard is
+  empty after a restart, a boss bar goes away with its handle and is not sent to a rejoining
+  player, `thread_local!` state does not last between handler calls. One runtime and two player
+  scenarios.
+- Test client: prints what the server shows besides chat (`CLIENT SHOW objective | slot | score |
+  title | subtitle | actionbar | tablist | bossbar ...`), from the moment of joining.
 - Test client: a `column` scenario, which is `chat` followed by the blocks the client sees two
   east of where it stood.
 - Test client: an `inventory` scenario, which is `chat` followed by `CLIENT OWNS <item> x<count>`

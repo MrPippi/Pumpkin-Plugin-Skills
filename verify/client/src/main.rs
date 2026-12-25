@@ -17,7 +17,11 @@ use std::{
     time::Duration,
 };
 
-use azalea::{NoState, prelude::*};
+use azalea::{
+    NoState,
+    prelude::*,
+    protocol::packets::game::{ClientboundGamePacket, c_boss_event::Operation, c_set_objective::Method},
+};
 
 const WATCHDOG: Duration = Duration::from_secs(90);
 /// `Event::Spawn` fires again after a reconnect; the scenario must run once.
@@ -65,6 +69,9 @@ async fn handle(bot: Client, event: Event, _state: NoState) {
             println!("CLIENT CHAT {message}");
         }
     }
+    if let Event::Packet(packet) = &event {
+        show(packet);
+    }
     if !matches!(event, Event::Spawn) || STARTED.swap(true, Ordering::SeqCst) {
         return;
     }
@@ -89,5 +96,32 @@ async fn handle(bot: Client, event: Event, _state: NoState) {
             println!("CLIENT FAIL {error}");
             exit(1);
         }
+    }
+}
+
+/// Prints what the server puts on the player's screen besides chat, from the moment of joining:
+/// `CLIENT SHOW <what> ...`. The packets are only read, as the client received them.
+fn show(packet: &ClientboundGamePacket) {
+    match packet {
+        ClientboundGamePacket::SetObjective(p) => match &p.method {
+            Method::Add { display_name, .. } => println!("CLIENT SHOW objective {} added as {display_name}", p.objective_name),
+            Method::Change { display_name, .. } => println!("CLIENT SHOW objective {} changed to {display_name}", p.objective_name),
+            Method::Remove => println!("CLIENT SHOW objective {} removed", p.objective_name),
+        },
+        ClientboundGamePacket::SetDisplayObjective(p) => println!("CLIENT SHOW slot {:?} shows {:?}", p.slot, p.objective_name),
+        ClientboundGamePacket::SetScore(p) => println!("CLIENT SHOW score {} {} = {}", p.objective_name, p.owner, p.score as i32),
+        ClientboundGamePacket::ResetScore(p) => println!("CLIENT SHOW score {:?} {} reset", p.objective_name, p.owner),
+        ClientboundGamePacket::SetTitleText(p) => println!("CLIENT SHOW title {}", p.text),
+        ClientboundGamePacket::SetSubtitleText(p) => println!("CLIENT SHOW subtitle {}", p.text),
+        ClientboundGamePacket::SetActionBarText(p) => println!("CLIENT SHOW actionbar {}", p.text),
+        ClientboundGamePacket::TabList(p) => println!("CLIENT SHOW tablist {} / {}", p.header, p.footer),
+        ClientboundGamePacket::BossEvent(p) => match &p.operation {
+            Operation::Add(add) => println!("CLIENT SHOW bossbar added {} at {}", add.name, add.progress),
+            Operation::Remove => println!("CLIENT SHOW bossbar removed"),
+            Operation::UpdateProgress(progress) => println!("CLIENT SHOW bossbar at {progress}"),
+            Operation::UpdateName(name) => println!("CLIENT SHOW bossbar named {name}"),
+            _ => {}
+        },
+        _ => {}
     }
 }

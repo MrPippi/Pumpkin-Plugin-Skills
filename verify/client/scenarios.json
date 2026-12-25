@@ -822,6 +822,105 @@
       "log": [
         "ghost: set answered true, the server now has gold_block( plugin\\.|$)"
       ]
+    },
+    {
+      "id": "display-coins-survive-restart",
+      "skills": [
+        "pumpkin-scoreboard-display"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-scoreboard-display/assets/template"
+        }
+      ],
+      "client": "chat",
+      "say": [
+        "/coins add 5",
+        "/coins add 7"
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT SHOW objective coins added as Coins$",
+        "^CLIENT SHOW slot Sidebar shows \"coins\"$",
+        "^CLIENT SHOW score coins probe = 0$",
+        "^CLIENT SHOW title Welcome probe$",
+        "^CLIENT SHOW subtitle Earn coins with /coins add$",
+        "^CLIENT SHOW score coins probe = 5$",
+        "^CLIENT SHOW score coins probe = 12$",
+        "^CLIENT SHOW actionbar Coins: 12$"
+      ],
+      "log": [
+        "probe joined with 0 coin\\(s\\)( plugin\\.|$)"
+      ],
+      "rejoin": [
+        {
+          "restart": true,
+          "say": [
+            "/coins add 1"
+          ],
+          "output": [
+            "^CLIENT SHOW objective coins added as Coins$",
+            "^CLIENT SHOW slot Sidebar shows \"coins\"$",
+            "^CLIENT SHOW score coins probe = 12$",
+            "^CLIENT SHOW score coins probe = 13$",
+            "^CLIENT SHOW actionbar Coins: 13$"
+          ],
+          "absent": [
+            "^CLIENT SHOW score coins probe = (0|1|5)$"
+          ],
+          "log": [
+            "probe joined with 12 coin\\(s\\)( plugin\\.|$)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "display-event-bar-stays",
+      "skills": [
+        "pumpkin-scoreboard-display"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-scoreboard-display/assets/template"
+        }
+      ],
+      "client": "chat",
+      "say": [
+        "/event start Double coins",
+        "~60",
+        "/event start Again"
+      ],
+      "setup": [
+        {
+          "command": "op probe",
+          "ack": "probe"
+        }
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT Event started\\.$",
+        "^CLIENT SHOW bossbar added Double coins at 1$",
+        "^CLIENT CHAT .*An event is already running\\.$"
+      ],
+      "absent": [
+        "bossbar removed",
+        "bossbar added Again"
+      ],
+      "rejoin": [
+        {
+          "say": [
+            "~20",
+            "/event stop",
+            "/event stop"
+          ],
+          "output": [
+            "^CLIENT SHOW bossbar added Double coins at 1$",
+            "^CLIENT CHAT Event stopped\\.$",
+            "^CLIENT SHOW bossbar removed$",
+            "^CLIENT CHAT .*No event is running\\.$"
+          ]
+        }
+      ]
     }
   ]
 }

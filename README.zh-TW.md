@@ -42,6 +42,7 @@ GitHub Copilot、Gemini CLI 等）。
 | [`pumpkin-data-storage`](skills/pumpkin-data-storage/SKILL.md) | 重啟後還在的資料：插件資料夾的檔案、檔案權限的宣告與核准、存在玩家身上的數值 |
 | [`pumpkin-items`](skills/pumpkin-items/SKILL.md) | 建立、發放、辨識與收回物品：有標記的自訂物品、計算與移除、背包已滿 |
 | [`pumpkin-world-blocks`](skills/pumpkin-world-blocks/SKILL.md) | 讀取、放置與移除方塊，讓伺服器與玩家看到的一致：座標、更新旗標、放置後確認 |
+| [`pumpkin-scoreboard-display`](skills/pumpkin-scoreboard-display/SKILL.md) | 重啟後會還原的側邊欄計分板、標題、動作列，以及留得住、後加入玩家也看得到的 Boss 條 |
 
 後續規劃的技能（資料儲存、沙箱權限）通過同樣的驗證後才會列在這裡。
 

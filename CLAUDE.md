@@ -149,6 +149,8 @@ description: "中文說明。English description with trigger phrases."
 - 客戶端在收到 ready 訊號後才印聊天訊息：玩家加入當下送出的訊息看不到，要用伺服器記錄驗證。
 - 通用情境 `inventory`：同 `chat`，結束時把玩家持有的每一格印成 `CLIENT OWNS <物品> x<數量>`。
 - 通用情境 `column`：同 `chat`，結束時印出玩家起始位置東邊兩格、由腳的高度往上 8 格客戶端看到的方塊（`CLIENT COLUMN +<dy> <方塊>`）。
+- 客戶端從加入那一刻起，把伺服器送來的畫面內容印成 `CLIENT SHOW ...`（計分板目標、顯示欄位、分數、標題、副標題、動作列、Tab 列表、Boss 條）。
+  這是讀取收到的封包，不是手寫封包；它不代表畫面實際長相。
 - 重生點保護（預設半徑 16）會在事件之前擋下非 OP 的破壞；測方塊事件的情境要設 `spawn_protection = 0`。
 - 跑整套時把輸出存檔再篩選：失敗情境的完整記錄只印一次，被 `grep` 濾掉就沒了。
 - 物品 id 一律不寫 `minecraft:` 前綴：伺服器回報的 key 沒有前綴，`Inventory::count_item` 遇到有前綴的 id 會找不到。
