@@ -129,6 +129,7 @@ description: "中文說明。English description with trigger phrases."
 - **不看結束碼**：插件載入失敗時伺服器照常啟動、結束碼仍是 0。判定依據是移除 ANSI 色碼後的記錄檔
   （`Failed to load plugin` 等）與 `plugins` 指令的輸出。
 - `"verdict": "fail"` 的情境是對照組：檢查器必須回報指定的插件失敗才算通過，用來證明檢查器真的抓得到。
+- 情境的 `restart`（`commands`、`expect`）會在同一個資料夾再啟動一次伺服器，用來驗證資料在重啟後還在。
 - 逾時會結束伺服器程序並印出完整記錄。
 - 插件 API 的 GameTest 註冊與模擬玩家在目前版本回傳 `not implemented`，不可拿來設計測試。
 
@@ -143,7 +144,9 @@ description: "中文說明。English description with trigger phrases."
 - 目前只在 Windows x64 跑過，不在 CI 裡。技能文件的「Verification status」表要如實區分
   「測試客戶端跑過」與 `not run`。
 - 通用情境 `chat`：依序說出 `say` 的每一行（`/` 開頭是指令，`~40` 表示等 40 tick），收到的訊息印成 `CLIENT CHAT ...`。
-  情境可用 `output`（必須出現）、`absent`（不可出現）、`log`（伺服器記錄必須出現）、`rootToml`（`pumpkin.toml` 最上層設定）。
+  情境可用 `output`（必須出現）、`absent`（不可出現）、`log`（伺服器記錄必須出現）、`rootToml`（`pumpkin.toml` 最上層設定）、
+  `pumpkinToml`（附加在 `pumpkin.toml` 後面）、`rejoin`（同一位玩家再加入；`restart: true` 會先重啟伺服器，各次的樣式只比對該次的記錄）。
+- 客戶端在收到 ready 訊號後才印聊天訊息：玩家加入當下送出的訊息看不到，要用伺服器記錄驗證。
 - 重生點保護（預設半徑 16）會在事件之前擋下非 OP 的破壞；測方塊事件的情境要設 `spawn_protection = 0`。
 - 跑整套時把輸出存檔再篩選：失敗情境的完整記錄只印一次，被 `grep` 濾掉就沒了。
 - 物品 id 一律不寫 `minecraft:` 前綴：伺服器回報的 key 沒有前綴，`Inventory::count_item` 遇到有前綴的 id 會找不到。

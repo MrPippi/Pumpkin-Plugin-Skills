@@ -9,6 +9,8 @@
  * .cache/server/ and its SHA-256 is checked. Each scenario in verify/runtime/scenarios.json
  * runs in a new temporary folder on a free 127.0.0.1 port: the plugins go into plugins/, the
  * script waits for the server to start, sends the scenario's console commands, then `stop`.
+ * A scenario with `restart` then starts the server once more in the same folder, with its own
+ * commands and expectations: that is how stored data is checked.
  *
  * The verdict comes from the log, never from the exit code: a server whose plugin failed to
  * load still starts and exits with 0. A scenario with `"verdict": "fail"` is a negative control
@@ -37,6 +39,8 @@ function loadScenarios(only, registry) {
     if (!SCENARIO_ID.test(s.id ?? '')) throw at('id must be lowercase words joined by hyphens');
     if (!Array.isArray(s.plugins) || !s.plugins.length) throw at('"plugins" must list at least one plugin');
     if (!['pass', 'fail'].includes(s.expect?.verdict)) throw at('"expect.verdict" must be "pass" or "fail"');
+    if (s.restart && s.restart.expect?.verdict !== 'pass') throw at('"restart.expect.verdict" must be "pass"');
+    if (s.restart && s.expect.verdict !== 'pass') throw at('only a scenario that expects "pass" can have "restart"');
     const unknownSkill = (s.skills ?? []).find((id) => !skillIds.includes(id));
     if (unknownSkill || !s.skills?.length) throw at(`"skills" must name registered skills (got ${JSON.stringify(s.skills)})`);
   }
@@ -54,7 +58,20 @@ async function runScenario(scenario, projects, binary) {
     installPlugins(scenario, projects, path.join(dir, 'plugins'));
     fs.writeFileSync(path.join(dir, 'pumpkin.toml'), serverConfig(await freePort()) + (scenario.pumpkinToml ? `\n${scenario.pumpkinToml}` : ''));
     const run = await runServer(binary, dir, scenario.commands ?? []);
-    return { scenario, run, ...judge(run, scenario.expect) };
+    const first = { scenario, run, ...judge(run, scenario.expect) };
+    if (!scenario.restart || !first.ok) return first;
+    // Same folder, new server process: what the plugin stored has to be there again
+    const again = await runServer(binary, dir, scenario.restart.commands ?? []);
+    const second = judge(again, scenario.restart.expect);
+    const tag = (items) => (items ?? []).map((item) => ({ ...item, message: `after the restart: ${item.message}` }));
+    return {
+      scenario,
+      run: { ...again, lines: [...run.lines, '----- restart -----', ...again.lines] },
+      ok: second.ok,
+      problems: tag(second.problems),
+      detected: [...(first.detected ?? []), ...tag(second.detected)],
+      notes: [...first.notes, ...second.notes.map((note) => `after the restart: ${note}`)],
+    };
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }

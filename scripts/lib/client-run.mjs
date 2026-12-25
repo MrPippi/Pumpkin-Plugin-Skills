@@ -17,6 +17,8 @@ const SPAWNED = /^CLIENT SPAWNED$/m;
 const READY_WORD = 'probe-ready';
 const SETUP_ATTEMPTS = 5;
 const SETUP_ACK_MS = 2_000;
+/** Time the server gets to save a player who left before the next session starts. */
+const LEAVE_SETTLE_MS = 1_500;
 
 const waitUntil = (test, ms) =>
   new Promise((resolve) => {
@@ -56,76 +58,131 @@ async function sendSetup(setup, server, output) {
   return notes;
 }
 
+function startServer(binary, dir) {
+  let out = '';
+  const child = spawn(binary, [], { cwd: dir, stdio: ['pipe', 'pipe', 'pipe'] });
+  child.stdout.on('data', (chunk) => (out += chunk));
+  child.stderr.on('data', (chunk) => (out += chunk));
+  child.stdin.on('error', () => {});
+  return { child, exit: new Promise((resolve) => child.once('close', resolve)), output: () => out };
+}
+
+async function stopServer(server) {
+  server.child.stdin.write('stop\n');
+  // The timer is cleared: a pending one would keep the script alive after its last scenario
+  let timer = null;
+  const stopped = await Promise.race([server.exit.then(() => true), new Promise((r) => (timer = setTimeout(() => r(false), STOP_TIMEOUT_MS)))]);
+  clearTimeout(timer);
+  if (!stopped) server.child.kill('SIGKILL');
+}
+
+/** One client from joining to leaving. `note` says why the session could not be played. */
+async function playSession(session, server, port) {
+  const notes = [];
+  let out = '';
+  let client = null;
+  try {
+    const started = await waitUntil(() => STARTED.test(server.output()) || server.child.exitCode !== null, START_TIMEOUT_MS);
+    if (!started || server.child.exitCode !== null) return { out, code: null, note: 'the server did not start', notes };
+    client = spawn(CLIENT, [`127.0.0.1:${port}`, session.client, ...(session.say ?? [])], { stdio: ['ignore', 'pipe', 'pipe'] });
+    client.stdout.on('data', (chunk) => (out += chunk));
+    client.stderr.on('data', (chunk) => (out += chunk));
+    const clientExit = new Promise((resolve) => client.once('close', resolve));
+    await waitUntil(() => SPAWNED.test(out.replace(/\r/g, '')) || client.exitCode !== null, CLIENT_TIMEOUT_MS);
+    if (client.exitCode === null) {
+      notes.push(...(await sendSetup(session.setup ?? [], server.child, server.output)));
+      // The client waits for this word in chat before it touches anything
+      server.child.stdin.write(`say ${READY_WORD}\n`);
+      const ready = await waitUntil(() => /^CLIENT READY$/m.test(out.replace(/\r/g, '')) || client.exitCode !== null, SETUP_ACK_MS * SETUP_ATTEMPTS);
+      if (!ready) notes.push(`the client did not see "${READY_WORD}" in chat`);
+    }
+    let note = null;
+    if (!(await waitUntil(() => client.exitCode !== null, CLIENT_TIMEOUT_MS))) {
+      note = `the client did not finish in ${CLIENT_TIMEOUT_MS / 1000} s`;
+      client.kill('SIGKILL');
+    }
+    return { out, code: await clientExit, note, notes };
+  } finally {
+    if (client && client.exitCode === null) client.kill('SIGKILL');
+  }
+}
+
+/** What a session's own lines do not show. `expect` is `{ output?, absent?, log? }`. */
+function sessionProblems(expect, clientLines, serverLines) {
+  const problems = [];
+  for (const pattern of expect.output ?? []) {
+    if (!clientLines.some((line) => new RegExp(pattern).test(line))) problems.push(`no client line matches /${pattern}/`);
+  }
+  for (const pattern of expect.absent ?? []) {
+    const hit = clientLines.find((line) => new RegExp(pattern).test(line));
+    if (hit) problems.push(`a client line matches /${pattern}/: ${hit}`);
+  }
+  for (const pattern of expect.log ?? []) {
+    if (!serverLines.some((line) => new RegExp(pattern).test(line))) problems.push(`no server line matches /${pattern}/`);
+  }
+  return problems;
+}
+
 /**
- * @param scenario `{ id, client, say?, setup?, expect: 'pass'|'fail', output?, absent?, log? }` as in
- *   verify/client/scenarios.json. `say` are the chat lines of the `chat` scenario, `rootToml` are top-level keys for pumpkin.toml, `absent` are patterns no
- *   client line may match, `log` are patterns the server log must match.
+ * @param scenario `{ id, client, say?, setup?, expect: 'pass'|'fail', output?, absent?, log?, rootToml?, pumpkinToml?, rejoin? }` as in
+ *   verify/client/scenarios.json. `say` are the chat lines of the `chat` scenario, `rootToml` are top-level keys for pumpkin.toml,
+ *   `pumpkinToml` is text appended to it, `absent` are patterns no client line may match, `log` are patterns the server log must match.
+ *   `rejoin` lists further sessions of the same player on the same server folder, each `{ restart?, say?, output?, absent?, log? }`:
+ *   the client joins again, after a server restart when `restart` is true. The patterns of a session are matched against the lines of
+ *   that session only; a session has no `setup`.
  * @param fillPlugins called with the plugins folder of the new server
  */
 export async function runClientScenario(scenario, fillPlugins, binary) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), `pumpkin-client-${scenario.id}-`));
   const port = await freePort();
   fillPlugins(path.join(dir, 'plugins'));
-  fs.writeFileSync(path.join(dir, 'pumpkin.toml'), serverConfig(port, { offlineClients: true, rootToml: scenario.rootToml }));
+  fs.writeFileSync(
+    path.join(dir, 'pumpkin.toml'),
+    serverConfig(port, { offlineClients: true, rootToml: scenario.rootToml }) + (scenario.pumpkinToml ? `\n${scenario.pumpkinToml}` : ''),
+  );
 
-  let serverOut = '';
-  let clientOut = '';
-  let clientCode = null;
-  let client = null;
-  let note = null;
-  const notes = [];
-  const server = spawn(binary, [], { cwd: dir, stdio: ['pipe', 'pipe', 'pipe'] });
-  server.stdout.on('data', (chunk) => (serverOut += chunk));
-  server.stderr.on('data', (chunk) => (serverOut += chunk));
-  server.stdin.on('error', () => {});
-  const serverExit = new Promise((resolve) => server.once('close', resolve));
+  const sessions = [scenario, ...(scenario.rejoin ?? []).map((again) => ({ ...again, client: scenario.client, say: again.say ?? scenario.say, setup: [] }))];
+  const played = [];
+  const serverOutputs = [];
+  let server = startServer(binary, dir);
   try {
-    if (!(await waitUntil(() => STARTED.test(serverOut) || server.exitCode !== null, START_TIMEOUT_MS)) || server.exitCode !== null) {
-      note = 'the server did not start';
-    } else {
-      client = spawn(CLIENT, [`127.0.0.1:${port}`, scenario.client, ...(scenario.say ?? [])], { stdio: ['ignore', 'pipe', 'pipe'] });
-      client.stdout.on('data', (chunk) => (clientOut += chunk));
-      client.stderr.on('data', (chunk) => (clientOut += chunk));
-      const clientExit = new Promise((resolve) => client.once('close', resolve));
-      await waitUntil(() => SPAWNED.test(clientOut.replace(/\r/g, '')) || client.exitCode !== null, CLIENT_TIMEOUT_MS);
-      if (client.exitCode === null) {
-        notes.push(...(await sendSetup(scenario.setup ?? [], server, () => serverOut)));
-        // The client waits for this word in chat before it touches anything
-        server.stdin.write(`say ${READY_WORD}\n`);
-        const ready = await waitUntil(() => /^CLIENT READY$/m.test(clientOut.replace(/\r/g, '')) || client.exitCode !== null, SETUP_ACK_MS * SETUP_ATTEMPTS);
-        if (!ready) notes.push(`the client did not see "${READY_WORD}" in chat`);
+    for (const session of sessions) {
+      if (session.restart) {
+        await stopServer(server);
+        serverOutputs.push(server.output());
+        server = startServer(binary, dir);
       }
-      if (!(await waitUntil(() => client.exitCode !== null, CLIENT_TIMEOUT_MS))) {
-        note = `the client did not finish in ${CLIENT_TIMEOUT_MS / 1000} s`;
-        client.kill('SIGKILL');
-      }
-      clientCode = await clientExit;
+      const logFrom = server.output().length;
+      const result = await playSession(session, server, port);
+      // The server logs a little after the client left
+      await waitUntil(() => false, session === sessions.at(-1) ? 0 : LEAVE_SETTLE_MS);
+      played.push({ session, ...result, logFrom, server });
+      if (result.note) break;
     }
   } finally {
-    if (client && client.exitCode === null) client.kill('SIGKILL');
-    server.stdin.write('stop\n');
-    // The timer is cleared: a pending one would keep the script alive after its last scenario
-    let timer = null;
-    const stopped = await Promise.race([serverExit.then(() => true), new Promise((r) => (timer = setTimeout(() => r(false), STOP_TIMEOUT_MS)))]);
-    clearTimeout(timer);
-    if (!stopped) server.kill('SIGKILL');
+    await stopServer(server);
+    serverOutputs.push(server.output());
     fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 500 });
   }
 
-  const clientLines = toLines(clientOut);
-  const missing = (scenario.output ?? []).filter((pattern) => !clientLines.some((line) => new RegExp(pattern).test(line)));
   const problems = [];
-  if (note) problems.push(note);
-  if (scenario.expect === 'pass' && clientCode !== 0) problems.push(`the client failed (exit code ${clientCode})`);
-  if (scenario.expect === 'fail' && clientCode !== 1) problems.push(`negative control: the client was expected to fail a step (exit code 1), got exit code ${clientCode}`);
-  for (const pattern of missing) problems.push(`no client line matches /${pattern}/`);
-  for (const pattern of scenario.absent ?? []) {
-    const hit = clientLines.find((line) => new RegExp(pattern).test(line));
-    if (hit) problems.push(`a client line matches /${pattern}/: ${hit}`);
-  }
-  const serverLines = toLines(serverOut);
-  for (const pattern of scenario.log ?? []) {
-    if (!serverLines.some((line) => new RegExp(pattern).test(line))) problems.push(`no server line matches /${pattern}/`);
-  }
+  const notes = [];
+  played.forEach(({ session, out, code, note, notes: sessionNotes, logFrom, server: usedServer }, index) => {
+    const label = index === 0 ? '' : `rejoin ${index}: `;
+    const found = [];
+    if (note) found.push(note);
+    if (scenario.expect === 'pass' && code !== 0) found.push(`the client failed (exit code ${code})`);
+    if (scenario.expect === 'fail' && code !== 1) found.push(`negative control: the client was expected to fail a step (exit code 1), got exit code ${code}`);
+    // Up to the next session on the same server process, or to the end of that process
+    const next = played[index + 1];
+    const serverText = usedServer.output().slice(logFrom, next?.server === usedServer ? next.logFrom : undefined);
+    found.push(...sessionProblems(session, toLines(out), toLines(serverText)));
+    problems.push(...found.map((problem) => label + problem));
+    notes.push(...sessionNotes.map((text) => label + text));
+  });
+  if (played.length < sessions.length) problems.push(`only ${played.length} of ${sessions.length} sessions were played`);
+
+  const clientLines = played.flatMap(({ out }) => toLines(out));
+  const serverLines = serverOutputs.flatMap((text) => toLines(text));
   return { scenario, ok: problems.length === 0, problems, notes, clientLines, serverLines };
 }
