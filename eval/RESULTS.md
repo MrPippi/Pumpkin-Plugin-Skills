@@ -62,6 +62,21 @@ without an emerald closes the menu.
 The one failure, `shop-menu-none-1`: `/shop` opens the first menu, clicking the offer opens no second
 one. It failed the same way when repeated.
 
+## Run 3 of 2026-12-25: `saved-data`
+
+`node scripts/eval-generate.mjs --tasks saved-data`, Sonnet, Windows x64. 3.53 USD (0.83 with
+skills, 2.71 without); 23.7 turns and 147 s on average with skills, 62.7 turns and 561 s without.
+No session was contaminated.
+
+| Task | Skill | With skills | Without skills |
+|---|---|---|---|
+| `saved-data` | `pumpkin-data-storage` | 3/3 | 3/3 |
+
+The skill made no difference to the outcome: without it the agent also found the file permission,
+the approval setting and the data on the player, at about three times the cost and four times the
+time. The four skills added after it (`pumpkin-items`, `pumpkin-world-blocks`,
+`pumpkin-scoreboard-display`, `pumpkin-player-state`) have no task and were not evaluated.
+
 ## Errors of the grader found while grading
 
 Both were found because a result looked wrong, and both changed numbers. The projects were graded
