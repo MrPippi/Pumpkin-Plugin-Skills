@@ -329,3 +329,38 @@ skills:
       - "action bar"
       - "show_title"
       - "add_objective"
+
+  - id: pumpkin-player-state
+    version: "1.0.0"
+    status: active
+    category: player
+    description: "改變玩家的狀態：傳送（位置要連同世界一起保存）、生命值與飢餓值、遊戲模式、經驗與效果 / Change a player's state: teleporting (a position is saved with its world), health and hunger, game mode, experience and effects"
+    skill_file: pumpkin-player-state/SKILL.md
+    examples_file: pumpkin-player-state/examples.md
+    templates: [pumpkin-player-state/assets/template]
+    inputs:
+      - name: change
+        description: "要改變哪位玩家的什麼：位置、生命值、飢餓值、模式、等級、效果"
+        required: true
+      - name: destination
+        description: "傳送的位置與世界，以及誰保證那裡可以站人"
+        required: false
+    outputs:
+      - name: "src/home.rs"
+        description: "範例：把位置與世界存在玩家身上，再傳送回去"
+      - name: "src/state.rs"
+        description: "範例：治療與切換遊戲模式"
+      - name: "src/lib.rs"
+        description: "權限與指令註冊"
+    tags: [pumpkin, rust, wasm, player, teleport, health, gamemode]
+    trigger_keywords:
+      - "傳送玩家"
+      - "回家指令"
+      - "治療玩家"
+      - "遊戲模式"
+      - "狀態效果"
+      - "teleport player"
+      - "home command"
+      - "heal player"
+      - "set_gamemode"
+      - "set_health"

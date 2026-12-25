@@ -10,7 +10,7 @@ use crate::steps::{
     wait_for_block, wait_for_chest, wait_for_screen, wait_owned, wait_until_still,
 };
 
-pub const NAMES: &[&str] = &["join", "chat", "inventory", "column", "mine", "chest", "chest-after-menu", "buy", "poor", "pages", "steal", "stale", "take-unsafe"];
+pub const NAMES: &[&str] = &["join", "chat", "inventory", "column", "state", "mine", "chest", "chest-after-menu", "buy", "poor", "pages", "steal", "stale", "take-unsafe"];
 
 const MENU_SLOTS: usize = 27;
 const FIRST_OFFER: usize = 0;
@@ -57,6 +57,19 @@ pub async fn run(bot: &Client, scenario: &str, lines: &[String]) -> Outcome<()> 
                 let kind = block_at(bot, BlockPos::new(feet.x + COLUMN_EAST, feet.y + dy, feet.z))?;
                 println!("CLIENT COLUMN +{dy} {kind:?}");
             }
+            Ok(())
+        }
+        // As `chat`, then prints where the player is and how it is doing, as the client knows it
+        "state" => {
+            // The spawn point differs from world to world: positions are compared with the start
+            wait_until_still(bot).await?;
+            let start = bot.position()?;
+            say(bot, lines).await?;
+            let at = bot.position()?;
+            let mode = bot.tab_list()?.get(&bot.uuid()).map(|info| info.gamemode);
+            println!("CLIENT STATE moved {:.1} {:.1} {:.1}", (at.x - start.x).abs(), (at.y - start.y).abs(), (at.z - start.z).abs());
+            println!("CLIENT STATE health {:.1} food {} level {}", bot.health()?, bot.hunger()?.food, bot.experience()?.level);
+            println!("CLIENT STATE mode {mode:?}");
             Ok(())
         }
         "mine" => mine(bot).await,

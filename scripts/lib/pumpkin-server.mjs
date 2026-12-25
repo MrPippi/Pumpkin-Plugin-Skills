@@ -82,7 +82,7 @@ export function freePort() {
  * encryption, which is acceptable only because the server listens on the loopback interface.
  * `rootToml` are top-level keys (such as `spawn_protection = 0`); TOML wants them before the tables.
  */
-export const serverConfig = (port, { offlineClients = false, rootToml = '' } = {}) => `${rootToml ? `${rootToml}\n\n` : ''}[networking.java]
+export const serverConfig = (port, { offlineClients = false, rootToml = '', seed = '' } = {}) => `${seed ? `seed = "${seed}"\n` : ''}${rootToml ? `${rootToml}\n\n` : ''}[networking.java]
 address = "${LOOPBACK}:${port}"
 ${offlineClients ? 'online_mode = false\nencryption = false\n' : ''}
 [networking.bedrock]

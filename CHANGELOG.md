@@ -25,6 +25,15 @@ Notable changes to the skills and their verification. Versions of the skill coll
   empty after a restart, a boss bar goes away with its handle and is not sent to a rejoining
   player, `thread_local!` state does not last between handler calls. One runtime and two player
   scenarios.
+- Skill `pumpkin-player-state` 1.0.0: a home saved on the player with its world, `/heal`, `/gm`.
+  Documents what was measured: a teleport into another world is not finished when the call
+  returns, the destination is not checked, `set_gamemode` answers `false` for the current mode.
+  One runtime and five player scenarios.
+- Player scenarios run on a fixed world seed, and the block scenarios on a platform placed for
+  them: with random seeds the player sometimes spawned in the sea or next to a tree, and the same
+  seed failed every time.
+- Test client: a `state` scenario that reports how far the player moved, its health, food, level
+  and game mode.
 - Test client: prints what the server shows besides chat (`CLIENT SHOW objective | slot | score |
   title | subtitle | actionbar | tablist | bossbar ...`), from the moment of joining.
 - Test client: a `column` scenario, which is `chat` followed by the blocks the client sees two

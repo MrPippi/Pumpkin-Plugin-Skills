@@ -19,6 +19,11 @@ const SETUP_ATTEMPTS = 5;
 const SETUP_ACK_MS = 2_000;
 /** Time the server gets to save a player who left before the next session starts. */
 const LEAVE_SETTLE_MS = 1_500;
+/**
+ * Every player scenario runs in the same world. With a random seed the outcome depended on the
+ * terrain at the spawn point. `PUMPKIN_TEST_SEED` overrides it, to reproduce a run.
+ */
+const WORLD_SEED = '20261225';
 
 const waitUntil = (test, ms) =>
   new Promise((resolve) => {
@@ -138,7 +143,7 @@ export async function runClientScenario(scenario, fillPlugins, binary) {
   fillPlugins(path.join(dir, 'plugins'));
   fs.writeFileSync(
     path.join(dir, 'pumpkin.toml'),
-    serverConfig(port, { offlineClients: true, rootToml: scenario.rootToml }) + (scenario.pumpkinToml ? `\n${scenario.pumpkinToml}` : ''),
+    serverConfig(port, { offlineClients: true, rootToml: scenario.rootToml, seed: process.env.PUMPKIN_TEST_SEED ?? WORLD_SEED }) + (scenario.pumpkinToml ? `\n${scenario.pumpkinToml}` : ''),
   );
 
   const sessions = [scenario, ...(scenario.rejoin ?? []).map((again) => ({ ...again, client: scenario.client, say: again.say ?? scenario.say, setup: [] }))];

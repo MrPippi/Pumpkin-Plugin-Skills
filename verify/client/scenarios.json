@@ -687,6 +687,14 @@
         {
           "command": "op probe",
           "ack": "probe"
+        },
+        {
+          "command": "setblock 11 150 11 minecraft:stone",
+          "ack": "^Changed the block at 11, 150, 11$"
+        },
+        {
+          "command": "tp probe 11.5 151 11.5",
+          "ack": "Teleported probe"
         }
       ],
       "expect": "pass",
@@ -758,6 +766,14 @@
         {
           "command": "op probe",
           "ack": "probe"
+        },
+        {
+          "command": "setblock 11 150 11 minecraft:stone",
+          "ack": "^Changed the block at 11, 150, 11$"
+        },
+        {
+          "command": "tp probe 11.5 151 11.5",
+          "ack": "Teleported probe"
         }
       ],
       "expect": "pass",
@@ -790,6 +806,14 @@
         {
           "command": "op probe",
           "ack": "probe"
+        },
+        {
+          "command": "setblock 11 150 11 minecraft:stone",
+          "ack": "^Changed the block at 11, 150, 11$"
+        },
+        {
+          "command": "tp probe 11.5 151 11.5",
+          "ack": "Teleported probe"
         }
       ],
       "expect": "pass",
@@ -821,6 +845,20 @@
       ],
       "log": [
         "ghost: set answered true, the server now has gold_block( plugin\\.|$)"
+      ],
+      "setup": [
+        {
+          "command": "op probe",
+          "ack": "probe"
+        },
+        {
+          "command": "setblock 11 150 11 minecraft:stone",
+          "ack": "^Changed the block at 11, 150, 11$"
+        },
+        {
+          "command": "tp probe 11.5 151 11.5",
+          "ack": "Teleported probe"
+        }
       ]
     },
     {
@@ -920,6 +958,166 @@
             "^CLIENT CHAT .*No event is running\\.$"
           ]
         }
+      ]
+    },
+    {
+      "id": "player-home",
+      "skills": [
+        "pumpkin-player-state"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-player-state/assets/template"
+        }
+      ],
+      "client": "state",
+      "say": [
+        "/home",
+        "/home set",
+        "/tp @s ~20 ~ ~",
+        "/home"
+      ],
+      "setup": [
+        {
+          "command": "op probe",
+          "ack": "probe"
+        }
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT .*You have no home\\. Set one with /home set$",
+        "^CLIENT CHAT Home set\\.$",
+        "^CLIENT CHAT Welcome home\\.$",
+        "^CLIENT STATE moved 0\\.0 0\\.0 0\\.0$"
+      ],
+      "rejoin": [
+        {
+          "restart": true,
+          "say": [
+            "/tp @s ~20 ~ ~",
+            "/home"
+          ],
+          "output": [
+            "^CLIENT CHAT Welcome home\\.$",
+            "^CLIENT STATE moved 0\\.0 0\\.0 0\\.0$"
+          ],
+          "absent": [
+            "You have no home"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "player-moved-away-without-home",
+      "skills": [
+        "pumpkin-player-state"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-player-state/assets/template"
+        }
+      ],
+      "client": "state",
+      "say": [
+        "/tp @s ~20 ~ ~"
+      ],
+      "setup": [
+        {
+          "command": "op probe",
+          "ack": "probe"
+        }
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT STATE moved 20\\.0 "
+      ],
+      "absent": [
+        "^CLIENT STATE moved 0\\.0 0\\.0 0\\.0$"
+      ]
+    },
+    {
+      "id": "player-heal",
+      "skills": [
+        "pumpkin-player-state"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-player-state/assets/template"
+        }
+      ],
+      "client": "state",
+      "say": [
+        "/damage @s 15",
+        "/heal"
+      ],
+      "setup": [
+        {
+          "command": "op probe",
+          "ack": "probe"
+        }
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT Healed\\.$",
+        "^CLIENT STATE health 20\\.0 food 20 "
+      ]
+    },
+    {
+      "id": "player-damage-is-not-healed-by-itself",
+      "skills": [
+        "pumpkin-player-state"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-player-state/assets/template"
+        }
+      ],
+      "client": "state",
+      "say": [
+        "/damage @s 15"
+      ],
+      "setup": [
+        {
+          "command": "op probe",
+          "ack": "probe"
+        }
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT STATE health \\d\\.\\d food "
+      ],
+      "absent": [
+        "^CLIENT STATE health (1\\d|20)\\."
+      ]
+    },
+    {
+      "id": "player-game-mode",
+      "skills": [
+        "pumpkin-player-state"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-player-state/assets/template"
+        }
+      ],
+      "client": "state",
+      "say": [
+        "/gm creative",
+        "/gm creative",
+        "/gm flying"
+      ],
+      "setup": [
+        {
+          "command": "op probe",
+          "ack": "probe"
+        }
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT Game mode set to creative\\.$",
+        "^CLIENT CHAT .*You are already in creative\\.$",
+        "^CLIENT CHAT .*The mode is survival, creative, adventure or spectator\\.$",
+        "^CLIENT STATE mode Some\\(Creative\\)$"
       ]
     }
   ]

@@ -457,6 +457,35 @@
           "Could not parse command: No event is running\\."
         ]
       }
+    },
+    {
+      "id": "player-state-load",
+      "skills": [
+        "pumpkin-player-state"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-player-state/assets/template"
+        }
+      ],
+      "commands": [
+        "plugins",
+        "home",
+        "heal",
+        "gm creative"
+      ],
+      "expect": {
+        "verdict": "pass",
+        "plugins": [
+          "my-player"
+        ],
+        "log": [
+          "my-player 0\\.1\\.0 loaded",
+          "Could not parse command: Only a player has a home\\.",
+          "Could not parse command: Only a player can be healed\\.",
+          "Could not parse command: Only a player has a game mode\\."
+        ]
+      }
     }
   ]
 }
