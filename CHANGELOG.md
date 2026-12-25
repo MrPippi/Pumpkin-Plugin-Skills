@@ -3,6 +3,20 @@
 Notable changes to the skills and their verification. Versions of the skill collection are the
 `version` of `skills/skills-registry.yml`.
 
+## 0.5.0 - 2026-12-25
+
+### Added
+
+- Skill `pumpkin-data-storage` 1.0.0: a template that keeps a message of the day in a file of the
+  data folder and a visit count on each player. Documents what was measured on the server: without
+  a declared file permission every file call answers `NotFound`, a plugin with permissions is not
+  loaded on a server without a console unless it is pre-approved, and `World` custom data does not
+  survive a restart in this release.
+- Fixture `no-fs-permission`: uses the data folder without the permission and reports the errors.
+- Runtime scenarios can `restart` the server in the same folder; player scenarios can `rejoin`,
+  optionally after a restart, and append to `pumpkin.toml`. Four runtime scenarios and one player
+  scenario for the new skill.
+
 ## 0.4.0 - 2026-12-24
 
 ### Added

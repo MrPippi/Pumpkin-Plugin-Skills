@@ -1,5 +1,5 @@
 {
-  "$comment": "Run by scripts/client-check.mjs, one fresh offline-mode server per scenario. plugins: as in verify/runtime/scenarios.json. client: the scenario the test client plays (verify/client/src/scenarios.rs). setup: console commands sent once the client is in the world, each with `ack`, a pattern of the console's answer; a command that is not answered is sent again, and named groups of an ack fill {name} placeholders in later commands. expect \"pass\": the client exits with 0. expect \"fail\": negative control, the client must fail a step. output: patterns that must each match a line the client printed.",
+  "$comment": "Run by scripts/client-check.mjs, one fresh offline-mode server per scenario. plugins: as in verify/runtime/scenarios.json. client: the scenario the test client plays (verify/client/src/scenarios.rs). setup: console commands sent once the client is in the world, each with `ack`, a pattern of the console's answer; a command that is not answered is sent again, and named groups of an ack fill {name} placeholders in later commands. expect \"pass\": the client exits with 0. expect \"fail\": negative control, the client must fail a step. output: patterns that must each match a line the client printed. pumpkinToml: text appended to pumpkin.toml. rejoin: further sessions of the same player in the same server folder, each {restart?, say?, output?, absent?, log?}; with restart the server is stopped and started before the client joins again, and the patterns of a session are matched against the lines of that session only.",
   "scenarios": [
     {
       "id": "vanilla-chest-click",
@@ -488,6 +488,36 @@
       ],
       "absent": [
         "^CLIENT CHAT [345]$"
+      ]
+    },
+    {
+      "id": "storage-visits-survive",
+      "skills": [
+        "pumpkin-data-storage"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-data-storage/assets/template"
+        }
+      ],
+      "pumpkinToml": "[plugins.overrides.my-storage]\nallowed_permissions = [\"fs.write.data\"]\n",
+      "client": "join",
+      "expect": "pass",
+      "log": [
+        "probe joined, visit 1( plugin\\.|$)"
+      ],
+      "rejoin": [
+        {
+          "log": [
+            "probe joined, visit 2( plugin\\.|$)"
+          ]
+        },
+        {
+          "restart": true,
+          "log": [
+            "probe joined, visit 3( plugin\\.|$)"
+          ]
+        }
       ]
     }
   ]

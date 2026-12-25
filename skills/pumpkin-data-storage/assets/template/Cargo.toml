@@ -1,0 +1,15 @@
+[package]
+name = "my-storage"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.97"
+authors = ["Your Name"]
+description = "A message of the day kept in a file and a visit count kept on the player."
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+pumpkin-plugin-api = "=0.3.0"
+tracing = { version = "0.1.44", default-features = false, features = ["std"] }

@@ -1,5 +1,5 @@
-version: "0.4.0"
-updated: "2026-12-24"
+version: "0.5.0"
+updated: "2026-12-25"
 description: "Pumpkin Plugin Skills 技能索引：Pumpkin（Rust 寫的 Minecraft 伺服器）WebAssembly 插件開發 / Skill index for WebAssembly plugins of Pumpkin, the Minecraft server written in Rust"
 
 # The only list of skills. Layout rules: scripts/lib/registry.mjs. Checked by scripts/check-skills.mjs.
@@ -183,3 +183,40 @@ skills:
       - "repeating task"
       - "countdown timer"
       - "schedule_repeating_task"
+
+  - id: pumpkin-data-storage
+    version: "1.0.0"
+    status: active
+    category: storage
+    description: "把資料存到重啟後還在的地方：插件資料夾的檔案（含檔案權限的宣告與核准）與玩家身上的持久化資料 / Keep data across restarts: files in the plugin's data folder (with the file permission and its approval) and persistent data on players"
+    skill_file: pumpkin-data-storage/SKILL.md
+    examples_file: pumpkin-data-storage/examples.md
+    templates: [pumpkin-data-storage/assets/template]
+    inputs:
+      - name: data
+        description: "要保存什麼，屬於整個插件還是單一玩家"
+        required: true
+      - name: server_setup
+        description: "伺服器有沒有互動式主控台（決定權限如何核准）"
+        required: false
+    outputs:
+      - name: "src/store.rs"
+        description: "資料夾檢查、讀檔、以改名取代的寫檔"
+      - name: "src/motd.rs"
+        description: "範例：載入一次、變更時存檔的插件資料（請換成自己的）"
+      - name: "src/visits.rs"
+        description: "範例：存在玩家身上的數值"
+      - name: "src/lib.rs"
+        description: "檔案權限宣告與註冊"
+    tags: [pumpkin, rust, wasm, storage, file, persistence]
+    trigger_keywords:
+      - "保存資料"
+      - "資料持久化"
+      - "設定檔"
+      - "玩家資料"
+      - "重啟後資料不見"
+      - "save data"
+      - "data folder"
+      - "config file"
+      - "PersistentDataHolder"
+      - "fs.write.data"

@@ -1,5 +1,5 @@
 {
-  "$comment": "Run by scripts/runtime-check.mjs, one fresh server per scenario. plugins: {\"template\": <registry template path>} copies the compiled .wasm; {\"fixture\": <folder in verify/fixtures>} copies a compiled test plugin; {\"file\", \"text\"} writes a file with that text. pumpkinToml: text appended to the test server's pumpkin.toml. commands: console commands sent after the server started (`stop` is always sent last). expect.verdict \"pass\": no plugin failure in the log, `plugins` lists exactly expect.plugins, every expect.log pattern matches a line. expect.verdict \"fail\": negative control, passes only when the checker reports a plugin failure matching every expect.problems pattern.",
+  "$comment": "Run by scripts/runtime-check.mjs, one fresh server per scenario. plugins: {\"template\": <registry template path>} copies the compiled .wasm; {\"fixture\": <folder in verify/fixtures>} copies a compiled test plugin; {\"file\", \"text\"} writes a file with that text. pumpkinToml: text appended to the test server's pumpkin.toml. commands: console commands sent after the server started (`stop` is always sent last). restart: {commands, expect} starts the server once more in the same folder after the first run passed, to check stored data. expect.verdict \"pass\": no plugin failure in the log, `plugins` lists exactly expect.plugins, every expect.log pattern matches a line. expect.verdict \"fail\": negative control, passes only when the checker reports a plugin failure matching every expect.problems pattern.",
   "scenarios": [
     {
       "id": "project-setup-loads",
@@ -260,6 +260,120 @@
         "log": [
           "my-scheduler 0\\.1\\.0 loaded",
           "Could not parse command: No countdown is running\\."
+        ]
+      }
+    },
+    {
+      "id": "storage-file-survives-restart",
+      "skills": [
+        "pumpkin-data-storage"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-data-storage/assets/template"
+        }
+      ],
+      "pumpkinToml": "[plugins.overrides.my-storage]\nallowed_permissions = [\"fs.write.data\"]\n",
+      "commands": [
+        "plugins",
+        "motd",
+        "motd set Hello there, world",
+        "motd"
+      ],
+      "expect": {
+        "verdict": "pass",
+        "plugins": [
+          "my-storage"
+        ],
+        "log": [
+          "my-storage 0\\.1\\.0 loaded",
+          "^No message of the day is set\\.$",
+          "^Message of the day saved\\.$",
+          "^Message of the day: Hello there, world$",
+          "Plugin \"my-storage\" uses the following permissions: \\[\"fs\\.write\\.data\"\\]"
+        ]
+      },
+      "restart": {
+        "commands": [
+          "plugins",
+          "motd"
+        ],
+        "expect": {
+          "verdict": "pass",
+          "plugins": [
+            "my-storage"
+          ],
+          "log": [
+            "^Message of the day: Hello there, world$"
+          ]
+        }
+      }
+    },
+    {
+      "id": "storage-without-approval-is-denied",
+      "skills": [
+        "pumpkin-data-storage"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-data-storage/assets/template"
+        }
+      ],
+      "commands": [
+        "plugins"
+      ],
+      "expect": {
+        "verdict": "fail",
+        "plugins": [],
+        "problems": [
+          "Permission denied for plugin \"my-storage\""
+        ]
+      }
+    },
+    {
+      "id": "storage-approve-all-loads",
+      "skills": [
+        "pumpkin-data-storage"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-data-storage/assets/template"
+        }
+      ],
+      "pumpkinToml": "[plugins]\nask_permission_confirmation = false\n",
+      "commands": [
+        "plugins",
+        "motd set saved"
+      ],
+      "expect": {
+        "verdict": "pass",
+        "plugins": [
+          "my-storage"
+        ],
+        "log": [
+          "Auto-approving permissions for plugin \"my-storage\"",
+          "^Message of the day saved\\.$"
+        ]
+      }
+    },
+    {
+      "id": "files-without-permission-are-not-found",
+      "skills": [
+        "pumpkin-data-storage"
+      ],
+      "plugins": [
+        {
+          "fixture": "no-fs-permission"
+        }
+      ],
+      "commands": [
+        "plugins"
+      ],
+      "expect": {
+        "verdict": "fail",
+        "plugins": [],
+        "problems": [
+          "Failed to initialize plugin no-fs-permission: .*data folder is not available: write Err\\(\"NotFound\"\\), list Err\\(\"NotFound\"\\)"
         ]
       }
     }
