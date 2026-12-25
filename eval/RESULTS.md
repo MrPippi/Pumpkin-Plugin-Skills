@@ -1,55 +1,94 @@
 # Evaluation results
 
-## Run of 2026-12-25
+## Summary
 
-`node scripts/eval-generate.mjs`: 6 tasks, 2 conditions, 3 repeats, Sonnet, Windows x64, Claude Code
-2.1.358, Pumpkin 0.3.0+26.4-26.70. 36 sessions, 13.97 USD (4.30 with skills, 9.66 without). No run
-was excluded.
+Two runs of 36 sessions each (6 tasks, 2 conditions, 3 repeats, Sonnet, Windows x64, Claude Code
+2.1.358, Pumpkin 0.3.0+26.4-26.70). No run was excluded.
+
+| | With skills | Without skills |
+|---|---|---|
+| Run 1: the prompt names the server release only | 18/18 | 6/18 |
+| Run 2: both conditions are also told the compile target and the crate requirement | 18/18 | 17/18 |
+
+- **What the skills demonstrably supply is the build setup.** Left to find it on the web, the agent
+  without skills configured the wrong compile target in 11 of 18 projects.
+- **Once both conditions know the target, there is no measurable difference in correctness.** The
+  agent without skills wrote working commands, event handlers, scheduled tasks and all but one menu.
+  These runs give no evidence that the four skills beyond `pumpkin-project-setup` make the code more
+  correct.
+- **The skills halve the work in both runs**: about 22 turns against 46 and 39, and less than half the
+  cost.
+
+## Run 1 of 2026-12-25
+
+`node scripts/eval-generate.mjs`. 13.97 USD (4.30 with skills, 9.66 without); 21.7 turns on
+average with skills, 45.9 without.
 
 | Task | Skill | With skills | Without skills |
 |---|---|---|---|
-| `chat-and-blocks` | `pumpkin-events` | 3/3 | 0/3 |
+| `chat-and-blocks` | `pumpkin-events` | 3/3 (see below) | 0/3 |
 | `countdown` | `pumpkin-scheduler` | 3/3 | 1/3 |
 | `minimal-plugin` | `pumpkin-project-setup` | 3/3 | 0/3 |
 | `points-command` | `pumpkin-commands` | 3/3 | 1/3 |
 | `shop-menu` | `pumpkin-menu-gui` | 3/3 | 1/3 |
 | `upgrade-from-0-2` | `pumpkin-project-setup` | 3/3 | 3/3 |
-| Total | | 18/18 | 6/18 |
 
-The agent with skills needed 21.7 turns on average, the agent without 45.9.
+- 11 of the 12 failures without skills are the build target: nine projects were configured for
+  `wasm32-wasip2` and two for no target, so no plugin for the server's target came out and their <!-- not-current -->
+  behaviour was never tested.
+- The 12th, `shop-menu-none-3`, failed `no-emerald`: the menu stayed open after a confirm without an
+  emerald. The prompt of this run said such a player "gets nothing" and did not say the menu closes,
+  so the check asked for more than the prompt. By the prompt as written the task stands at 2/3.
+- `chat-and-blocks-skills-3` failed `gold-block-stays` in the final grading ("the player never came
+  to rest", a step of the test client before the plugin is involved) and passed it 5 times out of 5
+  when the scenario was repeated on the same project. It is counted as a pass; the grader's own
+  output for it is a fail.
 
-### What the difference consists of
+## Run 2 of 2026-12-25
 
-- **11 of the 12 failures without skills are the build target.** Nine projects were configured for
-  `wasm32-wasip2` and two for no target at all, so no plugin for the target the server loads came out. <!-- not-current -->
-  Their behaviour was therefore never tested.
-- **The 12th failure is disputed.** `shop-menu-none-3` failed `no-emerald`: the menu stayed open after
-  a confirm without an emerald. The prompt says such a player "gets nothing"; it does not say the menu
-  closes. The check asks for more than the prompt, so by the prompt as written this run passed and
-  the task stands at 2/3 without skills.
-- **Every project without skills that did build behaved correctly**, apart from that disputed run:
-  7 runs, among them all 3 of `upgrade-from-0-2`.
+`node scripts/eval-generate.mjs --give-target`. 14.52 USD (4.90 with skills, 9.62 without); 22.4
+turns on average with skills, 39.1 without. The prompt of `shop-menu` now states that confirming
+without an emerald closes the menu.
 
-So this run shows that the skills reliably supply one fact an agent with web access often gets wrong,
-the compile target, and that they halve the work. It does not show that the skills improve how
-commands, events, the scheduler or menus are written: where the agent without skills got as far as a
-loadable plugin, it passed. `upgrade-from-0-2` shows no difference at all.
+| Task | Skill | With skills | Without skills |
+|---|---|---|---|
+| `chat-and-blocks` | `pumpkin-events` | 3/3 | 3/3 |
+| `countdown` | `pumpkin-scheduler` | 3/3 | 3/3 |
+| `minimal-plugin` | `pumpkin-project-setup` | 3/3 | 3/3 |
+| `points-command` | `pumpkin-commands` | 3/3 | 3/3 |
+| `shop-menu` | `pumpkin-menu-gui` | 3/3 | 2/3 |
+| `upgrade-from-0-2` | `pumpkin-project-setup` | 3/3 | 3/3 |
 
-### Corrected while grading
+The one failure, `shop-menu-none-1`: `/shop` opens the first menu, clicking the offer opens no second
+one. It failed the same way when repeated.
 
-The first grading reported 0/3 for `upgrade-from-0-2` in both conditions. All six agents had written
-the right target into `dot-cargo/`, but the grader used that folder only when the project had no
-`.cargo/`, and this task starts with one. The grader now always lets `dot-cargo/` replace `.cargo/`;
-the same projects were graded again. No agent session was repeated.
+## Errors of the grader found while grading
 
-### Limits
+Both were found because a result looked wrong, and both changed numbers. The projects were graded
+again each time; no agent session was repeated.
 
-- Three repeats, one model, one platform. 0/3 against 3/3 is a large difference; 1/3 against 3/3 is
-  not far from what chance produces.
-- The player scenarios have unexplained failures of their own about once in dozens of runs (seen
-  twice during development). None was seen here, but a single failed scenario is weak evidence.
-- To learn whether the skills help beyond the target, the tasks would have to tell both conditions
-  the target, or the comparison would need many more runs that build.
+1. **`dot-cargo/` was ignored when the project already had a `.cargo/`.** First grading of run 1:
+   `upgrade-from-0-2` 0/3 in both conditions. Correct: 3/3 in both.
+2. **Projects were graded with another project's plugin.** Every project is a package named
+   `eval-plugin` and all were built into one target folder; cargo took the output of an earlier
+   project for up to date. First grading of run 2: 10/18 without skills, among them `minimal-plugin`
+   0/3 for three projects whose source was right. Correct: 17/18. The grader now removes the
+   package's output before every build. Run 1 was graded again as well; its numbers did not change
+   except for the `chat-and-blocks-skills-3` scenario described above.
+
+The self-test did not catch the second error: it accepts the reference solutions, and a reused
+plugin of a reference is still a correct plugin.
+
+## Limits
+
+- Three repeats, one model, one platform.
+- The player scenarios fail by themselves now and then (one case in these runs, two during
+  development). A single failed scenario is weak evidence until it was repeated.
+- The tasks ask for what the templates of the skills do. They do not probe the platform behaviour
+  the skills warn about beyond what a correct solution needs, so "no difference" holds for these
+  tasks, not for every use of the skills.
+- Two errors of the grader were found only because results looked implausible. An error that
+  produced plausible numbers would not have been noticed.
 
 ## Earlier trials
 

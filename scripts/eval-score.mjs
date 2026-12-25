@@ -21,6 +21,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { CACHE_DIR, SKILLS_DIR, readTargets, readText, rel } from './lib/repo.mjs';
 import { readRegistry } from './lib/registry.mjs';
+import { packageName } from './lib/templates.mjs';
 import { CARGO_DIR_STAND_IN, CONDITIONS, PLUGIN_NAME, environmentDrift, loadTasks } from './lib/eval.mjs';
 import { CLIENT, runClientScenario } from './lib/client-run.mjs';
 import { downloadServer, freePort, runServer, serverConfig } from './lib/pumpkin-server.mjs';
@@ -43,7 +44,14 @@ function build(project, target) {
   // those of a .cargo/ the task started with: that folder is what the agent could not change.
   const standIn = path.join(project, CARGO_DIR_STAND_IN);
   if (fs.existsSync(standIn)) fs.cpSync(standIn, path.join(project, '.cargo'), { recursive: true, force: true });
-  const result = spawnSync('cargo', ['build', '--release'], { cwd: project, encoding: 'utf8', timeout: BUILD_TIMEOUT_MS, env: { ...process.env, CARGO_TARGET_DIR: TARGET_DIR } });
+  // Every project is a package named the same and they share one target folder. Cargo takes the
+  // output of the project built before for up to date when the sources of this one are older, and
+  // would hand over the other project's plugin. Remove the package's output first; the
+  // dependencies stay built.
+  const env = { ...process.env, CARGO_TARGET_DIR: TARGET_DIR };
+  const cleaned = spawnSync('cargo', ['clean', '--release', '-p', packageName(readText(path.join(project, 'Cargo.toml')))], { cwd: project, encoding: 'utf8', env });
+  if (cleaned.status !== 0) return { ok: false, detail: `cargo clean failed, the project cannot be built on its own:\n${(cleaned.stderr ?? '').split('\n').slice(0, 4).join('\n')}` };
+  const result = spawnSync('cargo', ['build', '--release'], { cwd: project, encoding: 'utf8', timeout: BUILD_TIMEOUT_MS, env });
   if (result.status !== 0) return { ok: false, detail: `cargo build --release failed:\n${(result.stderr ?? '').split('\n').filter((l) => /^(error|warning: unused)/.test(l)).slice(0, 8).join('\n') || result.error?.message}` };
   const built = fs.existsSync(outDir) ? fs.readdirSync(outDir).filter((f) => f.endsWith('.wasm')) : [];
   if (built.length !== 1) return { ok: false, detail: `expected one .wasm for ${target}, found ${built.length} (the build ran, but not for the target the server loads)` };
