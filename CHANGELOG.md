@@ -12,6 +12,12 @@ Notable changes to the skills and their verification. Versions of the skill coll
   a declared file permission every file call answers `NotFound`, a plugin with permissions is not
   loaded on a server without a console unless it is pre-approved, and `World` custom data does not
   survive a restart in this release.
+- Skill `pumpkin-items` 1.0.0: a one-time starter kit with a sword marked by custom data, a check
+  of the held item, and selling diamonds for emeralds. Documents what was measured: an unknown id
+  becomes air, `count_item` finds nothing for a namespaced id, `remove_by_id` returns what was not
+  removed. One runtime scenario and four player scenarios.
+- Test client: an `inventory` scenario, which is `chat` followed by `CLIENT OWNS <item> x<count>`
+  for every slot the player holds.
 - Fixture `no-fs-permission`: uses the data folder without the permission and reports the errors.
 - Runtime scenarios can `restart` the server in the same folder; player scenarios can `rejoin`,
   optionally after a restart, and append to `pumpkin.toml`. Four runtime scenarios and one player

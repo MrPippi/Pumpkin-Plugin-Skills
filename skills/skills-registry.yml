@@ -220,3 +220,40 @@ skills:
       - "config file"
       - "PersistentDataHolder"
       - "fs.write.data"
+
+  - id: pumpkin-items
+    version: "1.0.0"
+    status: active
+    category: items
+    description: "建立、發放、辨識與收回物品：自訂名稱與附魔、用自訂資料標記、計算與移除背包物品、處理背包已滿 / Build, give, recognise and take back items: custom name and enchantments, marking with custom data, counting and removing inventory items, a full inventory"
+    skill_file: pumpkin-items/SKILL.md
+    examples_file: pumpkin-items/examples.md
+    templates: [pumpkin-items/assets/template]
+    inputs:
+      - name: items
+        description: "物品 id、數量，以及特殊之處（名稱、說明、附魔、標記）"
+        required: true
+      - name: when_full
+        description: "背包滿時要拒絕，還是把放不下的丟在地上"
+        required: false
+    outputs:
+      - name: "src/stacks.rs"
+        description: "檢查過 id 的物品堆、空格數、分堆發放"
+      - name: "src/kit.rs"
+        description: "範例：有標記的物品、只能領一次的禮包、辨識手上的物品"
+      - name: "src/sell.rs"
+        description: "範例：計算、移除並支付"
+      - name: "src/lib.rs"
+        description: "指令註冊"
+    tags: [pumpkin, rust, wasm, item, inventory]
+    trigger_keywords:
+      - "給予物品"
+      - "自訂物品"
+      - "新手禮包"
+      - "背包滿了"
+      - "物品標記"
+      - "give item"
+      - "custom item"
+      - "starter kit"
+      - "ItemStack"
+      - "count_item"

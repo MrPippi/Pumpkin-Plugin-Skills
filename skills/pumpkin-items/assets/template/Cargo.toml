@@ -1,0 +1,15 @@
+[package]
+name = "my-items"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.97"
+authors = ["Your Name"]
+description = "A starter kit with a marked item, and selling items out of the inventory."
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+pumpkin-plugin-api = "=0.3.0"
+tracing = { version = "0.1.44", default-features = false, features = ["std"] }

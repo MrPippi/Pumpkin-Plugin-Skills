@@ -147,6 +147,7 @@ description: "中文說明。English description with trigger phrases."
   情境可用 `output`（必須出現）、`absent`（不可出現）、`log`（伺服器記錄必須出現）、`rootToml`（`pumpkin.toml` 最上層設定）、
   `pumpkinToml`（附加在 `pumpkin.toml` 後面）、`rejoin`（同一位玩家再加入；`restart: true` 會先重啟伺服器，各次的樣式只比對該次的記錄）。
 - 客戶端在收到 ready 訊號後才印聊天訊息：玩家加入當下送出的訊息看不到，要用伺服器記錄驗證。
+- 通用情境 `inventory`：同 `chat`，結束時把玩家持有的每一格印成 `CLIENT OWNS <物品> x<數量>`。
 - 重生點保護（預設半徑 16）會在事件之前擋下非 OP 的破壞；測方塊事件的情境要設 `spawn_protection = 0`。
 - 跑整套時把輸出存檔再篩選：失敗情境的完整記錄只印一次，被 `grep` 濾掉就沒了。
 - 物品 id 一律不寫 `minecraft:` 前綴：伺服器回報的 key 沒有前綴，`Inventory::count_item` 遇到有前綴的 id 會找不到。

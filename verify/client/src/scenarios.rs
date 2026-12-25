@@ -5,11 +5,11 @@ use azalea::{
 };
 
 use crate::steps::{
-    Outcome, block_at, expect_item, expect_owned, fail, open_block, own_slot_with, run_command, screen, wait_closed,
+    Outcome, block_at, expect_item, expect_owned, fail, open_block, own_slot_with, own_slots, run_command, screen, wait_closed,
     wait_for_block, wait_for_chest, wait_for_screen, wait_owned,
 };
 
-pub const NAMES: &[&str] = &["join", "chat", "mine", "chest", "chest-after-menu", "buy", "poor", "pages", "steal", "stale", "take-unsafe"];
+pub const NAMES: &[&str] = &["join", "chat", "inventory", "mine", "chest", "chest-after-menu", "buy", "poor", "pages", "steal", "stale", "take-unsafe"];
 
 const MENU_SLOTS: usize = 27;
 const FIRST_OFFER: usize = 0;
@@ -33,17 +33,12 @@ pub async fn run(bot: &Client, scenario: &str, lines: &[String]) -> Outcome<()> 
             Ok(())
         }
         // Says each line (a command starts with `/`, `~40` waits 40 ticks); the answers are printed by the chat handler
-        "chat" => {
-            for line in lines {
-                // `~40` waits 40 ticks without saying anything
-                match line.strip_prefix('~').map(str::parse::<usize>) {
-                    Some(Ok(ticks)) => bot.wait_ticks(ticks).await,
-                    Some(Err(_)) => return fail(format!("{line} is not a wait in ticks")),
-                    None => {
-                        bot.chat(line.as_str());
-                        bot.wait_ticks(ANSWER_TICKS).await;
-                    }
-                }
+        "chat" => say(bot, lines).await,
+        // As `chat`, then prints what the player holds: `CLIENT OWNS <item> x<count>` per slot
+        "inventory" => {
+            say(bot, lines).await?;
+            for (_, kind, count) in own_slots(bot)? {
+                println!("CLIENT OWNS {kind:?} x{count}");
             }
             Ok(())
         }
@@ -63,6 +58,21 @@ pub async fn run(bot: &Client, scenario: &str, lines: &[String]) -> Outcome<()> 
         "take-unsafe" => take_unsafe(bot).await,
         other => fail(format!("unknown scenario {other}")),
     }
+}
+
+async fn say(bot: &Client, lines: &[String]) -> Outcome<()> {
+    for line in lines {
+        // `~40` waits 40 ticks without saying anything
+        match line.strip_prefix('~').map(str::parse::<usize>) {
+            Some(Ok(ticks)) => bot.wait_ticks(ticks).await,
+            Some(Err(_)) => return fail(format!("{line} is not a wait in ticks")),
+            None => {
+                bot.chat(line.as_str());
+                bot.wait_ticks(ANSWER_TICKS).await;
+            }
+        }
+    }
+    Ok(())
 }
 
 /// Mines the gold block the test script placed and reports what the server made of it.

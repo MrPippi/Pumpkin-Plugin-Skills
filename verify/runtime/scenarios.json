@@ -376,6 +376,33 @@
           "Failed to initialize plugin no-fs-permission: .*data folder is not available: write Err\\(\"NotFound\"\\), list Err\\(\"NotFound\"\\)"
         ]
       }
+    },
+    {
+      "id": "items-load",
+      "skills": [
+        "pumpkin-items"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-items/assets/template"
+        }
+      ],
+      "commands": [
+        "plugins",
+        "kit",
+        "sell"
+      ],
+      "expect": {
+        "verdict": "pass",
+        "plugins": [
+          "my-items"
+        ],
+        "log": [
+          "my-items 0\\.1\\.0 loaded",
+          "Could not parse command: Only a player can take the kit\\.",
+          "Could not parse command: Only a player can sell\\."
+        ]
+      }
     }
   ]
 }

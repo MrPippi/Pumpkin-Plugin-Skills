@@ -61,7 +61,7 @@ pub fn expect_item(screen: &ContainerHandleRef, slot: usize, expected: Option<It
 }
 
 /// Slots of the open screen that belong to the player, as (slot index, kind, count).
-fn own_slots(bot: &Client) -> Outcome<Vec<(usize, ItemKind, i32)>> {
+pub fn own_slots(bot: &Client) -> Outcome<Vec<(usize, ItemKind, i32)>> {
     let screen = screen(bot)?;
     let slots = screen.slots().ok_or("no screen")?;
     let skip = if screen.id() == 0 { 0 } else { screen.contents().ok_or("no screen")?.len() };

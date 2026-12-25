@@ -40,6 +40,7 @@ GitHub Copilot、Gemini CLI 等）。
 | [`pumpkin-events`](skills/pumpkin-events/SKILL.md) | 事件處理器：修改、取消或觀察事件（聊天、加入、破壞方塊），以及處理器實際的執行順序 |
 | [`pumpkin-scheduler`](skills/pumpkin-scheduler/SKILL.md) | 延遲與重複執行的任務：能取消、不重複啟動、不殘留 |
 | [`pumpkin-data-storage`](skills/pumpkin-data-storage/SKILL.md) | 重啟後還在的資料：插件資料夾的檔案、檔案權限的宣告與核准、存在玩家身上的數值 |
+| [`pumpkin-items`](skills/pumpkin-items/SKILL.md) | 建立、發放、辨識與收回物品：有標記的自訂物品、計算與移除、背包已滿 |
 
 後續規劃的技能（資料儲存、沙箱權限）通過同樣的驗證後才會列在這裡。
 

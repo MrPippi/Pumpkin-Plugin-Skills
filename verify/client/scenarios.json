@@ -519,6 +519,153 @@
           ]
         }
       ]
+    },
+    {
+      "id": "items-kit-once",
+      "skills": [
+        "pumpkin-items"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-items/assets/template"
+        }
+      ],
+      "client": "inventory",
+      "say": [
+        "/kit",
+        "/kit",
+        "/kit check"
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT Kit received\\.$",
+        "^CLIENT CHAT .*You already took the kit\\.$",
+        "^CLIENT CHAT You hold the Starter Blade\\.$",
+        "^CLIENT OWNS DiamondSword x1$",
+        "^CLIENT OWNS Bread x16$"
+      ],
+      "rejoin": [
+        {
+          "say": [
+            "/kit",
+            "/kit check"
+          ],
+          "output": [
+            "^CLIENT CHAT .*You already took the kit\\.$",
+            "^CLIENT CHAT You hold the Starter Blade\\.$",
+            "^CLIENT OWNS Bread x16$"
+          ],
+          "absent": [
+            "Kit received"
+          ]
+        },
+        {
+          "restart": true,
+          "say": [
+            "/kit",
+            "/kit check"
+          ],
+          "output": [
+            "^CLIENT CHAT .*You already took the kit\\.$",
+            "^CLIENT CHAT You hold the Starter Blade\\.$"
+          ],
+          "absent": [
+            "Kit received"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "items-plain-sword-is-not-the-blade",
+      "skills": [
+        "pumpkin-items"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-items/assets/template"
+        }
+      ],
+      "client": "inventory",
+      "say": [
+        "/kit check"
+      ],
+      "setup": [
+        {
+          "command": "give probe minecraft:diamond_sword 1",
+          "ack": "^Gave 1 \\[Diamond Sword\\] to probe$"
+        }
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT .*That is not the Starter Blade\\.$",
+        "^CLIENT OWNS DiamondSword x1$"
+      ],
+      "absent": [
+        "You hold the Starter Blade"
+      ]
+    },
+    {
+      "id": "items-full-inventory-refuses-kit",
+      "skills": [
+        "pumpkin-items"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-items/assets/template"
+        }
+      ],
+      "client": "inventory",
+      "say": [
+        "/kit"
+      ],
+      "setup": [
+        {
+          "command": "give probe minecraft:stone 2240",
+          "ack": "^Gave 2240 \\[Stone\\] to probe$"
+        }
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT .*You need 2 free slots for the kit\\.$",
+        "^CLIENT OWNS Stone x64$"
+      ],
+      "absent": [
+        "DiamondSword",
+        "Bread",
+        "Kit received"
+      ]
+    },
+    {
+      "id": "items-sell",
+      "skills": [
+        "pumpkin-items"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-items/assets/template"
+        }
+      ],
+      "client": "inventory",
+      "say": [
+        "/sell",
+        "/sell"
+      ],
+      "setup": [
+        {
+          "command": "give probe minecraft:diamond 70",
+          "ack": "^Gave 70 \\[Diamond\\] to probe$"
+        }
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT Sold 70 diamond\\(s\\) for 70 emerald\\(s\\)\\.$",
+        "^CLIENT CHAT .*You have no diamonds\\.$",
+        "^CLIENT OWNS Emerald x64$",
+        "^CLIENT OWNS Emerald x6$"
+      ],
+      "absent": [
+        "^CLIENT OWNS Diamond "
+      ]
     }
   ]
 }
