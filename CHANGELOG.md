@@ -16,6 +16,12 @@ Notable changes to the skills and their verification. Versions of the skill coll
   of the held item, and selling diamonds for emeralds. Documents what was measured: an unknown id
   becomes air, `count_item` finds nothing for a namespaced id, `remove_by_id` returns what was not
   removed. One runtime scenario and four player scenarios.
+- Skill `pumpkin-world-blocks` 1.0.0: a pillar next to the player that can be removed again, and
+  a report of the block stood on. Documents what was measured: a block set without
+  `NOTIFY_LISTENERS` is invisible to clients, `set_block_by_name` answers `true` where nothing is
+  placed. Fixture `ghost-block` is the negative control. One runtime and five player scenarios.
+- Test client: a `column` scenario, which is `chat` followed by the blocks the client sees two
+  east of where it stood.
 - Test client: an `inventory` scenario, which is `chat` followed by `CLIENT OWNS <item> x<count>`
   for every slot the player holds.
 - Fixture `no-fs-permission`: uses the data folder without the permission and reports the errors.

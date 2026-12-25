@@ -42,6 +42,7 @@ A plugin built for another API version is refused by the server, so the skills p
 | [`pumpkin-scheduler`](skills/pumpkin-scheduler/SKILL.md) | Delayed and repeating tasks that can be cancelled, do not start twice and do not linger |
 | [`pumpkin-data-storage`](skills/pumpkin-data-storage/SKILL.md) | Data that survives a restart: files in the plugin's data folder, the file permission and its approval, values kept on players |
 | [`pumpkin-items`](skills/pumpkin-items/SKILL.md) | Building, giving, recognising and taking back items: marked custom items, counting and removing, a full inventory |
+| [`pumpkin-world-blocks`](skills/pumpkin-world-blocks/SKILL.md) | Reading, placing and removing blocks so that server and players agree: positions, update flags, reading back |
 
 More skills (data storage, sandbox permissions) are planned and will be
 listed here once they pass the same checks.

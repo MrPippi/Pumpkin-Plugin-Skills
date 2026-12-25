@@ -257,3 +257,38 @@ skills:
       - "starter kit"
       - "ItemStack"
       - "count_item"
+
+  - id: pumpkin-world-blocks
+    version: "1.0.0"
+    status: active
+    category: world
+    description: "讀取、放置與移除方塊，讓伺服器與玩家看到的一致：方塊座標、更新旗標、放置後確認、方塊狀態 / Read, place and remove blocks so that server and players agree: block positions, update flags, reading back, block states"
+    skill_file: pumpkin-world-blocks/SKILL.md
+    examples_file: pumpkin-world-blocks/examples.md
+    templates: [pumpkin-world-blocks/assets/template]
+    inputs:
+      - name: blocks
+        description: "哪些方塊、放在哪裡（相對玩家或絕對座標）、哪個世界"
+        required: true
+      - name: undo
+        description: "是否要能移除插件放置的方塊"
+        required: false
+    outputs:
+      - name: "src/place.rs"
+        description: "座標換算、更新旗標、會確認的放置與移除"
+      - name: "src/pillar.rs"
+        description: "範例：放置多個方塊、記錄並移除、讀取腳下方塊"
+      - name: "src/lib.rs"
+        description: "指令註冊"
+    tags: [pumpkin, rust, wasm, world, block]
+    trigger_keywords:
+      - "放置方塊"
+      - "移除方塊"
+      - "讀取方塊"
+      - "幽靈方塊"
+      - "方塊座標"
+      - "place block"
+      - "set block"
+      - "ghost block"
+      - "BlockFlags"
+      - "set_block_by_name"

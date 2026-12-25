@@ -403,6 +403,33 @@
           "Could not parse command: Only a player can sell\\."
         ]
       }
+    },
+    {
+      "id": "world-blocks-load",
+      "skills": [
+        "pumpkin-world-blocks"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-world-blocks/assets/template"
+        }
+      ],
+      "commands": [
+        "plugins",
+        "blocks look",
+        "blocks pillar stone 2"
+      ],
+      "expect": {
+        "verdict": "pass",
+        "plugins": [
+          "my-blocks"
+        ],
+        "log": [
+          "my-blocks 0\\.1\\.0 loaded",
+          "Could not parse command: Only a player stands somewhere\\.",
+          "Could not parse command: Only a player can build a pillar\\."
+        ]
+      }
     }
   ]
 }

@@ -666,6 +666,162 @@
       "absent": [
         "^CLIENT OWNS Diamond "
       ]
+    },
+    {
+      "id": "blocks-pillar",
+      "skills": [
+        "pumpkin-world-blocks"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-world-blocks/assets/template"
+        }
+      ],
+      "client": "column",
+      "say": [
+        "/blocks look",
+        "/blocks pillar minecraft:gold_block 3",
+        "/blocks pillar gold_block 3"
+      ],
+      "setup": [
+        {
+          "command": "op probe",
+          "ack": "probe"
+        }
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT You are at -?\\d+ -?\\d+ -?\\d+ in minecraft:overworld and stand on [a-z_]+\\.$",
+        "^CLIENT CHAT Expected whitespace to end one argument, but found trailing data$",
+        "^CLIENT CHAT Built 3 block\\(s\\) of gold_block\\.$",
+        "^CLIENT COLUMN \\+0 Some\\(GoldBlock\\)$",
+        "^CLIENT COLUMN \\+1 Some\\(GoldBlock\\)$",
+        "^CLIENT COLUMN \\+2 Some\\(GoldBlock\\)$",
+        "^CLIENT COLUMN \\+3 Some\\(Air\\)$"
+      ]
+    },
+    {
+      "id": "blocks-pillar-at-negative-coordinates",
+      "skills": [
+        "pumpkin-world-blocks"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-world-blocks/assets/template"
+        }
+      ],
+      "client": "column",
+      "say": [
+        "/blocks look",
+        "/blocks pillar gold_block 2"
+      ],
+      "setup": [
+        {
+          "command": "op probe",
+          "ack": "probe"
+        },
+        {
+          "command": "setblock -11 150 -11 minecraft:stone",
+          "ack": "^Changed the block at -11, 150, -11$"
+        },
+        {
+          "command": "tp probe -10.5 151 -10.5",
+          "ack": "Teleported probe"
+        }
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT You are at -11 151 -11 in minecraft:overworld and stand on stone\\.$",
+        "^CLIENT CHAT Built 2 block\\(s\\) of gold_block\\.$",
+        "^CLIENT COLUMN \\+0 Some\\(GoldBlock\\)$",
+        "^CLIENT COLUMN \\+1 Some\\(GoldBlock\\)$",
+        "^CLIENT COLUMN \\+2 Some\\(Air\\)$"
+      ]
+    },
+    {
+      "id": "blocks-clear",
+      "skills": [
+        "pumpkin-world-blocks"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-world-blocks/assets/template"
+        }
+      ],
+      "client": "column",
+      "say": [
+        "/blocks pillar gold_block 3",
+        "/blocks clear",
+        "/blocks clear"
+      ],
+      "setup": [
+        {
+          "command": "op probe",
+          "ack": "probe"
+        }
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT Built 3 block\\(s\\) of gold_block\\.$",
+        "^CLIENT CHAT Removed 3 block\\(s\\)\\.$",
+        "^CLIENT CHAT .*You built nothing\\.$",
+        "^CLIENT COLUMN \\+0 Some\\(Air\\)$",
+        "^CLIENT COLUMN \\+2 Some\\(Air\\)$"
+      ],
+      "absent": [
+        "GoldBlock"
+      ]
+    },
+    {
+      "id": "blocks-unknown-name",
+      "skills": [
+        "pumpkin-world-blocks"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-world-blocks/assets/template"
+        }
+      ],
+      "client": "column",
+      "say": [
+        "/blocks pillar no_such_block 2"
+      ],
+      "setup": [
+        {
+          "command": "op probe",
+          "ack": "probe"
+        }
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT .*No such block: no_such_block$",
+        "^CLIENT COLUMN \\+0 Some\\(Air\\)$"
+      ]
+    },
+    {
+      "id": "block-without-notify-is-invisible",
+      "skills": [
+        "pumpkin-world-blocks"
+      ],
+      "plugins": [
+        {
+          "fixture": "ghost-block"
+        }
+      ],
+      "client": "column",
+      "say": [
+        "/ghost"
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT COLUMN \\+0 Some\\(Air\\)$"
+      ],
+      "absent": [
+        "GoldBlock"
+      ],
+      "log": [
+        "ghost: set answered true, the server now has gold_block( plugin\\.|$)"
+      ]
     }
   ]
 }

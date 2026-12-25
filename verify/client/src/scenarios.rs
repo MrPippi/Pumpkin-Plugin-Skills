@@ -1,15 +1,16 @@
 //! The scenarios. Slot numbers and items are those of the menus under test.
 use azalea::{
+    BlockPos,
     prelude::*,
     registry::builtin::{BlockKind, ItemKind},
 };
 
 use crate::steps::{
     Outcome, block_at, expect_item, expect_owned, fail, open_block, own_slot_with, own_slots, run_command, screen, wait_closed,
-    wait_for_block, wait_for_chest, wait_for_screen, wait_owned,
+    wait_for_block, wait_for_chest, wait_for_screen, wait_owned, wait_until_still,
 };
 
-pub const NAMES: &[&str] = &["join", "chat", "inventory", "mine", "chest", "chest-after-menu", "buy", "poor", "pages", "steal", "stale", "take-unsafe"];
+pub const NAMES: &[&str] = &["join", "chat", "inventory", "column", "mine", "chest", "chest-after-menu", "buy", "poor", "pages", "steal", "stale", "take-unsafe"];
 
 const MENU_SLOTS: usize = 27;
 const FIRST_OFFER: usize = 0;
@@ -25,6 +26,10 @@ const BREAD: i32 = 8;
 /// Ticks to wait for the answers to one chat line.
 const ANSWER_TICKS: usize = 30;
 
+/// Where the `column` scenario looks: this far east of the player, this many blocks up.
+const COLUMN_EAST: i32 = 2;
+const COLUMN_HEIGHT: i32 = 8;
+
 pub async fn run(bot: &Client, scenario: &str, lines: &[String]) -> Outcome<()> {
     match scenario {
         // Joining is the whole scenario: what matters is what the server logged
@@ -39,6 +44,18 @@ pub async fn run(bot: &Client, scenario: &str, lines: &[String]) -> Outcome<()> 
             say(bot, lines).await?;
             for (_, kind, count) in own_slots(bot)? {
                 println!("CLIENT OWNS {kind:?} x{count}");
+            }
+            Ok(())
+        }
+        // As `chat`, then prints the blocks two to the east of where the player stood at the start,
+        // from feet level upwards: `CLIENT COLUMN +<dy> <block>`
+        "column" => {
+            wait_until_still(bot).await?;
+            let feet = BlockPos::from(bot.position()?);
+            say(bot, lines).await?;
+            for dy in 0..COLUMN_HEIGHT {
+                let kind = block_at(bot, BlockPos::new(feet.x + COLUMN_EAST, feet.y + dy, feet.z))?;
+                println!("CLIENT COLUMN +{dy} {kind:?}");
             }
             Ok(())
         }
