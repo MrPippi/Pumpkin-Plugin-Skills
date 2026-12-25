@@ -62,6 +62,10 @@ node scripts/eval-generate.mjs --out .cache/eval/run1
 node scripts/eval-score.mjs .cache/eval/run1     # writes results.json and summary.md
 ```
 
+With `--give-target` both conditions are also told the compile target and the crate requirement.
+The first run (see `RESULTS.md`) failed without skills almost only on those two facts, which hid
+whether the skills help with anything else; this option takes them out of the comparison.
+
 ## Reading the result
 
 - If the `none` condition passes everything, the tasks are too easy to show anything. Do not add
@@ -75,5 +79,5 @@ node scripts/eval-score.mjs .cache/eval/run1     # writes results.json and summa
 - The starting project of `upgrade-from-0-2` is known to compile against the previous API; it was not
   run on a previous server, because none is pinned here. <!-- not-current -->
 - Only Windows x64 has been used for the player scenarios so far.
-- The `no-emerald` check of `shop-menu` expects the menu to close, which the prompt does not state
-  (see `RESULTS.md`). Settle the prompt or the check before the next run.
+- The prompt of `shop-menu` was changed after the first run: it now says that confirming without an
+  emerald closes the menu, which the `no-emerald` check always expected.

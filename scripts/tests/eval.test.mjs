@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { contamination, environment, environmentDrift, loadTasks, readTranscript } from '../lib/eval.mjs';
+import { contamination, environment, environmentDrift, loadTasks, readTranscript, targetNote } from '../lib/eval.mjs';
 import { readRegistry } from '../lib/registry.mjs';
 
 const line = (value) => JSON.stringify(value);
@@ -52,4 +52,10 @@ test('what Claude Code loads by itself is not contamination, but must be the sam
   assert.equal(environment(withSkills, SKILLS), environment(without, SKILLS));
   const runs = [['a', withSkills], ['b', without], ['c', extra]].map(([name, session]) => ({ name, environment: environment(session, SKILLS) }));
   assert.deepEqual(environmentDrift(runs), ['c']);
+});
+
+test('the optional note names the target and the crate requirement of targets.json', () => {
+  const note = targetNote({ rust: { target: 'wasm32-wasip3' }, pluginApi: { requirement: '=0.3.0' } });
+  assert.match(note, /`wasm32-wasip3`/);
+  assert.match(note, /`=0\.3\.0`/);
 });

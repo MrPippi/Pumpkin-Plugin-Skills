@@ -3,7 +3,7 @@
  * Lets an AI coding agent solve the evaluation tasks, with and without this repo's skills.
  *
  *   node scripts/eval-generate.mjs --dry-run                         lists the runs, starts nothing
- *   node scripts/eval-generate.mjs [--tasks a,b] [--conditions skills,none] [--repeat 3] [--model sonnet] [--out DIR]
+ *   node scripts/eval-generate.mjs [--tasks a,b] [--conditions skills,none] [--repeat 3] [--model sonnet] [--out DIR] [--give-target]
  *
  * THIS SPENDS MONEY: every run is a Claude Code session (`claude -p`) billed to the plan or API
  * key `claude` is logged in to. Default: 3 tasks x 2 conditions x 3 repeats = 18 sessions.
@@ -20,9 +20,9 @@ import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { CACHE_DIR, SKILLS_DIR } from './lib/repo.mjs';
+import { CACHE_DIR, SKILLS_DIR, readTargets } from './lib/repo.mjs';
 import { readRegistry } from './lib/registry.mjs';
-import { CONDITIONS, ENVIRONMENT_NOTE, contamination, environment, loadTasks, readTranscript } from './lib/eval.mjs';
+import { CONDITIONS, ENVIRONMENT_NOTE, targetNote, contamination, environment, loadTasks, readTranscript } from './lib/eval.mjs';
 
 const RUN_TIMEOUT_MS = 40 * 60 * 1000;
 const TOOLS = 'Read,Write,Edit,Glob,Grep,Skill,Bash,WebSearch,WebFetch';
@@ -52,6 +52,7 @@ function parseArgs(argv) {
     model: value('model', 'sonnet'),
     out: path.resolve(value('out', path.join(CACHE_DIR, 'eval', stamp))),
     dryRun: argv.includes('--dry-run'),
+    giveTarget: argv.includes('--give-target'),
   };
 }
 
@@ -114,6 +115,8 @@ async function main() {
   const runs = tasks.flatMap((task) =>
     Array.from({ length: options.repeat }, (_, i) => options.conditions.map((condition) => ({ task, condition, n: i + 1 }))).flat(),
   );
+  // With --give-target both conditions are told the build facts, so that what remains is how the plugin is written
+  const note = ENVIRONMENT_NOTE + (options.giveTarget ? targetNote(readTargets()) : '');
   console.log(`${runs.length} agent session(s): ${tasks.length} task(s) x ${options.conditions.length} condition(s) x ${options.repeat}, model ${options.model}`);
   if (options.dryRun) {
     for (const run of runs) console.log(`  ${run.task.id}-${run.condition}-${run.n}`);
@@ -134,7 +137,7 @@ async function main() {
     let session = null;
     let error = null;
     try {
-      session = readTranscript(await runAgent(workspace, ENVIRONMENT_NOTE + task.prompt, options.model, path.join(dir, 'transcript.jsonl')));
+      session = readTranscript(await runAgent(workspace, note + task.prompt, options.model, path.join(dir, 'transcript.jsonl')));
       fs.cpSync(workspace, path.join(dir, 'project'), { recursive: true, filter: (from) => !LEFT_BEHIND.has(path.basename(from)) });
     } catch (e) {
       error = e.message;
@@ -143,7 +146,7 @@ async function main() {
       fs.rmSync(workspace, { recursive: true, force: true, maxRetries: 5, retryDelay: 500 });
     }
     const contaminated = session ? contamination(condition, session, skillIds) : [];
-    const meta = { task: task.id, condition, repeat: n, model: options.model, skill: task.skill, session, contaminated, environment: session ? environment(session, skillIds) : null, error, seconds: Math.round((Date.now() - started) / 1000) };
+    const meta = { task: task.id, condition, repeat: n, model: options.model, skill: task.skill, session, contaminated, environment: session ? environment(session, skillIds) : null, givenTarget: options.giveTarget, error, seconds: Math.round((Date.now() - started) / 1000) };
     fs.writeFileSync(path.join(dir, 'meta.json'), `${JSON.stringify(meta, null, 2)}\n`);
     const used = session?.skillsUsed?.length ? ` skills=${session.skillsUsed.join('+')}` : '';
     const flag = contaminated.length ? ` CONTAMINATED: ${contaminated.join('; ')}` : '';

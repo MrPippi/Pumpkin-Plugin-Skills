@@ -17,6 +17,13 @@ export const CONDITIONS = ['skills', 'none'];
 export const CARGO_DIR_STAND_IN = 'dot-cargo';
 export const ENVIRONMENT_NOTE = `About this environment: you cannot create or change files in a folder named \`.cargo\` here. If the project needs files in \`.cargo/\`, write them into a folder named \`${CARGO_DIR_STAND_IN}/\` instead; it is renamed to \`.cargo/\` before the project is built and judged. The only shell command you can run is \`cargo\`.\n\n`;
 
+/**
+ * Optional second note (`--give-target`): the two facts most runs without skills got wrong in the
+ * first evaluation. Given to both conditions, it takes them out of the comparison.
+ */
+export const targetNote = (targets) =>
+  `The plugin must be compiled for the Rust target \`${targets.rust.target}\` and depend on the crate \`pumpkin-plugin-api\` with the requirement \`${targets.pluginApi.requirement}\` from crates.io.\n\n`;
+
 /** Every task asks for a plugin with this name, so the graders can find it. */
 export const PLUGIN_NAME = 'eval-plugin';
 
