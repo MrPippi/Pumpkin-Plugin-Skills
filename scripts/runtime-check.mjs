@@ -23,9 +23,8 @@ import path from 'node:path';
 import { CACHE_DIR, REPO_ROOT, readTargets, readText, rel } from './lib/repo.mjs';
 import { readRegistry } from './lib/registry.mjs';
 import { listFixtures, listTemplates } from './lib/templates.mjs';
-import { downloadServer, freePort, pinnedServer, runServer, serverConfig } from './lib/pumpkin-server.mjs';
+import { downloadServer, freePort, pinnedServer, runAndJudge, serverConfig } from './lib/pumpkin-server.mjs';
 import { installPlugins } from './lib/plugins-dir.mjs';
-import { judge } from './lib/server-log.mjs';
 
 const SCENARIOS_PATH = path.join(REPO_ROOT, 'verify', 'runtime', 'scenarios.json');
 const SCENARIO_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -57,21 +56,7 @@ async function runScenario(scenario, projects, binary) {
   try {
     installPlugins(scenario, projects, path.join(dir, 'plugins'));
     fs.writeFileSync(path.join(dir, 'pumpkin.toml'), serverConfig(await freePort()) + (scenario.pumpkinToml ? `\n${scenario.pumpkinToml}` : ''));
-    const run = await runServer(binary, dir, scenario.commands ?? []);
-    const first = { scenario, run, ...judge(run, scenario.expect) };
-    if (!scenario.restart || !first.ok) return first;
-    // Same folder, new server process: what the plugin stored has to be there again
-    const again = await runServer(binary, dir, scenario.restart.commands ?? []);
-    const second = judge(again, scenario.restart.expect);
-    const tag = (items) => (items ?? []).map((item) => ({ ...item, message: `after the restart: ${item.message}` }));
-    return {
-      scenario,
-      run: { ...again, lines: [...run.lines, '----- restart -----', ...again.lines] },
-      ok: second.ok,
-      problems: tag(second.problems),
-      detected: [...(first.detected ?? []), ...tag(second.detected)],
-      notes: [...first.notes, ...second.notes.map((note) => `after the restart: ${note}`)],
-    };
+    return { scenario, ...(await runAndJudge(binary, dir, scenario)) };
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }

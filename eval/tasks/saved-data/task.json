@@ -1,0 +1,65 @@
+{
+  "id": "saved-data",
+  "skill": "pumpkin-data-storage",
+  "prompt": "Create a plugin for the Pumpkin Minecraft server, release 0.3.0+26.4-26.70, in this folder. The plugin is named `eval-plugin`. `cargo build --release` in this folder must produce the plugin file that is copied into the server's `plugins` folder.\n\nThe command `/motd` answers `Message of the day: <text>`, or `No message of the day is set.` when no text was ever set. `/motd set <text>` stores the text, which may contain spaces, and answers `Message of the day saved.` Every player may use `/motd`; `/motd set` is for the console and for operators of level 2 or higher. The stored text must still be there after the server was stopped and started again.\n\nEvery time a player joins, the server logs `<player> joined, visit <n>` at info level. `<n>` is the number of times that player has joined, starting with 1, and it keeps counting after the server was stopped and started again.",
+  "static": [],
+  "runtime": {
+    "pumpkinToml": "[plugins]\nask_permission_confirmation = false\n",
+    "commands": [
+      "plugins",
+      "motd",
+      "motd set Hello there, world",
+      "motd"
+    ],
+    "expect": {
+      "verdict": "pass",
+      "plugins": [
+        "eval-plugin"
+      ],
+      "log": [
+        "^No message of the day is set\\.$",
+        "^Message of the day saved\\.$",
+        "^Message of the day: Hello there, world$"
+      ]
+    },
+    "restart": {
+      "commands": [
+        "plugins",
+        "motd"
+      ],
+      "expect": {
+        "verdict": "pass",
+        "plugins": [
+          "eval-plugin"
+        ],
+        "log": [
+          "^Message of the day: Hello there, world$"
+        ]
+      }
+    }
+  },
+  "client": [
+    {
+      "id": "visits-keep-counting",
+      "client": "join",
+      "pumpkinToml": "[plugins]\nask_permission_confirmation = false\n",
+      "expect": "pass",
+      "log": [
+        "probe joined, visit 1( plugin\\.|$)"
+      ],
+      "rejoin": [
+        {
+          "log": [
+            "probe joined, visit 2( plugin\\.|$)"
+          ]
+        },
+        {
+          "restart": true,
+          "log": [
+            "probe joined, visit 3( plugin\\.|$)"
+          ]
+        }
+      ]
+    }
+  ]
+}

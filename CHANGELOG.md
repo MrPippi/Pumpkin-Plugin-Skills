@@ -16,6 +16,8 @@ Notable changes to the skills and their verification. Versions of the skill coll
 - Runtime scenarios can `restart` the server in the same folder; player scenarios can `rejoin`,
   optionally after a restart, and append to `pumpkin.toml`. Four runtime scenarios and one player
   scenario for the new skill.
+- Evaluation task `saved-data` for the new skill; the grader restarts the server to check it. Its
+  reference solution passes the self-test. No agent has attempted it yet.
 
 ## 0.4.0 - 2026-12-24
 

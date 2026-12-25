@@ -24,8 +24,7 @@ import { readRegistry } from './lib/registry.mjs';
 import { packageName } from './lib/templates.mjs';
 import { CARGO_DIR_STAND_IN, CONDITIONS, PLUGIN_NAME, environmentDrift, loadTasks } from './lib/eval.mjs';
 import { CLIENT, runClientScenario } from './lib/client-run.mjs';
-import { downloadServer, freePort, runServer, serverConfig } from './lib/pumpkin-server.mjs';
-import { judge } from './lib/server-log.mjs';
+import { downloadServer, freePort, runAndJudge, serverConfig } from './lib/pumpkin-server.mjs';
 
 const TARGET_DIR = path.join(CACHE_DIR, 'eval-target');
 const BUILD_TIMEOUT_MS = 20 * 60 * 1000;
@@ -72,8 +71,8 @@ async function serverCheck(task, wasm, binary) {
   try {
     fs.mkdirSync(path.join(dir, 'plugins'));
     fs.copyFileSync(wasm, path.join(dir, 'plugins', path.basename(wasm)));
-    fs.writeFileSync(path.join(dir, 'pumpkin.toml'), serverConfig(await freePort()));
-    const verdict = judge(await runServer(binary, dir, task.runtime.commands ?? []), task.runtime.expect);
+    fs.writeFileSync(path.join(dir, 'pumpkin.toml'), serverConfig(await freePort()) + (task.runtime.pumpkinToml ? `\n${task.runtime.pumpkinToml}` : ''));
+    const verdict = await runAndJudge(binary, dir, task.runtime);
     return { id: 'server', ok: verdict.ok, detail: verdict.problems.map((p) => `${p.kind}: ${p.message}`).join('; ') };
   } finally {
     fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 500 });

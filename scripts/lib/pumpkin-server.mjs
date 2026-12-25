@@ -11,7 +11,7 @@ import net from 'node:net';
 import path from 'node:path';
 import { pipeline } from 'node:stream/promises';
 import { Readable } from 'node:stream';
-import { NO_PLUGINS, PLUGIN_LIST, STARTED, toLines } from './server-log.mjs';
+import { judge, NO_PLUGINS, PLUGIN_LIST, STARTED, toLines } from './server-log.mjs';
 
 const LOOPBACK = '127.0.0.1';
 const USER_AGENT = 'pumpkin-plugin-skills-runtime-check';
@@ -180,4 +180,28 @@ export function runServer(binary, dir, commands, timeouts = {}) {
       resolve({ lines: lines(), output, exitCode, timedOut });
     })().catch(reject);
   });
+}
+
+/**
+ * Runs the server in `dir` and judges the log. With `restart` (`{ commands, expect }`) a first
+ * run that passed is followed by a second server process in the same folder, judged on its own
+ * lines: that is how stored data is checked.
+ *
+ * @param {{ commands?: string[], expect: object, restart?: { commands?: string[], expect: object } }} spec
+ * @returns {Promise<{ run: object, ok: boolean, problems: object[], notes: string[], detected?: object[] }>}
+ */
+export async function runAndJudge(binary, dir, spec) {
+  const run = await runServer(binary, dir, spec.commands ?? []);
+  const first = { run, ...judge(run, spec.expect) };
+  if (!spec.restart || !first.ok) return first;
+  const again = await runServer(binary, dir, spec.restart.commands ?? []);
+  const second = judge(again, spec.restart.expect);
+  const tag = (items) => (items ?? []).map((item) => ({ ...item, message: `after the restart: ${item.message}` }));
+  return {
+    run: { ...again, lines: [...run.lines, '----- restart -----', ...again.lines] },
+    ok: second.ok,
+    problems: tag(second.problems),
+    detected: [...(first.detected ?? []), ...tag(second.detected)],
+    notes: [...first.notes, ...second.notes.map((note) => `after the restart: ${note}`)],
+  };
 }

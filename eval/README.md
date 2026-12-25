@@ -17,6 +17,7 @@ Results: [`RESULTS.md`](RESULTS.md).
 | `points-command` | `pumpkin-commands` | A command with an alias, two subcommands, a selector, a bounded number and an optional rest-of-line argument; only operators can give points |
 | `chat-and-blocks` | `pumpkin-events` | Chat messages are stopped or rewritten and the outcome is logged, the join message is replaced, gold blocks stay unless an operator breaks them |
 | `countdown` | `pumpkin-scheduler` | A chat countdown at one number per second that can be stopped and started again at the same pace, and a message two seconds after joining |
+| `saved-data` | `pumpkin-data-storage` | A text set by command and a per-player join count are still there after the server was restarted. Added after both evaluation runs; no agent has attempted it yet |
 
 A prompt (`tasks/<id>/task.json`) states the behaviour that is checked and fixes what the checks need
 to find the plugin: its name `eval-plugin`, the command, the slots. It does not say how to get there,
@@ -51,7 +52,7 @@ be identical in every run, and a run where they differ is dropped too.
 ## Running it
 
 Requires Claude Code logged in, Rust with the current target, Node.js, and the built test client.
-**Generation spends money**: 36 agent sessions for the default of 6 tasks, 2 conditions and 3 repeats
+**Generation spends money**: 42 agent sessions for the default of 7 tasks, 2 conditions and 3 repeats
 on Sonnet. Grading and the self-test start no agent.
 
 ```sh

@@ -153,7 +153,7 @@ description: "中文說明。English description with trigger phrases."
 
 ## 評測（eval）
 
-- `eval-generate.mjs` 每次執行都會啟動付費的 `claude -p` 工作階段（預設 6 任務 × 2 條件 × 3 次 = 36 次）。
+- `eval-generate.mjs` 每次執行都會啟動付費的 `claude -p` 工作階段（預設 7 任務 × 2 條件 × 3 次 = 42 次）。
   **未經使用者明確同意不可執行**；`--dry-run` 只列出清單，可以隨時跑。
 - `eval-score.mjs --self-test` 不花錢：用參考解答（技能範本改名，或任務的 `reference/`）驗證評分器，
   並確認未解的起始專案會被判失敗。改了任務、評分器或範本之後都要跑。
