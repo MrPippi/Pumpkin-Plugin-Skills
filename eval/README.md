@@ -40,7 +40,7 @@ User settings, hooks, plugins and MCP servers are left out, so the two condition
 
 Claude Code refuses to write into a `.cargo/` folder in headless mode, and an allow rule does not
 change that. Both conditions are therefore told, in front of every task, to write such files into
-`dot-cargo/`, which the grader renames to `.cargo/` before it builds. The note says nothing about
+`dot-cargo/`, whose files the grader copies over `.cargo/` before it builds. The note says nothing about
 what belongs in the folder.
 
 What was really loaded is read back from the start of each transcript. A run that saw an MCP server,
@@ -75,4 +75,5 @@ node scripts/eval-score.mjs .cache/eval/run1     # writes results.json and summa
 - The starting project of `upgrade-from-0-2` is known to compile against the previous API; it was not
   run on a previous server, because none is pinned here. <!-- not-current -->
 - Only Windows x64 has been used for the player scenarios so far.
-- Only two-session trials of the generator have been made (see `RESULTS.md`); the full run has not.
+- The `no-emerald` check of `shop-menu` expects the menu to close, which the prompt does not state
+  (see `RESULTS.md`). Settle the prompt or the check before the next run.

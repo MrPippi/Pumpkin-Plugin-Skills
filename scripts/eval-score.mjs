@@ -39,9 +39,10 @@ function build(project, target) {
   const outDir = path.join(TARGET_DIR, target, 'release');
   if (fs.existsSync(outDir)) for (const file of fs.readdirSync(outDir).filter((f) => f.endsWith('.wasm'))) fs.rmSync(path.join(outDir, file));
   if (!fs.existsSync(path.join(project, 'Cargo.toml'))) return { ok: false, detail: 'no Cargo.toml in the project folder' };
-  // The agent could not write .cargo/ and was told to use this folder instead
+  // The agent could not write .cargo/ and was told to use this folder instead. Its files replace
+  // those of a .cargo/ the task started with: that folder is what the agent could not change.
   const standIn = path.join(project, CARGO_DIR_STAND_IN);
-  if (fs.existsSync(standIn) && !fs.existsSync(path.join(project, '.cargo'))) fs.cpSync(standIn, path.join(project, '.cargo'), { recursive: true });
+  if (fs.existsSync(standIn)) fs.cpSync(standIn, path.join(project, '.cargo'), { recursive: true, force: true });
   const result = spawnSync('cargo', ['build', '--release'], { cwd: project, encoding: 'utf8', timeout: BUILD_TIMEOUT_MS, env: { ...process.env, CARGO_TARGET_DIR: TARGET_DIR } });
   if (result.status !== 0) return { ok: false, detail: `cargo build --release failed:\n${(result.stderr ?? '').split('\n').filter((l) => /^(error|warning: unused)/.test(l)).slice(0, 8).join('\n') || result.error?.message}` };
   const built = fs.existsSync(outDir) ? fs.readdirSync(outDir).filter((f) => f.endsWith('.wasm')) : [];
