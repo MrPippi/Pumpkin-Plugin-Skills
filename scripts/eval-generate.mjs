@@ -33,7 +33,23 @@ const ALLOWED = ['Bash(cargo:*)', 'WebSearch', 'WebFetch'];
 /** Not copied back from the agent's folder: build output and the installed skills. */
 const LEFT_BEHIND = new Set(['target', '.claude', '.git']);
 
+/** Flags that take a value, and flags that do not. Anything else is refused: a mistyped flag must not start paid sessions. */
+const VALUE_FLAGS = ['tasks', 'conditions', 'repeat', 'model', 'out'];
+const PLAIN_FLAGS = ['dry-run', 'give-target'];
+
+function unknownArgs(argv) {
+  const unknown = [];
+  for (let i = 0; i < argv.length; i += 1) {
+    const name = argv[i].startsWith('--') ? argv[i].slice(2) : null;
+    if (name && VALUE_FLAGS.includes(name)) i += 1;
+    else if (!name || !PLAIN_FLAGS.includes(name)) unknown.push(argv[i]);
+  }
+  return unknown;
+}
+
 function parseArgs(argv) {
+  const unknown = unknownArgs(argv);
+  if (unknown.length) throw new Error(`Unknown argument(s): ${unknown.join(', ')} (see the top of this file; nothing was started)`);
   const value = (name, fallback) => {
     const i = argv.indexOf(`--${name}`);
     return i >= 0 && argv[i + 1] ? argv[i + 1] : fallback;
