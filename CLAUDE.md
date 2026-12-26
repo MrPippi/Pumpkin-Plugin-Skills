@@ -33,15 +33,15 @@ Pumpkin-Plugin-Skills/
 │   └── fixtures/<name>/          ← 測試用插件（故意寫壞或用舊版 API），是獨立 Cargo 專案，不屬於任何技能
 ├── eval/                         ← 技能評測：tasks/<id>/task.json、README.md、RESULTS.md
 ├── scripts/                      ← Node.js .mjs，不加 npm 套件
-│   ├── check-skills.mjs          ← 靜態檢查
+│   ├── check-skills.mjs          ← 靜態檢查（含兩份 README 的技能表、技能數量與 registry 一致）
 │   ├── compile-templates.mjs     ← 編譯範本
 │   ├── runtime-check.mjs         ← 實機檢查
-│   ├── client-check.mjs          ← 玩家情境檢查（僅本機，不在 CI）
+│   ├── client-check.mjs          ← 玩家情境檢查（CI 只在每週與手動觸發時跑）
 │   ├── eval-generate.mjs         ← 評測：讓 agent 解題（會花錢，未經確認不要執行）
 │   ├── eval-score.mjs            ← 評測：評分與 --self-test（不啟動 agent）
 │   ├── lib/                      ← 共用模組
 │   └── tests/                    ← lib 的單元測試（node:test）
-└── .github/                      ← workflows/skills-compile.yml、skills-runtime.yml（權限唯讀）、dependabot.yml
+└── .github/                      ← workflows/skills-compile.yml、skills-runtime.yml、skills-client.yml（權限唯讀）、dependabot.yml
 ```
 
 `.cache/`（下載的伺服器、共用的 Cargo target）不進版控。
@@ -141,7 +141,9 @@ description: "中文說明。English description with trigger phrases."
 - 客戶端需要 nightly（`verify/client/rust-toolchain.toml` 固定日期）。nightly 自己的 `cargo` 在開發機上會卡住不動
   （試過兩個日期），所以 `--build` 用 stable 的 `cargo` 搭配 nightly 的 `rustc`，並移除 `RUSTUP_TOOLCHAIN`
   （azalea 的 build script 靠它判斷是否 nightly）。不要直接在 `verify/client` 下 `cargo build`。
-- 目前只在 Windows x64 跑過，不在 CI 裡。技能文件的「Verification status」表要如實區分
+- 在 Windows x64 與 Linux x64（WSL Ubuntu）跑過。CI 是獨立的 `skills-client.yml`：每週一次、手動觸發、測試客戶端或其執行腳本變更時才跑，
+  不掛在每次技能變更上（玩家情境偶爾會自己失敗）。Linux 上把 repo 複製到 Linux 檔案系統再跑，不要直接用 `/mnt/` 下的工作目錄：
+  `.cache/` 的編譯輸出不能讓兩個平台共用。技能文件的「Verification status」表要如實區分
   「測試客戶端跑過」與 `not run`。
 - 通用情境 `chat`：依序說出 `say` 的每一行（`/` 開頭是指令，`~40` 表示等 40 tick），收到的訊息印成 `CLIENT CHAT ...`。
   情境可用 `output`（必須出現）、`absent`（不可出現）、`log`（伺服器記錄必須出現）、`rootToml`（`pumpkin.toml` 最上層設定）、
@@ -151,7 +153,11 @@ description: "中文說明。English description with trigger phrases."
 - 通用情境 `column`：同 `chat`，結束時印出玩家起始位置東邊兩格、由腳的高度往上 8 格客戶端看到的方塊（`CLIENT COLUMN +<dy> <方塊>`）。
 - 通用情境 `state`：同 `chat`，結束時印出玩家相對起始位置移動了多少（`CLIENT STATE moved <dx> <dy> <dz>`，重生點每個世界不同，所以不印絕對座標）、
   生命值、飢餓值、等級（`CLIENT STATE health ... food ... level ...`）與遊戲模式（`CLIENT STATE mode ...`）。
-- 客戶端從加入那一刻起，把伺服器送來的畫面內容印成 `CLIENT SHOW ...`（計分板目標、顯示欄位、分數、標題、副標題、動作列、Tab 列表、Boss 條）。
+  最後印絕對座標 `CLIENT STATE at <x> <y> <z>`：只有固定世界種子下、或傳送到固定座標之後才能拿來比對。
+- 客戶端從加入那一刻起，把伺服器送來的畫面內容印成 `CLIENT SHOW ...`（計分板目標、顯示欄位、分數、標題、副標題、動作列、Tab 列表、Boss 條），以及狀態效果（`CLIENT SHOW effect <效果> amplifier <n> for <ticks> ticks`、`... removed`）、
+  飛行能力（`CLIENT SHOW abilities flying=<bool> can_fly=<bool>`）、隊伍（`CLIENT SHOW team <名稱> added|changed|removed|joined by|left by ...`）、
+  所在世界（`CLIENT SHOW world <dimension>`，加入與每次換世界）與 Tab 列表名稱（`CLIENT SHOW listname <玩家> = <名稱>`；
+  更新封包不帶玩家名稱，所以 `<玩家>` 可能是空的，名稱被清掉時不會印任何東西）。
   這是讀取收到的封包，不是手寫封包；它不代表畫面實際長相。
 - 玩家情境的世界種子固定（`scripts/lib/client-run.mjs` 的 `WORLD_SEED`）：隨機種子下玩家有時重生在海裡（一直漂動，永遠等不到靜止）
   或樹旁（預期是空氣的格子有樹葉），同一個種子必定重現。要重現某次執行用環境變數 `PUMPKIN_TEST_SEED`。
@@ -160,14 +166,26 @@ description: "中文說明。English description with trigger phrases."
 - 跑整套時把輸出存檔再篩選：失敗情境的完整記錄只印一次，被 `grep` 濾掉就沒了。
 - 物品 id 一律不寫 `minecraft:` 前綴：伺服器回報的 key 沒有前綴，`Inventory::count_item` 遇到有前綴的 id 會找不到。
 
+- `verify/fixtures/state-probe/` 是探測插件，不是對照組，必須能載入（`verify/runtime/scenarios.json` 的 `state-probe-loads`）：
+  `/probe <群組> <動作>` 每個指令只做一件 API 呼叫並回報伺服器看到的結果，用來驗證範本沒有指令可操作的行為
+  （效果、飛行、隊伍、Tab 列表、地獄往返、生命值與經驗、計分板邊界情況）。傳送前要先 `load_chunk` 再鋪平台：
+  在未載入的區塊放方塊不會有任何效果。
+
 ## 評測（eval）
 
-- `eval-generate.mjs` 每次執行都會啟動付費的 `claude -p` 工作階段（預設 7 任務 × 2 條件 × 3 次 = 42 次）。
+- `eval-generate.mjs` 每次執行都會啟動付費的 `claude -p` 工作階段（預設 11 任務 × 2 條件 × 3 次 = 66 次）。
   **未經使用者明確同意不可執行**；`--dry-run` 只列出清單，可以隨時跑。
 - `eval-score.mjs --self-test` 不花錢：用參考解答（技能範本改名，或任務的 `reference/`）驗證評分器，
   並確認未解的起始專案會被判失敗。改了任務、評分器或範本之後都要跑。
 - 兩個條件只能差在有沒有技能：全新資料夾（repo 之外）、只允許 `cargo`、不載入使用者設定、hook、plugin、MCP。
   產生腳本會從逐字稿開頭讀回實際載入了什麼，有其他東西混入的那一次標為 `contaminated`，不計分。
+- `eval-score.mjs --self-test --tasks a,b` 只評指定任務；環境變數 `PUMPKIN_EVAL_TARGET_DIR` 換掉共用的 cargo target 資料夾，
+  同時跑兩個評分時各用各的（每次編譯前會刪掉該套件的 `.wasm`，共用會互相刪）。
+- 任務的每個檢查都要有「犯錯版本」的證據：照技能文件警告的錯誤寫一份解答，它必須能編譯、能載入、通過其他檢查，只在這個檢查失敗。
+  沒有任何犯錯版本會失敗的檢查等於沒測，不要加。犯錯版本放在 repo 之外，不提交。
+- 任務可用的額外欄位：`reference`（參考解答資料夾，沒有時用技能範本改名）、`pumpkinTomlFile`（agent 要寫給伺服器管理員的設定檔，
+  測試伺服器直接附加這個檔案啟動，用行為判定而不是比對文字）、情境的 `with`（一起載入的 `verify/fixtures/` 輔助插件，
+  只用來把玩家帶到題目要的情況，例如去地獄；題目不提它）。
 - 題目只描述要驗證的行為與評分器需要的固定名稱（插件名 `eval-plugin`、指令、格子），不可提示作法、版本或常見錯誤。
 - 結果如實寫進 `eval/RESULTS.md`，包含失敗與「技能沒有差別」的任務。無技能組全部通過時，先檢討題目，不要再加技能。
 

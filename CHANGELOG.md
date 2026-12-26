@@ -3,6 +3,49 @@
 Notable changes to the skills and their verification. Versions of the skill collection are the
 `version` of `skills/skills-registry.yml`.
 
+## 0.6.0 - 2026-12-26
+
+### Added
+
+- Evaluation tasks for the four skills that had none: `item-trade`, `block-marker`,
+  `coins-sidebar`, `home-and-heal`, each with a reference solution.
+- Every new or extended evaluation check was shown to catch something: a solution that makes the
+  mistake the skill warns about builds, loads, passes the other checks and fails that one. See
+  `eval/RESULTS.md`. No agent has attempted the new tasks yet.
+- Fixture `state-probe`: a plugin whose commands make one API call each and answer what the server
+  reports. With it, 13 player scenarios verify what was "not run" or "run once by hand": status
+  effects, flying, the tab list, teams, teleports into another world, a home set in the nether,
+  health above the maximum, food and level.
+- Test client: prints effects, flying abilities, teams, the world the player is put into, tab list
+  names (`CLIENT SHOW effect | abilities | team | world | listname ...`) and the absolute position
+  (`CLIENT STATE at ...`).
+- `check-skills.mjs` checks that the skill table and the skill counts of both READMEs agree with
+  the registry.
+- `eval-score.mjs`: `--self-test --tasks a,b`; tasks can name a file of `pumpkin.toml` lines the
+  agent has to write (`pumpkinTomlFile`), which the test servers then run with; player scenarios
+  can load helper fixtures (`with`).
+- The player scenarios and the evaluation self-test also pass on Linux x64 (WSL Ubuntu).
+- Workflow `skills-client.yml` plays the player scenarios weekly, on request and when the test
+  client changes.
+
+### Changed
+
+- Both READMEs follow the layout of MJP Skills: header with badges, highlights, quick start,
+  skill catalog with categories, how it works, compatibility, repository structure, contributing.
+- Evaluation tasks `points-command`, `countdown` and `saved-data` were extended to probe what
+  the skills warn about. The prompts of `points-command` and `saved-data` changed; their earlier
+  results belong to the earlier prompts. `saved-data` is now graded on a server that asks before
+  granting permissions, with the approval lines the project supplies.
+- `pumpkin-items` 1.0.1: `give_item(_, true)` splits an oversized stack by itself (210 arrows
+  arrived as 64 + 64 + 64 + 18); the skill had said to split by hand in every case.
+- `pumpkin-player-state` 1.0.1: measured and documented: effects and flying reach the client and
+  are kept over rejoin and restart; `set_flying(true)` without `set_allow_flight(true)` leaves
+  the client unable to fly; a home in the nether works; a teleport into stone is carried out; a
+  block set in an unloaded chunk is lost, so a destination's chunk is loaded first.
+- `pumpkin-scoreboard-display` 1.0.1: measured and documented: tab list header, footer and name
+  are not sent again after a rejoin; a team is sent again after a rejoin and is gone after a
+  restart; `update_team` empties the member list on the server while the client keeps showing it.
+
 ## 0.5.0 - 2026-12-25
 
 ### Added

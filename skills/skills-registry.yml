@@ -1,5 +1,5 @@
-version: "0.5.0"
-updated: "2026-12-25"
+version: "0.6.0"
+updated: "2026-12-26"
 description: "Pumpkin Plugin Skills 技能索引：Pumpkin（Rust 寫的 Minecraft 伺服器）WebAssembly 插件開發 / Skill index for WebAssembly plugins of Pumpkin, the Minecraft server written in Rust"
 
 # The only list of skills. Layout rules: scripts/lib/registry.mjs. Checked by scripts/check-skills.mjs.
@@ -222,7 +222,7 @@ skills:
       - "fs.write.data"
 
   - id: pumpkin-items
-    version: "1.0.0"
+    version: "1.0.1"
     status: active
     category: items
     description: "建立、發放、辨識與收回物品：自訂名稱與附魔、用自訂資料標記、計算與移除背包物品、處理背包已滿 / Build, give, recognise and take back items: custom name and enchantments, marking with custom data, counting and removing inventory items, a full inventory"
@@ -294,7 +294,7 @@ skills:
       - "set_block_by_name"
 
   - id: pumpkin-scoreboard-display
-    version: "1.0.0"
+    version: "1.0.1"
     status: active
     category: display
     description: "把資訊顯示在玩家畫面上並讓它留得住：側邊欄計分板（重啟後還原）、標題、動作列、Boss 條（後加入的玩家也看得到） / Put information on a player's screen and keep it there: sidebar scoreboard (restored after restarts), title, action bar, boss bar (also for later joiners)"
@@ -331,7 +331,7 @@ skills:
       - "add_objective"
 
   - id: pumpkin-player-state
-    version: "1.0.0"
+    version: "1.0.1"
     status: active
     category: player
     description: "改變玩家的狀態：傳送（位置要連同世界一起保存）、生命值與飢餓值、遊戲模式、經驗與效果 / Change a player's state: teleporting (a position is saved with its world), health and hunger, game mode, experience and effects"
