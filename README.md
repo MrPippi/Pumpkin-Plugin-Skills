@@ -22,7 +22,7 @@ English · [繁體中文](README.zh-TW.md)
 
 ---
 
-Pumpkin Plugin Skills gives AI coding tools a checked way to write plugins for Pumpkin, the Minecraft server written in Rust: the build setup the server accepts, the calls of the plugin API as they really behave, and the mistakes the API does not report. In our own small evaluation the skills supplied what an agent cannot reliably find on its own, the build setup: without them 11 of 18 projects were configured for a compile target the server does not load. Once both sides were told the target, the agent without skills wrote working plugins too, at about twice the turns and cost. Method, numbers and limits are in [`eval/`](eval/RESULTS.md).
+Pumpkin Plugin Skills gives AI coding tools a checked way to write plugins for Pumpkin, the Minecraft server written in Rust: the build setup the server accepts, the calls of the plugin API as they really behave, and the mistakes the API does not report. In our own small evaluation the skills supplied what an agent cannot reliably find on its own, the build setup: without them 11 of 18 projects were configured for a compile target the server does not load, and 9 of 21 in a later run on other tasks. Once both sides were told the target, the agent without skills wrote working plugins too, at about twice the turns and cost. Method, numbers and limits are in [`eval/`](eval/RESULTS.md).
 
 Each skill is one `SKILL.md` with a table of what the server really does, excerpts of a template, a checklist and a record of what was and was not verified. The template is a complete Cargo project that ships inside the skill.
 

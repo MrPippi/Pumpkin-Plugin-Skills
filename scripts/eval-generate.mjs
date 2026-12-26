@@ -164,7 +164,12 @@ async function main() {
       error = e.message;
       failures += 1;
     } finally {
-      fs.rmSync(workspace, { recursive: true, force: true, maxRetries: 5, retryDelay: 500 });
+      // A build the agent left running can still hold files; that must not end the whole run
+      try {
+        fs.rmSync(workspace, { recursive: true, force: true, maxRetries: 5, retryDelay: 500 });
+      } catch (e) {
+        console.error(`could not remove ${workspace}: ${e.message}`);
+      }
     }
     const contaminated = session ? contamination(condition, session, skillIds) : [];
     const meta = { task: task.id, condition, repeat: n, model: options.model, skill: task.skill, session, contaminated, environment: session ? environment(session, skillIds) : null, givenTarget: options.giveTarget, error, seconds: Math.round((Date.now() - started) / 1000) };

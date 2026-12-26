@@ -11,7 +11,12 @@ Notable changes to the skills and their verification. Versions of the skill coll
   `coins-sidebar`, `home-and-heal`, each with a reference solution.
 - Every new or extended evaluation check was shown to catch something: a solution that makes the
   mistake the skill warns about builds, loads, passes the other checks and fails that one. See
-  `eval/RESULTS.md`. No agent has attempted the new tasks yet.
+  `eval/RESULTS.md`.
+- Evaluation run 5 on the seven new or changed tasks: 21/21 with skills, 12/21 without; every
+  failure without skills is the build target, and no behaviour check failed in either condition.
+  Run 4 is recorded as not comparable (no `cargo` in any session).
+- `eval-generate.mjs` refuses unknown arguments and a PATH without `cargo`, and goes on when a
+  workspace cannot be removed.
 - Fixture `state-probe`: a plugin whose commands make one API call each and answer what the server
   reports. With it, 13 player scenarios verify what was "not run" or "run once by hand": status
   effects, flying, the tab list, teams, teleports into another world, a home set in the nether,

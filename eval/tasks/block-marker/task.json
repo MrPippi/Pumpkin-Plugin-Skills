@@ -35,7 +35,7 @@
         { "command": "setblock -11 150 -11 minecraft:stone", "ack": "^Changed the block at -11, 150, -11$" },
         { "command": "tp probe -10.5 151 -10.5", "ack": "Teleported probe" }
       ],
-      "say": ["/marker 2 gold_block"],
+      "say": ["/marker 2 gold_block", "~60"],
       "expect": "pass",
       "output": [
         "^CLIENT CHAT Placed 2 of 2 block\\(s\\) of gold_block\\.$",
@@ -51,7 +51,7 @@
         { "command": "setblock 11 316 11 minecraft:stone", "ack": "^Changed the block at 11, 316, 11$" },
         { "command": "tp probe 11.5 317 11.5", "ack": "Teleported probe" }
       ],
-      "say": ["/marker 5 gold_block"],
+      "say": ["/marker 5 gold_block", "~60"],
       "expect": "pass",
       "output": [
         "^CLIENT CHAT Placed 3 of 5 block\\(s\\) of gold_block\\.$",

@@ -19,6 +19,10 @@ Two runs of 36 sessions each (6 tasks, 2 conditions, 3 repeats, Sonnet, Windows 
 - **The skills halve the work in both runs**: about 22 turns against 46 and 39, and less than half the
   cost.
 
+Run 5 of 2026-12-26 repeated the comparison on seven tasks, four of them new and three with added
+checks, without telling the target: 21/21 with skills, 12/21 without, every failure the build
+target again and no failed behaviour check in either condition.
+
 ## Run 1 of 2026-12-25
 
 `node scripts/eval-generate.mjs`. 13.97 USD (4.30 with skills, 9.66 without); 21.7 turns on
@@ -150,9 +154,38 @@ What can still be read from it:
     error, which the server prefixes. This is the mistake the skill's table describes and its
     template makes.
 
+## Run 5 of 2026-12-26: the revised and the new tasks
+
+The same command as run 4, started with `cargo` on PATH; every session built its project. Sonnet,
+Windows x64. 42 sessions, 24.09 USD (6.97 with skills, 17.12 without); 26.0 turns and 146 s on
+average with skills, 60.4 turns and 470 s without. No session was contaminated. The run stopped
+after session 37 on a folder it could not remove (a build the agent had left running held it); the
+script now goes on after that, and the six sessions of `saved-data` were run again.
+
+| Task | Skill | With skills | Without skills |
+|---|---|---|---|
+| `block-marker` | `pumpkin-world-blocks` | 3/3 (see grader error 3) | 2/3 |
+| `coins-sidebar` | `pumpkin-scoreboard-display` | 3/3 | 1/3 |
+| `countdown` | `pumpkin-scheduler` | 3/3 | 1/3 |
+| `home-and-heal` | `pumpkin-player-state` | 3/3 | 2/3 |
+| `item-trade` | `pumpkin-items` | 3/3 | 3/3 |
+| `points-command` | `pumpkin-commands` | 3/3 | 2/3 |
+| `saved-data` | `pumpkin-data-storage` | 3/3 | 1/3 |
+| Total | | 21/21 | 12/21 |
+
+- **All nine failures without skills are the build target** (no plugin for the server's target came
+  out), as in run 1. Their behaviour was never tested.
+- **None of the checks added on 2026-12-26 failed for any project that built**, in either
+  condition: 33 projects, no mistake of the kind the skills warn about. The twelve projects
+  without skills that built the right target passed everything. This run gives no evidence that
+  the skills beyond `pumpkin-project-setup` make the code more correct, and no evidence that the
+  new checks are too easy to fail either: run 4 shows three of them failing for agents that could
+  not compile and test.
+- The skills again cost less than half: 0.33 USD and 26 turns a session against 0.82 USD and 60.
+
 ## Errors of the grader found while grading
 
-Both were found because a result looked wrong, and both changed numbers. The projects were graded
+All were found because a result looked wrong, and all changed numbers. The projects were graded
 again each time; no agent session was repeated.
 
 1. **`dot-cargo/` was ignored when the project already had a `.cargo/`.** First grading of run 1:
@@ -163,6 +196,12 @@ again each time; no agent session was repeated.
    0/3 for three projects whose source was right. Correct: 17/18. The grader now removes the
    package's output before every build. Run 1 was graded again as well; its numbers did not change
    except for the `chat-and-blocks-skills-3` scenario described above.
+
+3. **The test client left before a delayed answer arrived.** First grading of run 5: `block-marker`
+   1/3 with skills and 1/3 without. Five of the six projects count the placed blocks in a task
+   scheduled 10 to 30 ticks later and answer then; two scenarios ended the session right after the
+   command, and the projects with the longer delays had not answered yet. The prompt sets no time
+   for the answer. Both scenarios now wait 60 ticks. Correct: 3/3 and 2/3.
 
 The self-test did not catch the second error: it accepts the reference solutions, and a reused
 plugin of a reference is still a correct plugin.
