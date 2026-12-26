@@ -16,7 +16,7 @@
  * the transcript: a run that saw an MCP server or the wrong set of this repo's skills is marked
  * as contaminated, and the scorer drops runs whose other loaded skills and plugins differ.
  */
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -139,6 +139,11 @@ async function main() {
     console.log('dry run: nothing was started');
     return;
   }
+
+  // The agents inherit this PATH. Without cargo on it every session writes code it cannot compile,
+  // which is a different experiment from the one the results are compared with.
+  const cargo = spawnSync('cargo', ['--version'], { encoding: 'utf8' });
+  if (cargo.error || cargo.status !== 0) throw new Error('cargo is not on PATH: the agents could not build anything (nothing was started)');
 
   fs.mkdirSync(options.out, { recursive: true });
   console.log(`writing to ${options.out}`);

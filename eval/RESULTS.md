@@ -77,12 +77,12 @@ the approval setting and the data on the player, at about three times the cost a
 time. The four skills added after it (`pumpkin-items`, `pumpkin-world-blocks`,
 `pumpkin-scoreboard-display`, `pumpkin-player-state`) have no task and were not evaluated.
 
-## Tasks revised on 2026-12-26 (no agent run yet)
+## Tasks revised on 2026-12-26
 
 The runs above say that these tasks do not separate the two conditions once the compile target is
 known. The tasks were therefore reviewed against what the skills warn about, and four tasks were
-written for the skills that had none. No agent has attempted the new or changed tasks; the table
-says what each can now catch, which is not a result.
+written for the skills that had none. The table says what each can now catch, which is not a
+result; the only agent run on them so far is run 4 below, which had no compiler.
 
 For every check listed, a solution that makes the named mistake builds, loads, passes the other
 checks of its task and fails this one. The reference solution passes all of them.
@@ -112,6 +112,43 @@ What this does not say:
 
 Found on the way and written into the skills: `give_item(_, true)` splits an oversized stack by
 itself (210 arrows arrived as 64 + 64 + 64 + 18), which the item skill had asked the plugin to do.
+
+## Run 4 of 2026-12-26: not a valid comparison (no `cargo` in any session)
+
+`node scripts/eval-generate.mjs --tasks item-trade,block-marker,coins-sidebar,home-and-heal,points-command,countdown,saved-data`,
+Sonnet, Windows x64. 42 sessions, 14.39 USD (5.54 with skills, 8.84 without). No session was
+contaminated.
+
+**The run was started from a shell without `cargo` on its PATH, so no agent in either condition
+could compile anything.** Every transcript has `cargo: command not found` and none has a build. In
+the earlier runs the agents built their projects. The numbers below therefore answer a different
+question, "can the agent write this plugin without ever compiling it", and must not be read beside
+the runs above. Two sessions without skills wrote no file at all for this reason. The script now
+refuses to start when `cargo` is not on PATH.
+
+| Task | Skill | With skills | Without skills |
+|---|---|---|---|
+| `block-marker` | `pumpkin-world-blocks` | 3/3 | 0/3 |
+| `coins-sidebar` | `pumpkin-scoreboard-display` | 3/3 | 0/3 |
+| `countdown` | `pumpkin-scheduler` | 3/3 | 0/3 |
+| `home-and-heal` | `pumpkin-player-state` | 3/3 | 0/3 |
+| `item-trade` | `pumpkin-items` | 1/3 | 0/3 |
+| `points-command` | `pumpkin-commands` | 2/3 | 0/3 |
+| `saved-data` | `pumpkin-data-storage` | 3/3 | 2/3 |
+
+What can still be read from it:
+
+- With the skills and no compiler, 18 of 21 projects built at the first attempt and passed every
+  check, including the checks added on 2026-12-26.
+- Without skills, 17 of the 19 failures are the build (compile errors, or no plugin for the
+  server's target) and two are the sessions that wrote nothing. None reached the new checks, so the
+  run says nothing about whether an agent without skills makes the mistakes they look for.
+- Three failures with skills are behaviour, and the new checks found them:
+  - `item-trade-skills-2` and `-3` failed `one-ticket-is-claimed`: both took the ticket by
+    lowering the count of the held stack, and the player still owned two tickets afterwards.
+  - `points-command-skills-2` failed `console-gives-points`: a refusal was returned as a command
+    error, which the server prefixes. This is the mistake the skill's table describes and its
+    template makes.
 
 ## Errors of the grader found while grading
 
