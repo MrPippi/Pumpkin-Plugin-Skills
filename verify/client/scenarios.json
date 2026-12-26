@@ -1119,6 +1119,500 @@
         "^CLIENT CHAT .*The mode is survival, creative, adventure or spectator\\.$",
         "^CLIENT STATE mode Some\\(Creative\\)$"
       ]
+    },
+    {
+      "id": "probe-effect-reaches-client",
+      "skills": [
+        "pumpkin-player-state"
+      ],
+      "plugins": [
+        {
+          "fixture": "state-probe"
+        }
+      ],
+      "client": "chat",
+      "say": [
+        "/probe effect add"
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT probe: effect added, has=true$",
+        "^CLIENT SHOW effect Speed amplifier 1 for 2400 ticks$"
+      ],
+      "rejoin": [
+        {
+          "say": [
+            "/probe effect has"
+          ],
+          "output": [
+            "^CLIENT SHOW effect Speed amplifier 1 for \\d+ ticks$",
+            "^CLIENT CHAT probe: has=true$"
+          ]
+        },
+        {
+          "restart": true,
+          "say": [
+            "/probe effect has",
+            "/probe effect remove"
+          ],
+          "output": [
+            "^CLIENT SHOW effect Speed amplifier 1 for \\d+ ticks$",
+            "^CLIENT CHAT probe: has=true$",
+            "^CLIENT CHAT probe: effect removed, has=false$",
+            "^CLIENT SHOW effect Speed removed$"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "probe-flying-reaches-client-and-stays",
+      "skills": [
+        "pumpkin-player-state"
+      ],
+      "plugins": [
+        {
+          "fixture": "state-probe"
+        }
+      ],
+      "client": "chat",
+      "say": [
+        "/probe fly allow",
+        "/probe fly on"
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT SHOW abilities flying=false can_fly=true$",
+        "^CLIENT SHOW abilities flying=true can_fly=true$"
+      ],
+      "rejoin": [
+        {
+          "say": [
+            "~20"
+          ],
+          "output": [
+            "^CLIENT SHOW abilities flying=true can_fly=true$"
+          ]
+        },
+        {
+          "restart": true,
+          "say": [
+            "/probe fly off",
+            "/probe fly deny"
+          ],
+          "output": [
+            "^CLIENT SHOW abilities flying=true can_fly=true$",
+            "^CLIENT SHOW abilities flying=false can_fly=true$",
+            "^CLIENT SHOW abilities flying=false can_fly=false$"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "probe-flying-without-permission-to-fly",
+      "skills": [
+        "pumpkin-player-state"
+      ],
+      "plugins": [
+        {
+          "fixture": "state-probe"
+        }
+      ],
+      "client": "chat",
+      "say": [
+        "/probe fly on"
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT probe: set_flying\\(true\\), is_flying=true$",
+        "^CLIENT SHOW abilities flying=true can_fly=false$"
+      ]
+    },
+    {
+      "id": "probe-teleport-into-another-world",
+      "skills": [
+        "pumpkin-player-state"
+      ],
+      "plugins": [
+        {
+          "fixture": "state-probe"
+        }
+      ],
+      "client": "state",
+      "say": [
+        "/probe go nether",
+        "~60",
+        "/probe go where"
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT probe: built floor=stone feet=air; right after the call world=minecraft:overworld at ",
+        "^CLIENT SHOW world minecraft:the_nether$",
+        "^CLIENT CHAT probe: now world=minecraft:the_nether at 8\\.5 71\\.0 8\\.5$",
+        "^CLIENT STATE at 8\\.5 71\\.0 8\\.5$"
+      ],
+      "rejoin": [
+        {
+          "say": [
+            "/probe go where"
+          ],
+          "output": [
+            "^CLIENT CHAT probe: now world=minecraft:the_nether at 8\\.5 71\\.0 8\\.5$"
+          ]
+        },
+        {
+          "restart": true,
+          "say": [
+            "/probe go overworld",
+            "~60",
+            "/probe go where"
+          ],
+          "output": [
+            "^CLIENT SHOW world minecraft:the_nether$",
+            "^CLIENT CHAT probe: built floor=stone feet=air; right after the call world=minecraft:the_nether at ",
+            "^CLIENT SHOW world minecraft:overworld$",
+            "^CLIENT CHAT probe: now world=minecraft:overworld at 8\\.5 151\\.0 8\\.5$",
+            "^CLIENT STATE at 8\\.5 151\\.0 8\\.5$"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "probe-teleport-into-stone-is-not-refused",
+      "skills": [
+        "pumpkin-player-state"
+      ],
+      "plugins": [
+        {
+          "fixture": "state-probe"
+        }
+      ],
+      "client": "state",
+      "say": [
+        "/probe go overworld",
+        "~40",
+        "/probe go wall",
+        "~60",
+        "/probe vital show"
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT probe: built floor=stone feet=stone; right after the call world=minecraft:overworld at 8\\.5 151\\.0 8\\.5$",
+        "^CLIENT CHAT probe: health=(?!20 )[\\d.]+ food=",
+        "^CLIENT STATE at 8\\.5 151\\.0 8\\.5$"
+      ]
+    },
+    {
+      "id": "player-home-in-the-nether",
+      "skills": [
+        "pumpkin-player-state"
+      ],
+      "plugins": [
+        {
+          "fixture": "state-probe"
+        },
+        {
+          "template": "pumpkin-player-state/assets/template"
+        }
+      ],
+      "client": "state",
+      "say": [
+        "/probe go nether",
+        "~60",
+        "/tp @s ~1 ~ ~",
+        "/home set",
+        "/probe go overworld",
+        "~60",
+        "/home",
+        "~60",
+        "/probe go where"
+      ],
+      "setup": [
+        {
+          "command": "op probe",
+          "ack": "probe"
+        }
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT Home set\\.$",
+        "^CLIENT SHOW world minecraft:overworld$",
+        "^CLIENT CHAT Welcome home\\.$",
+        "^CLIENT CHAT probe: now world=minecraft:the_nether at 9\\.5 71\\.0 8\\.5$",
+        "^CLIENT STATE at 9\\.5 71\\.0 8\\.5$"
+      ],
+      "rejoin": [
+        {
+          "restart": true,
+          "say": [
+            "/probe go overworld",
+            "~60",
+            "/home",
+            "~60",
+            "/probe go where"
+          ],
+          "output": [
+            "^CLIENT SHOW world minecraft:overworld$",
+            "^CLIENT CHAT Welcome home\\.$",
+            "^CLIENT CHAT probe: now world=minecraft:the_nether at 9\\.5 71\\.0 8\\.5$",
+            "^CLIENT STATE at 9\\.5 71\\.0 8\\.5$"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "probe-damage-heal-food-level",
+      "skills": [
+        "pumpkin-player-state"
+      ],
+      "plugins": [
+        {
+          "fixture": "state-probe"
+        }
+      ],
+      "client": "state",
+      "say": [
+        "/probe vital food",
+        "/probe vital level",
+        "/probe vital damage",
+        "/probe vital heal"
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT probe: damage\\(8\\) health=12$",
+        "^CLIENT CHAT probe: heal\\(3\\) health=15$",
+        "^CLIENT STATE health 15\\.0 food 7 level 9$"
+      ]
+    },
+    {
+      "id": "probe-health-above-maximum",
+      "skills": [
+        "pumpkin-player-state"
+      ],
+      "plugins": [
+        {
+          "fixture": "state-probe"
+        }
+      ],
+      "client": "state",
+      "say": [
+        "/probe vital damage",
+        "/probe vital overheal"
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT probe: set_health\\(100\\) health=20$",
+        "^CLIENT STATE health 20\\.0 food "
+      ]
+    },
+    {
+      "id": "probe-tab-list-is-not-sent-again",
+      "skills": [
+        "pumpkin-scoreboard-display"
+      ],
+      "plugins": [
+        {
+          "fixture": "state-probe"
+        }
+      ],
+      "client": "chat",
+      "say": [
+        "/probe tab header",
+        "/probe tab name"
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT SHOW tablist probe header / probe footer$",
+        "^CLIENT SHOW listname .*= Probe the Great$"
+      ],
+      "rejoin": [
+        {
+          "say": [
+            "~40"
+          ],
+          "output": [
+            "^CLIENT SHOW world minecraft:overworld$"
+          ],
+          "absent": [
+            "^CLIENT SHOW (tablist|listname) "
+          ]
+        },
+        {
+          "restart": true,
+          "say": [
+            "~40"
+          ],
+          "output": [
+            "^CLIENT SHOW world minecraft:overworld$"
+          ],
+          "absent": [
+            "^CLIENT SHOW (tablist|listname) "
+          ]
+        }
+      ]
+    },
+    {
+      "id": "probe-team-survives-rejoin-not-restart",
+      "skills": [
+        "pumpkin-scoreboard-display"
+      ],
+      "plugins": [
+        {
+          "fixture": "state-probe"
+        }
+      ],
+      "client": "chat",
+      "say": [
+        "/probe team create",
+        "/probe team join"
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT SHOW team probe_team added with prefix \"\\[P\\] \" colour Some\\(Red\\) members \\[\\]$",
+        "^CLIENT SHOW team probe_team joined by \\[\"probe\"\\]$",
+        "^CLIENT CHAT probe: teams=\\[\"probe_team\"\\] exists=true members=\\[\"probe\"\\] of player=Some\\(\"probe_team\"\\)$"
+      ],
+      "rejoin": [
+        {
+          "say": [
+            "/probe team show"
+          ],
+          "output": [
+            "^CLIENT SHOW team probe_team added with prefix \"\\[P\\] \" colour Some\\(Red\\) members \\[\"probe\"\\]$",
+            "^CLIENT CHAT probe: teams=\\[\"probe_team\"\\] exists=true members=\\[\"probe\"\\] of player=Some\\(\"probe_team\"\\)$"
+          ]
+        },
+        {
+          "restart": true,
+          "say": [
+            "/probe team show"
+          ],
+          "output": [
+            "^CLIENT CHAT probe: teams=\\[\\] exists=false members=\\[\\] of player=None$"
+          ],
+          "absent": [
+            "^CLIENT SHOW team "
+          ]
+        }
+      ]
+    },
+    {
+      "id": "probe-team-update-drops-members",
+      "skills": [
+        "pumpkin-scoreboard-display"
+      ],
+      "plugins": [
+        {
+          "fixture": "state-probe"
+        }
+      ],
+      "client": "chat",
+      "say": [
+        "/probe team create",
+        "/probe team join",
+        "/probe team update"
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT SHOW team probe_team joined by \\[\"probe\"\\]$",
+        "^CLIENT SHOW team probe_team changed to prefix \"\\[Q\\] \" colour Some\\(Blue\\)$"
+      ],
+      "absent": [
+        "^CLIENT SHOW team probe_team left by "
+      ],
+      "rejoin": [
+        {
+          "say": [
+            "/probe team show"
+          ],
+          "output": [
+            "^CLIENT SHOW team probe_team added with prefix \"\\[Q\\] \" colour Some\\(Blue\\) members \\[\\]$",
+            "^CLIENT CHAT probe: teams=\\[\"probe_team\"\\] exists=true members=\\[\\] of player=None$"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "probe-team-leave-and-remove",
+      "skills": [
+        "pumpkin-scoreboard-display"
+      ],
+      "plugins": [
+        {
+          "fixture": "state-probe"
+        }
+      ],
+      "client": "chat",
+      "say": [
+        "/probe team create",
+        "/probe team join",
+        "/probe team leave",
+        "/probe team remove"
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT SHOW team probe_team left by \\[\"probe\"\\]$",
+        "^CLIENT SHOW team probe_team removed$",
+        "^CLIENT CHAT probe: teams=\\[\\] exists=false members=\\[\\] of player=None$"
+      ]
+    },
+    {
+      "id": "probe-scoreboard-edges",
+      "skills": [
+        "pumpkin-scoreboard-display"
+      ],
+      "plugins": [
+        {
+          "fixture": "state-probe"
+        }
+      ],
+      "client": "chat",
+      "say": [
+        "/probe board create",
+        "/probe board duplicate",
+        "/probe board missing",
+        "/probe board slots",
+        "/probe board count",
+        "/probe board count",
+        "/scoreboard players get probe probe_board"
+      ],
+      "setup": [
+        {
+          "command": "op probe",
+          "ack": "probe"
+        }
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT SHOW objective probe_board added as First$",
+        "^CLIENT CHAT probe: duplicate add, score=Some\\(3\\)$",
+        "^CLIENT CHAT probe: add_score on missing returned 4, get_score=None$",
+        "^CLIENT SHOW slot List shows \"probe_board\"$",
+        "^CLIENT SHOW slot BelowName shows \"probe_board\"$",
+        "^CLIENT CHAT probe: count static=2 thread_local=1$",
+        "^CLIENT CHAT probe has 3 First$"
+      ],
+      "absent": [
+        "added as Second",
+        "changed to Second"
+      ],
+      "log": [
+        "Tried to create an objective which already exists: probe_board",
+        "Tried to place a score into an objective which does not exist: probe_missing"
+      ],
+      "rejoin": [
+        {
+          "restart": true,
+          "say": [
+            "/probe board show"
+          ],
+          "output": [
+            "^CLIENT CHAT probe: board has=false score=None$"
+          ],
+          "absent": [
+            "^CLIENT SHOW objective probe_board "
+          ]
+        }
+      ]
     }
   ]
 }

@@ -1,0 +1,83 @@
+# Plays the player scenarios (verify/client/scenarios.json, scripts/client-check.mjs): a test client
+# joins the Pumpkin server pinned in targets.json and uses the compiled templates.
+#
+# Not run on every change: building the client takes minutes and a scenario with a player in it
+# fails by itself now and then. It runs when the client or its runner changes, once a week, and
+# on request.
+name: Skills client
+
+on:
+  pull_request:
+    branches: ["main"]
+    paths:
+      - "verify/client/**"
+      - "scripts/client-check.mjs"
+      - "scripts/lib/client-run.mjs"
+      - ".github/workflows/skills-client.yml"
+  push:
+    branches: ["main"]
+    paths:
+      - "verify/client/**"
+      - "scripts/client-check.mjs"
+      - "scripts/lib/client-run.mjs"
+      - ".github/workflows/skills-client.yml"
+  schedule:
+    - cron: "17 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: skills-client-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  client:
+    name: Test client on Pumpkin
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+
+      # Toolchain and target come from targets.json, not from this file. The nightly for the
+      # client is installed by the script from verify/client/rust-toolchain.toml.
+      - name: Setup Rust
+        run: |
+          channel="$(node -p "require('./targets.json').rust.channel")"
+          rustup toolchain install "$channel" --profile minimal
+          rustup default "$channel"
+          rustup target add "$(node -p "require('./targets.json').rust.target")"
+          # Target of the fixture that is built with the previous API on purpose
+          rustup target add "$(node -p "require('./targets.json').legacy.rust.target")"
+
+      - name: Cache Cargo
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            .cache/cargo-target
+            .cache/client-target
+          key: cargo-client-${{ runner.os }}-${{ hashFiles('targets.json', 'skills/**/Cargo.lock', 'verify/fixtures/**/Cargo.lock', 'verify/client/Cargo.lock', 'verify/client/rust-toolchain.toml') }}
+
+      # The script checks the SHA-256 of a cached binary again before running it
+      - name: Cache Pumpkin server
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache/server
+          key: pumpkin-server-${{ runner.os }}-${{ hashFiles('targets.json') }}
+
+      - name: Compile templates
+        run: node scripts/compile-templates.mjs
+
+      - name: Play the scenarios
+        run: node scripts/client-check.mjs --build

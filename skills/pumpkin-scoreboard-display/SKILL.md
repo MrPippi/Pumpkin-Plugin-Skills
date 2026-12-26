@@ -54,7 +54,7 @@ what the server put on its screen.
 | Middle of the screen | `show_title`, `show_subtitle`, after `send_title_animation(in, stay, out)` in ticks | for the given times |
 | Above the hotbar | `show_actionbar(text)` | a few seconds |
 | Top of the screen with a progress value | `BossBar` | while the plugin holds the handle |
-| Tab list | `set_tab_list_header_footer(header, footer)` | until changed (not checked after rejoin) |
+| Tab list | `set_tab_list_header_footer(header, footer)`, `set_tab_list_name(Some(name))` | until the player leaves |
 
 ## What the server does
 
@@ -64,7 +64,10 @@ what the server put on its screen.
 | The scoreboard of a world is shared with the vanilla `scoreboard` command | Names can collide with objectives an operator made; pick a clear name | run |
 | `add_objective` for an existing name logs a warning and keeps the old objective | Check `has_objective` first | run |
 | `add_score` and `update_score` on a missing objective log a warning and store nothing; `add_score` still returns the amount | Read the score back with `get_score`, which is `None` then | run |
-| A client that joins is sent the existing objectives, display slots and scores | No per-player setup is needed for a shared sidebar | run (client view) |
+| A client that joins is sent the existing objectives, display slots, scores and teams with their members | No per-player setup is needed for a shared sidebar or team | run (client view) |
+| Tab list header, footer and list name are not sent again after a rejoin or a restart | Set them in the join handler | run (client view); setting them from the join handler is not run |
+| Teams (`create_team`, `add_player_to_team`) stay over a rejoin and are gone after a restart | Create them in `on_load` and add players when they join | run (client view); doing so from those handlers is not run |
+| `update_team` empties the member list on the server, and the client is not told until it joins again | Read `get_team_players` before the update and add each one again after it | run (server and client view); adding one player again restored it |
 | A boss bar is removed from every player when its handle is dropped | A bar created in a handler and not stored is gone when the handler returns. Keep the handle in a `static` | run (client view) |
 | `thread_local!` storage is empty again in the next handler call | Use `static` with a `Mutex`, not `thread_local!` with `RefCell` | run |
 | `BossBar::add_player` only reaches players it is called for, and does nothing for a player who is already on its list; leaving does not take a player off the list | For a joiner: `remove_player`, then `add_player` | run (client view) |
@@ -190,7 +193,9 @@ Ending it:
 6. No `thread_local!` for state that the next handler call needs.
 7. The join handler adds the joiner to running bars, after removing them first.
 8. No lock is held across an `.await`.
-9. Test with a restart and with a second join; look at it from a client.
+9. Tab list header, footer and name are set again on every join.
+10. After `update_team` the members are added again.
+11. Test with a restart and with a second join; look at it from a client.
 
 ## Verification status
 
@@ -203,8 +208,11 @@ Ending it:
 | The welcome title and subtitle are sent on joining | played by the test client |
 | A started bar is sent once, is not removed while the event runs, a second start is refused | played by the test client |
 | A player who rejoins is sent the running bar; stopping removes it | played by the test client |
-| Scoreboard empty after restart; warnings for duplicate and missing objectives; shared with the vanilla command; `thread_local!` not kept | run once by hand, not part of the repeated checks |
+| Scoreboard empty after restart; duplicate and missing objectives; shared with the vanilla command; `thread_local!` not kept | played by the test client, the warnings read from the server log |
+| Tab list header, footer and list name are sent, and not again after a rejoin or restart | played by the test client |
+| A team: created, joined, updated, left, removed; after a rejoin and a restart | played by the test client |
+| The player list and below name slots are sent to the client | played by the test client |
 | How any of this looks on a real client (position, colours, timing of fades) | not run: the test client prints packets, it does not render |
-| Tab list header and footer after rejoining, the other display slots, number formats | not run |
-| Teams, name tags, per-player scoreboards | not run |
+| Number formats, sidebar slots per team colour, the list name as other players get it, removing it with `None` | not run |
+| Name tags, team settings other than prefix and colour (friendly fire, collision, name tag visibility), per-player scoreboards | not run |
 | Bedrock clients | not run |

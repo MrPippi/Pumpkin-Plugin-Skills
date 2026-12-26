@@ -20,7 +20,7 @@ use std::{
 use azalea::{
     NoState,
     prelude::*,
-    protocol::packets::game::{ClientboundGamePacket, c_boss_event::Operation, c_set_objective::Method},
+    protocol::packets::game::{ClientboundGamePacket, c_boss_event::Operation, c_set_objective::Method, c_set_player_team::Method as TeamMethod},
 };
 
 const WATCHDOG: Duration = Duration::from_secs(90);
@@ -122,6 +122,27 @@ fn show(packet: &ClientboundGamePacket) {
             Operation::UpdateName(name) => println!("CLIENT SHOW bossbar named {name}"),
             _ => {}
         },
+        ClientboundGamePacket::SetPlayerTeam(p) => match &p.method {
+            TeamMethod::Add((team, players)) => println!("CLIENT SHOW team {} added with prefix {:?} colour {:?} members {players:?}", p.name, team.player_prefix.to_string(), team.color),
+            TeamMethod::Change(team) => println!("CLIENT SHOW team {} changed to prefix {:?} colour {:?}", p.name, team.player_prefix.to_string(), team.color),
+            TeamMethod::Remove => println!("CLIENT SHOW team {} removed", p.name),
+            TeamMethod::Join(players) => println!("CLIENT SHOW team {} joined by {players:?}", p.name),
+            TeamMethod::Leave(players) => println!("CLIENT SHOW team {} left by {players:?}", p.name),
+        },
+        // Amplifier 0 is level I, as in the plugin API; the duration is in ticks
+        ClientboundGamePacket::UpdateMobEffect(p) => println!("CLIENT SHOW effect {:?} amplifier {} for {} ticks", p.mob_effect, p.data.amplifier, p.data.duration),
+        ClientboundGamePacket::RemoveMobEffect(p) => println!("CLIENT SHOW effect {:?} removed", p.effect),
+        ClientboundGamePacket::PlayerAbilities(p) => println!("CLIENT SHOW abilities flying={} can_fly={}", p.flags.flying, p.flags.can_fly),
+        // The world the player is put into: on joining and on every change of world
+        ClientboundGamePacket::Login(p) => println!("CLIENT SHOW world {}", p.common.dimension),
+        ClientboundGamePacket::Respawn(p) => println!("CLIENT SHOW world {}", p.common.dimension),
+        ClientboundGamePacket::PlayerInfoUpdate(p) => {
+            for entry in &p.entries {
+                if let Some(name) = &entry.display_name {
+                    println!("CLIENT SHOW listname {} = {name}", entry.profile.name);
+                }
+            }
+        }
         _ => {}
     }
 }

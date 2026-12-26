@@ -70,6 +70,8 @@ pub async fn run(bot: &Client, scenario: &str, lines: &[String]) -> Outcome<()> 
             println!("CLIENT STATE moved {:.1} {:.1} {:.1}", (at.x - start.x).abs(), (at.y - start.y).abs(), (at.z - start.z).abs());
             println!("CLIENT STATE health {:.1} food {} level {}", bot.health()?, bot.hunger()?.food, bot.experience()?.level);
             println!("CLIENT STATE mode {mode:?}");
+            // Only comparable between runs on the same world seed, or after a teleport to fixed coordinates
+            println!("CLIENT STATE at {:.1} {:.1} {:.1}", at.x, at.y, at.z);
             Ok(())
         }
         "mine" => mine(bot).await,

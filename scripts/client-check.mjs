@@ -12,7 +12,8 @@
  * every step held. `"expect": "fail"` marks a negative control: it passes only when the client
  * fails and its output matches `output`.
  *
- * Local only for now: the client needs nightly Rust, and it is not part of the CI workflows.
+ * The client needs nightly Rust. In CI this runs in its own workflow (skills-client.yml): weekly,
+ * on request and when the client changes, not on every change of a skill.
  */
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';

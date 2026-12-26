@@ -12,7 +12,8 @@ a saved position without its world, a destination nobody checked (the test playe
 was dropped into lava), and reading a player's world right after sending them to another one.
 The project in `assets/template/` saves a home on the player and teleports back to it, heals, and
 switches the game mode. It is compiled, loaded into the pinned server release, and played by a
-test client that reports its own position, health, hunger, level and game mode.
+test client that reports its own position, health, hunger, level and game mode. What the template
+has no command for (effects, flight, the nether) was checked the same way with separate test code.
 
 ## Triggers
 
@@ -51,16 +52,18 @@ test client that reports its own position, health, hunger, level and game mode.
 |---|---|---|
 | `player.teleport(position, yaw, pitch, world)` takes the world by value and a position tuple `(x, y, z)`; `None` for yaw and pitch keeps the view | Get the world handle for each call (`player.get_world()` or a lookup) | run (client position) |
 | A teleport inside the same world is done when the call returns | `get_position()` right after it gives the new place | run |
-| A teleport into another world is not: right after the call `get_world()` and `get_position()` still give the old world and place | Report the destination you asked for; do not read it back in the same handler | run |
-| The server does not check the destination | A fixed position in the nether put the test player into lava. Teleport to places a player stood on, or check the blocks first | run |
-| A position is `(f64, f64, f64)` without a world | Save the dimension name with it and look the world up again when it is used | run (same world), compiled (lookup) |
+| A teleport into another world is not: right after the call `get_world()` and `get_position()` still give the old world and place | Report the destination you asked for; do not read it back in the same handler | run (client world and position) |
+| The server does not check the destination | A position inside stone is accepted and the player takes damage there; a fixed position in the nether put the test player into lava. Teleport to places a player stood on, or check the blocks first | run (client position and health) |
+| A position is `(f64, f64, f64)` without a world | Save the dimension name with it and look the world up again when it is used | run (overworld and nether, also after a restart) |
 | `set_health` reaches the client without `send_health()`; a value above the maximum is cut down to it | No extra call; no need to clamp | run (client health) |
 | A player with enough food regenerates health by itself | A test that lowers health and looks later sees more; lower the food first or look at once | run |
 | `heal(amount)` adds, `damage(amount, type)` subtracts and can kill | Use `set_health` for "exactly this much" | run |
 | `set_food_level`, `set_experience_level` reach the client | Saturation is separate (`set_saturation`) and is 0 after hunger was used up | run (client food and level) |
 | `set_gamemode` returns `false` when the player already has that mode, and sends nothing then | Tell the difference to the user; do not treat `false` as an error of the server | run (client game mode) |
-| `add_effect` takes a `StatusEffectInstance`; `duration` is in ticks, `amplifier` 0 is level I | `has_effect` is true right after it. What the client shows: not run | run (server side) |
-| `set_flying(true)` changes what the server reports for `is_flying()` | Whether the client starts to fly: not run | run (server side) |
+| `add_effect` takes a `StatusEffectInstance`; `duration` is in ticks, `amplifier` 0 is level I | `has_effect` is true right after it and the client is sent the effect; `remove_effect` removes it there too | run (client, Speed) |
+| An effect stays on a player who leaves: it is sent again, with the time left, on rejoin and after a restart | Do not add it again on every join; remove what was only meant for this visit | run (client, Speed) |
+| `set_flying(true)` tells the client to fly, even when the player is not allowed to | Call `set_allow_flight(true)` first; to take flight away call `set_flying(false)` and `set_allow_flight(false)` | run (client flags) |
+| Flying and the permission to fly are kept over a rejoin and a restart | Flight given for a limited time has to be taken back by the plugin, also for a player who left meanwhile | run (client flags); taking it back on join is not run |
 | Values saved on the player with `PersistentDataHolder` are there after a restart | A home needs no file as long as only its owner uses it | run |
 
 ## Saving a place
@@ -143,7 +146,8 @@ be solid. Otherwise the player suffocates, falls or burns, and the server will n
 6. The result of `set_gamemode` is used.
 7. Commands that act on the sender answer the console with an error.
 8. Durations of effects are in ticks, levels start at amplifier 0.
-9. Test from a client: what the server stores and what the player sees can differ.
+9. What was only temporary (flight, an effect) is taken back: it is kept when the player leaves.
+10. Test from a client: what the server stores and what the player sees can differ.
 
 ## Verification status
 
@@ -155,8 +159,13 @@ be solid. Otherwise the player suffocates, falls or burns, and the server will n
 | `/home` without a saved home is refused | played by the test client |
 | After being damaged, `/heal` brings the client's health to 20 | played by the test client |
 | `/gm creative` changes the client's game mode; a second call and an unknown mode are refused | played by the test client |
-| Teleport into the nether: stale world right after the call, arrival later, death in lava | run once by hand, not part of the repeated checks |
-| `damage`, `heal`, food, experience level, health above the maximum | run once by hand with the client reporting; not part of the repeated checks |
-| Status effects and flying as the client sees them | not run |
-| A home in another world than the overworld | not run: the lookup is compiled, the teleport across worlds was run with fixed coordinates only |
+| Teleport into the nether and back: old world right after the call, arrival later, still there after a rejoin and a restart | played by the test client, which is told its world and position |
+| A teleport into stone is carried out and the player takes damage | played by the test client |
+| `damage`, `heal`, food, experience level, health above the maximum | played by the test client |
+| A status effect (Speed) added and removed; sent again on rejoin and after a restart | played by the test client, which prints what it was sent |
+| Flying and permission to fly, with and without each other, on rejoin and after a restart | played by the test client, which prints what it was sent |
+| A home set in the nether: `/home` from the overworld brings the player back there, also after a restart | played by the test client |
+| Death in lava at an unchecked position in the nether | seen once by hand, not part of the repeated checks |
+| How effects and flight look and feel on a real client, other effects, the End | not run |
+| Bedrock clients | not run |
 | Kicking, respawn location, attributes such as maximum health | not run |

@@ -34,8 +34,8 @@ A fixed position in the nether killed the test player of this skill.
   position are air. Try a few places and give up with a message.
 - Teleport to the middle of the block (`x + 0.5`, `z + 0.5`) and to the top of the block below.
 
-How to load a chunk on purpose is not covered here (not run). A teleport next to the player's
-current place, where chunks are loaded, can be checked with block reads directly.
+`world.load_chunk(x >> 4, z >> 4, true).await` loads the chunk, generating it if needed; blocks
+written and read right after it were there (run in the overworld and the nether).
 
 ## Example 3: "After the teleport my code thinks the player is still in the old world"
 
@@ -64,4 +64,5 @@ Request: "`/boost` gives Speed II for 30 seconds."
 Build a `StatusEffectInstance` (in `host::status_effect`) with `effect_type: StatusEffectType::Speed`,
 `duration: 600` (ticks), `amplifier: 1` (level II), `ambient: false`, `show_particles: true`,
 `show_icon: true`, and pass it to `player.add_effect(..).await`. `has_effect` is true right after
-the call (run on the server). What the client displays was not checked.
+the call, and a client is sent the effect with its level and duration (run with a test client).
+It stays on a player who leaves and is sent again, with the time left, when they come back.

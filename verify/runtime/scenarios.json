@@ -486,6 +486,31 @@
           "Could not parse command: Only a player has a game mode\\."
         ]
       }
+    },
+    {
+      "id": "state-probe-loads",
+      "skills": [
+        "pumpkin-player-state",
+        "pumpkin-scoreboard-display"
+      ],
+      "plugins": [
+        {
+          "fixture": "state-probe"
+        }
+      ],
+      "commands": [
+        "plugins"
+      ],
+      "expect": {
+        "verdict": "pass",
+        "plugins": [
+          "state-probe"
+        ],
+        "log": [
+          "Loaded state-probe \\(0\\.1\\.0\\)",
+          "state-probe loaded"
+        ]
+      }
     }
   ]
 }
