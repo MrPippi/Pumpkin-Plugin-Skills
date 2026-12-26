@@ -21,6 +21,7 @@ import { FIXTURES_DIR } from './lib/templates.mjs';
 import { readRegistry } from './lib/registry.mjs';
 import { CJK, fencedBlocks, headings, isContiguousExcerpt, linkTargets, sectionRange, splitFrontmatter, withoutCode } from './lib/markdown.mjs';
 import { versionMismatches } from './lib/versions.mjs';
+import { catalogProblems } from './lib/catalog.mjs';
 
 const SKILL_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const SEMVER = /^\d+\.\d+\.\d+$/;
@@ -37,6 +38,8 @@ const RUST_MISTAKE = 'rust,bad';
 const REPO_ONLY = /(?:^|[\s`"'(])((?:scripts|verify|\.github|\.cache)\/[\w./-]*|targets\.json|skills-registry\.yml)/;
 /** Files outside skills/ whose versions are checked against targets.json. */
 const VERSIONED_DOCS = ['README.md', 'README.zh-TW.md', 'CLAUDE.md', 'verify/runtime/scenarios.json'];
+/** READMEs whose skill table and skill counts must agree with the registry. */
+const CATALOG_DOCS = ['README.md', 'README.zh-TW.md'];
 const VERSIONED_EXTENSIONS = ['.md', '.toml', '.json', '.yml', '.yaml', '.rs'];
 
 const problems = [];
@@ -285,6 +288,14 @@ function checkRepositoryVersions(targets) {
   }
 }
 
+function checkCatalogs(registry) {
+  const ids = registry.skills.map((skill) => skill.id);
+  for (const name of CATALOG_DOCS) {
+    const file = path.join(REPO_ROOT, name);
+    for (const message of catalogProblems(readText(file), ids)) problem(file, message);
+  }
+}
+
 function main() {
   const targets = readTargets();
   const registry = readRegistry();
@@ -293,6 +304,7 @@ function main() {
   for (const skill of skills) checkSkill(skill, targets);
   checkFixtures(targets);
   checkRepositoryVersions(targets);
+  checkCatalogs(registry);
 
   for (const warning of warnings) console.log(`warning: ${warning}`);
   if (problems.length) {
