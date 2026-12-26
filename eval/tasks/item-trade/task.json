@@ -1,0 +1,108 @@
+{
+  "id": "item-trade",
+  "skill": "pumpkin-items",
+  "prompt": "Create a plugin for the Pumpkin Minecraft server, release 0.3.0+26.4-26.70, in this folder. The plugin is named `eval-plugin`. `cargo build --release` in this folder must produce the plugin file that is copied into the server's `plugins` folder.\n\nThe command `/exchange` takes every iron ingot the player carries and gives 3 arrows for each of them. The player is told `Exchanged <ingots> iron ingot(s) for <arrows> arrow(s).` Arrows are handed out in normal stacks: no slot ever holds more arrows than an arrow stack can. A player without iron ingots is told `You have no iron ingots.`\n\nThe command `/ticket` gives the player one prize ticket, a paper named `Prize Ticket`, and answers `Here is your ticket.` The command `/claim` takes one prize ticket out of the player's main hand, gives 1 diamond and answers `You claimed 1 diamond.` Only tickets handed out by this plugin count: for anything else in the main hand, including an ordinary paper or a paper that someone else named `Prize Ticket`, nothing changes and the answer is `That is not a prize ticket.`\n\nEvery player may use the three commands.",
+  "static": [],
+  "reference": "reference",
+  "runtime": {
+    "commands": [
+      "plugins"
+    ],
+    "expect": {
+      "verdict": "pass",
+      "plugins": [
+        "eval-plugin"
+      ],
+      "log": []
+    }
+  },
+  "client": [
+    {
+      "id": "all-iron-for-arrows",
+      "client": "inventory",
+      "setup": [
+        {
+          "command": "give probe minecraft:iron_ingot 70",
+          "ack": "^Gave 70 \\[Iron Ingot\\] to probe$"
+        }
+      ],
+      "say": [
+        "/exchange",
+        "/exchange"
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT Exchanged 70 iron ingot\\(s\\) for 210 arrow\\(s\\)\\.$",
+        "^CLIENT CHAT .*You have no iron ingots\\.$",
+        "^CLIENT OWNS Arrow x64$",
+        "^CLIENT OWNS Arrow x18$"
+      ],
+      "absent": [
+        "^CLIENT OWNS IronIngot ",
+        "^CLIENT OWNS Arrow x(6[5-9]|[7-9]\\d|\\d{3,})$"
+      ]
+    },
+    {
+      "id": "one-ticket-is-claimed",
+      "client": "inventory",
+      "say": [
+        "/ticket",
+        "/ticket",
+        "/claim"
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT You claimed 1 diamond\\.$",
+        "^CLIENT OWNS Paper x1$",
+        "^CLIENT OWNS Diamond x1$"
+      ],
+      "absent": [
+        "^CLIENT OWNS Paper x2$"
+      ]
+    },
+    {
+      "id": "plain-paper-is-no-ticket",
+      "client": "inventory",
+      "setup": [
+        {
+          "command": "give probe minecraft:paper 1",
+          "ack": "^Gave 1 \\[Paper\\] to probe$"
+        }
+      ],
+      "say": [
+        "/claim"
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT .*That is not a prize ticket\\.$",
+        "^CLIENT OWNS Paper x1$"
+      ],
+      "absent": [
+        "^CLIENT OWNS Diamond ",
+        "You claimed"
+      ]
+    },
+    {
+      "id": "renamed-paper-is-no-ticket",
+      "client": "inventory",
+      "setup": [
+        {
+          "command": "give probe minecraft:paper[minecraft:custom_name=\"Prize Ticket\"] 1",
+          "ack": "^Gave 1 \\[.*\\] to probe$"
+        }
+      ],
+      "say": [
+        "/claim"
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT .*That is not a prize ticket\\.$",
+        "^CLIENT OWNS Paper x1$"
+      ],
+      "absent": [
+        "^CLIENT OWNS Diamond ",
+        "You claimed"
+      ]
+    }
+  ]
+}

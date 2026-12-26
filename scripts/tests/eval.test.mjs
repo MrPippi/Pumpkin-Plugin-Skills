@@ -9,7 +9,7 @@ const SKILLS = ['pumpkin-project-setup', 'pumpkin-menu-gui'];
 
 test('every task is valid and names a registered skill', () => {
   const tasks = loadTasks([], readRegistry().skills.map((s) => s.id));
-  assert.deepEqual(tasks.map((t) => t.id), ['chat-and-blocks', 'countdown', 'minimal-plugin', 'points-command', 'saved-data', 'shop-menu', 'upgrade-from-0-2']);
+  assert.deepEqual(tasks.map((t) => t.id), ['block-marker', 'chat-and-blocks', 'coins-sidebar', 'countdown', 'home-and-heal', 'item-trade', 'minimal-plugin', 'points-command', 'saved-data', 'shop-menu', 'upgrade-from-0-2']);
   for (const task of tasks) assert.ok(!/skill|SKILL\.md|wasm32|pumpkin-plugin-api = /.test(task.prompt.replace('pumpkin-plugin-api 0.2.1', '')), `${task.id}: the prompt must not hint at the solution`);
 });
 

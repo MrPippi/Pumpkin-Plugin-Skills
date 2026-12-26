@@ -1,0 +1,15 @@
+[package]
+name = "eval-plugin"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.97"
+authors = ["eval"]
+description = "Reference solution: /home, /heal and /gm."
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+pumpkin-plugin-api = "=0.3.0"
+tracing = { version = "0.1.44", default-features = false, features = ["std"] }

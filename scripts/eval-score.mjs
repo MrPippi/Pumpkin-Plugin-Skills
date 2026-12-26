@@ -4,6 +4,10 @@
  *
  *   node scripts/eval-score.mjs <run folder>        writes results.json and summary.md into it
  *   node scripts/eval-score.mjs --self-test         grades the reference solutions; all must pass
+ *   node scripts/eval-score.mjs --self-test --tasks a,b   only these tasks
+ *
+ * PUMPKIN_EVAL_TARGET_DIR replaces the shared cargo target folder, so that two gradings can run at
+ * the same time: each removes the plugin of the package before it builds.
  *
  * A run passes when `cargo build --release` in its project produces exactly one plugin for the
  * current target, every static check holds, the server loads it and logs what the task expects,
@@ -21,12 +25,13 @@ import os from 'node:os';
 import path from 'node:path';
 import { CACHE_DIR, SKILLS_DIR, readTargets, readText, rel } from './lib/repo.mjs';
 import { readRegistry } from './lib/registry.mjs';
-import { packageName } from './lib/templates.mjs';
+import { listFixtures, packageName } from './lib/templates.mjs';
+import { installPlugins } from './lib/plugins-dir.mjs';
 import { CARGO_DIR_STAND_IN, CONDITIONS, PLUGIN_NAME, environmentDrift, loadTasks } from './lib/eval.mjs';
 import { CLIENT, runClientScenario } from './lib/client-run.mjs';
 import { downloadServer, freePort, runAndJudge, serverConfig } from './lib/pumpkin-server.mjs';
 
-const TARGET_DIR = path.join(CACHE_DIR, 'eval-target');
+const TARGET_DIR = process.env.PUMPKIN_EVAL_TARGET_DIR ? path.resolve(process.env.PUMPKIN_EVAL_TARGET_DIR) : path.join(CACHE_DIR, 'eval-target');
 const BUILD_TIMEOUT_MS = 20 * 60 * 1000;
 
 const sourceFiles = (dir) =>
@@ -66,12 +71,26 @@ function staticChecks(task, project) {
   });
 }
 
-async function serverCheck(task, wasm, binary) {
+/**
+ * A task with `pumpkinTomlFile` asks for a file with the lines the server owner adds to
+ * `pumpkin.toml`. The test servers of that task run with exactly those lines, so a file that does
+ * not do what was asked shows in the behaviour, whatever its wording.
+ */
+function ownerToml(task, project) {
+  if (!task.pumpkinTomlFile) return { ok: true, text: null };
+  const file = path.join(project, task.pumpkinTomlFile);
+  if (!fs.existsSync(file)) return { ok: false, detail: `the project has no ${task.pumpkinTomlFile}` };
+  return { ok: true, text: readText(file) };
+}
+
+const appended = (...parts) => parts.filter(Boolean).map((part) => `\n${part}`).join('');
+
+async function serverCheck(task, wasm, binary, ownerLines) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), `pumpkin-eval-${task.id}-`));
   try {
     fs.mkdirSync(path.join(dir, 'plugins'));
     fs.copyFileSync(wasm, path.join(dir, 'plugins', path.basename(wasm)));
-    fs.writeFileSync(path.join(dir, 'pumpkin.toml'), serverConfig(await freePort()) + (task.runtime.pumpkinToml ? `\n${task.runtime.pumpkinToml}` : ''));
+    fs.writeFileSync(path.join(dir, 'pumpkin.toml'), serverConfig(await freePort()) + appended(task.runtime.pumpkinToml, ownerLines));
     const verdict = await runAndJudge(binary, dir, task.runtime);
     return { id: 'server', ok: verdict.ok, detail: verdict.problems.map((p) => `${p.kind}: ${p.message}`).join('; ') };
   } finally {
@@ -79,9 +98,14 @@ async function serverCheck(task, wasm, binary) {
   }
 }
 
-async function playerCheck(scenario, wasm, binary) {
+/**
+ * A scenario may name helper plugins (`"with": ["<folder in verify/fixtures>"]`) that are loaded
+ * next to the graded plugin. They only bring the player into a situation the task is about, for
+ * example into another world; what is checked is still the graded plugin's behaviour.
+ */
+async function playerCheck(scenario, wasm, binary, fixtures) {
   const fill = (dir) => {
-    fs.mkdirSync(dir, { recursive: true });
+    installPlugins({ id: scenario.id, plugins: (scenario.with ?? []).map((fixture) => ({ fixture })) }, { templates: [], fixtures }, dir);
     fs.copyFileSync(wasm, path.join(dir, path.basename(wasm)));
   };
   const run = await runClientScenario(scenario, fill, binary);
@@ -93,8 +117,14 @@ async function playerCheck(scenario, wasm, binary) {
 async function grade(task, project, targets, binary) {
   const built = build(project, targets.rust.target);
   if (!built.ok) return { pass: false, checks: [{ id: 'build', ok: false, detail: built.detail }] };
-  const checks = [{ id: 'build', ok: true, detail: '' }, ...staticChecks(task, project), await serverCheck(task, built.wasm, binary)];
-  for (const scenario of task.client) checks.push(await playerCheck(scenario, built.wasm, binary));
+  const buildOk = { id: 'build', ok: true, detail: '' };
+  const owner = ownerToml(task, project);
+  if (!owner.ok) return { pass: false, checks: [buildOk, { id: task.pumpkinTomlFile, ok: false, detail: owner.detail }] };
+  const checks = [buildOk, ...staticChecks(task, project), await serverCheck(task, built.wasm, binary, owner.text)];
+  for (const scenario of task.client) {
+    const played = owner.text ? { ...scenario, pumpkinToml: appended(scenario.pumpkinToml, owner.text) } : scenario;
+    checks.push(await playerCheck(played, built.wasm, binary, listFixtures(targets)));
+  }
   return { pass: checks.every((c) => c.ok), checks };
 }
 
@@ -136,7 +166,11 @@ async function main() {
   const args = process.argv.slice(2);
   const targets = readTargets();
   const registry = readRegistry();
-  const tasks = loadTasks([], registry.skills.map((skill) => skill.id));
+  const onlyAt = args.indexOf('--tasks');
+  const only = onlyAt >= 0 ? (args[onlyAt + 1] ?? '').split(',').map((id) => id.trim()).filter(Boolean) : [];
+  if (onlyAt >= 0 && !args.includes('--self-test')) throw new Error('--tasks is for --self-test; a run folder is graded as a whole');
+  if (onlyAt >= 0 && only.length === 0) throw new Error('--tasks needs a list of task ids');
+  const tasks = loadTasks(only, registry.skills.map((skill) => skill.id));
   if (tasks.some((task) => task.client.length) && !fs.existsSync(CLIENT)) throw new Error(`${rel(CLIENT)} is missing. Run: node scripts/client-check.mjs --build`);
   const binary = await downloadServer(targets, path.join(CACHE_DIR, 'server', targets.pumpkin.release));
 

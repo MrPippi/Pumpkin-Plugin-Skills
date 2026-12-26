@@ -1,0 +1,110 @@
+{
+  "id": "coins-sidebar",
+  "skill": "pumpkin-scoreboard-display",
+  "prompt": "Create a plugin for the Pumpkin Minecraft server, release 0.3.0+26.4-26.70, in this folder. The plugin is named `eval-plugin`. `cargo build --release` in this folder must produce the plugin file that is copied into the server's `plugins` folder.\n\nEvery player has coins. A scoreboard on the sidebar, with the title `Coins`, lists each player by name with the number of their coins. A player who joins sees the sidebar with their own line, which starts at 0. Every player can use `/coins add <amount>`, where `<amount>` is a whole number from 1 to 100: it gives that many coins to the player who typed it, updates the sidebar and answers `Coins: <total>`. Nobody may lose coins when the server is stopped and started again: a player who joins afterwards sees the same number on the sidebar as before and keeps earning from there.\n\nThere are also events. `/event start <name>` shows a boss bar with `<name>` as its title, where `<name>` is the rest of the line and may contain spaces, and answers `Event started.` While the event runs, every player on the server has the bar on their screen, including players who join after it was started and players who left and came back. `/event stop` ends the event, takes the bar off every screen and answers `Event stopped.` Only operators with permission level 2 or higher can use `/event`.",
+  "static": [],
+  "reference": "reference",
+  "runtime": {
+    "pumpkinToml": "[plugins]\nask_permission_confirmation = false\n",
+    "commands": [
+      "plugins"
+    ],
+    "expect": {
+      "verdict": "pass",
+      "plugins": [
+        "eval-plugin"
+      ],
+      "log": []
+    }
+  },
+  "client": [
+    {
+      "id": "coins-survive-restart",
+      "client": "chat",
+      "pumpkinToml": "[plugins]\nask_permission_confirmation = false\n",
+      "say": [
+        "/coins add 5",
+        "/coins add 7",
+        "/event start Nope"
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT SHOW objective \\S+ added as Coins$",
+        "^CLIENT SHOW slot Sidebar shows \"[^\"]+\"$",
+        "^CLIENT SHOW score \\S+ probe = 0$",
+        "^CLIENT CHAT Coins: 5$",
+        "^CLIENT CHAT Coins: 12$",
+        "^CLIENT SHOW score \\S+ probe = 12$"
+      ],
+      "absent": [
+        "^CLIENT SHOW bossbar added "
+      ],
+      "rejoin": [
+        {
+          "restart": true,
+          "say": [
+            "/coins add 1"
+          ],
+          "output": [
+            "^CLIENT SHOW objective \\S+ added as Coins$",
+            "^CLIENT SHOW slot Sidebar shows \"[^\"]+\"$",
+            "^CLIENT SHOW score \\S+ probe = 12$",
+            "^CLIENT CHAT Coins: 13$",
+            "^CLIENT SHOW score \\S+ probe = 13$"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "event-bar-for-everyone",
+      "client": "chat",
+      "pumpkinToml": "[plugins]\nask_permission_confirmation = false\n",
+      "setup": [
+        {
+          "command": "op probe",
+          "ack": "probe"
+        }
+      ],
+      "say": [
+        "/event start Double coins",
+        "~60"
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT Event started\\.$",
+        "^CLIENT SHOW bossbar (added|named) Double coins( at |$)"
+      ],
+      "absent": [
+        "^CLIENT SHOW bossbar removed$"
+      ],
+      "rejoin": [
+        {
+          "say": [
+            "~40"
+          ],
+          "output": [
+            "^CLIENT SHOW bossbar (added|named) Double coins( at |$)"
+          ]
+        },
+        {
+          "say": [
+            "/event stop"
+          ],
+          "output": [
+            "^CLIENT SHOW bossbar (added|named) Double coins( at |$)",
+            "^CLIENT CHAT Event stopped\\.$",
+            "^CLIENT SHOW bossbar removed$"
+          ]
+        },
+        {
+          "say": [
+            "~40"
+          ],
+          "absent": [
+            "^CLIENT SHOW bossbar added "
+          ]
+        }
+      ]
+    }
+  ]
+}

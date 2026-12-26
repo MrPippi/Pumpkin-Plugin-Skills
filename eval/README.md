@@ -14,14 +14,39 @@ Results: [`RESULTS.md`](RESULTS.md).
 | `minimal-plugin` | `pumpkin-project-setup` | An empty folder becomes a plugin that builds, is listed by `plugins` and logs one line on load |
 | `upgrade-from-0-2` | `pumpkin-project-setup` | A working plugin for the previous API (in `tasks/upgrade-from-0-2/workspace/`) runs on the current server with the same command, log lines and join handler | <!-- not-current -->
 | `shop-menu` | `pumpkin-menu-gui` | A two-step shop menu: buying works, nothing can be taken or inserted, fast clicks never buy by accident or twice, chests keep working |
-| `points-command` | `pumpkin-commands` | A command with an alias, two subcommands, a selector, a bounded number and an optional rest-of-line argument; only operators can give points |
+| `points-command` | `pumpkin-commands` | A command with an alias, two subcommands, a selector, a bounded number and an optional rest-of-line argument; only operators and the console can give points, and every refusal is told in the words the task gives |
 | `chat-and-blocks` | `pumpkin-events` | Chat messages are stopped or rewritten and the outcome is logged, the join message is replaced, gold blocks stay unless an operator breaks them |
-| `countdown` | `pumpkin-scheduler` | A chat countdown at one number per second that can be stopped and started again at the same pace, and a message two seconds after joining |
-| `saved-data` | `pumpkin-data-storage` | A text set by command and a per-player join count are still there after the server was restarted. Added after both evaluation runs; no agent has attempted it yet |
+| `countdown` | `pumpkin-scheduler` | A chat countdown at one number per second that keeps that pace after it finished or was stopped, reaches whoever is online, and a message two seconds after joining |
+| `saved-data` | `pumpkin-data-storage` | A text set by command, a note per world and a per-player join count are still there after a restart, on a server that asks before granting permissions and runs with the approval lines the project supplies |
+| `item-trade` | `pumpkin-items` | All iron ingots become arrows in normal stacks; a prize ticket is taken from the hand for a diamond, and a paper that only carries the ticket's name is not one |
+| `block-marker` | `pumpkin-world-blocks` | A column of a named block next to the player that the player sees, at negative coordinates and at the top of the world, with a count of what was really placed |
+| `coins-sidebar` | `pumpkin-scoreboard-display` | A sidebar with each player's coins that is back after a restart, and an event boss bar that players who join later or come back also see |
+| `home-and-heal` | `pumpkin-player-state` | A home that still works after a restart and when it was set in the nether, healing to full health also with extra hearts, a game mode switch that tells when nothing changed |
+
+The first seven tasks were used in the runs of `RESULTS.md` and, once both sides knew the compile target, passed almost every time without
+skills. They were then reviewed against what the skills warn about (the table "What the server
+does" of each `SKILL.md`), and the last four were written for the skills that had no task:
+
+- For every new or extended check, a second solution was written that makes the mistake the skill
+  warns about. It builds, loads and passes the other checks, and fails that check. A check no such
+  solution fails probes nothing and was not added.
+- `points-command`, `countdown` and `saved-data` were extended; the prompts of `points-command`
+  and `saved-data` changed, so their earlier results belong to another task.
+- `chat-and-blocks` and `shop-menu` stayed as they were. For `chat-and-blocks` two such solutions
+  already fail its checks. For `shop-menu` what is left (dragging, number keys, a full inventory
+  when paying) needs steps the test client does not have.
 
 A prompt (`tasks/<id>/task.json`) states the behaviour that is checked and fixes what the checks need
 to find the plugin: its name `eval-plugin`, the command, the slots. It does not say how to get there,
 which crate version or target to use, or what usually goes wrong.
+
+A task may name a file the agent has to write for the server owner (`pumpkinTomlFile`, used by
+`saved-data`): the test servers of that task run with exactly those lines added to `pumpkin.toml`.
+
+A player scenario may load helper plugins next to the graded one (`"with": ["state-probe"]`, a
+folder of `verify/fixtures/`). They only bring the player into the situation the task is about:
+`home-and-heal` uses one to send the player to the nether and back. The prompt does not mention
+them and the graded plugin does not need to know them.
 
 A run **passes** when `cargo build --release` in the agent's folder produces one plugin for the
 current target, the server loads it and logs what the task expects, and every player scenario passes.
@@ -52,12 +77,13 @@ be identical in every run, and a run where they differ is dropped too.
 ## Running it
 
 Requires Claude Code logged in, Rust with the current target, Node.js, and the built test client.
-**Generation spends money**: 42 agent sessions for the default of 7 tasks, 2 conditions and 3 repeats
+**Generation spends money**: 66 agent sessions for the default of 11 tasks, 2 conditions and 3 repeats
 on Sonnet. Grading and the self-test start no agent.
 
 ```sh
 node scripts/client-check.mjs --build
 node scripts/eval-score.mjs --self-test          # the graders accept the reference solutions and reject the unsolved task
+node scripts/eval-score.mjs --self-test --tasks saved-data,countdown   # only these tasks
 node scripts/eval-generate.mjs --dry-run         # lists the sessions, starts nothing
 node scripts/eval-generate.mjs --out .cache/eval/run1
 node scripts/eval-score.mjs .cache/eval/run1     # writes results.json and summary.md
@@ -79,6 +105,12 @@ whether the skills help with anything else; this option takes them out of the co
 
 - The starting project of `upgrade-from-0-2` is known to compile against the previous API; it was not
   run on a previous server, because none is pinned here. <!-- not-current -->
-- Only Windows x64 has been used for the player scenarios so far.
+- The paid runs were graded on Windows x64 only. The self-test also passes on Linux x64.
+- The solutions that make a documented mistake show that a check can fail for that reason. They do
+  not show how often an agent makes the mistake: several are unlikely ones (`countdown`,
+  `home-and-heal`), and only a paid run tells.
+- The template of `pumpkin-commands` does not pass the extended `points-command` as it is: it
+  answers refusals as command errors, which the server prefixes. The skill documents that, and an
+  agent has to act on it.
 - The prompt of `shop-menu` was changed after the first run: it now says that confirming without an
   emerald closes the menu, which the `no-emerald` check always expected.

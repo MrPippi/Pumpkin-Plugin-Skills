@@ -53,7 +53,7 @@ loaded into the pinned server release, and played by a test client that reports 
 | The server reports keys without namespace: `bread`, not `minecraft:bread` | Compare with the bare id | run |
 | `ItemStack::new`, `first_by_id` and `remove_by_id` accept both forms; `count_item` and `contains_item` find nothing for `minecraft:bread` | Write ids without namespace everywhere | run |
 | `remove_by_id(id, amount)` returns how many could **not** be removed | 0 means all were removed. Removed = asked - result | run |
-| `ItemStack::new` takes any count up to 255, also above the item's maximum stack size | Split by `get_max_count()` yourself. What a client makes of an oversized stack: not run | run (server side) |
+| `ItemStack::new` takes any count up to 255, also above the item's maximum stack size | `give_item(_, true)` splits it: 210 arrows in one stack arrived as 64 + 64 + 64 + 18. For `add_item`, `set_item` and menus split by `get_max_count()` yourself | run (`give_item`, client inventory); not run (the others) |
 | `give_item(stack, false)` returns what did not fit; with `true` it drops that at the player and returns `None` | Decide which one you want; ignoring the result of `false` loses items | run |
 | `has_space_for(stack)` is `false` on a full inventory; `Inventory::add_item` returns the rest like `give_item(_, false)` | Check before handing out several things | run |
 | Storage is 36 slots: hotbar 0-8, then the main inventory | Armour and off hand are separate (`get_armor_contents`, `get_off_hand`) | run (size), source only (order) |
@@ -166,7 +166,7 @@ Pay for `sold`, not for `wanted`: between counting and removing the handler was 
 ## Checklist
 
 1. Every item id is written without `minecraft:` and checked once with `get_registry_key()`.
-2. Counts above the maximum stack size are split.
+2. Counts above the maximum stack size are split, except when handed out with `give_item`, which splits them itself.
 3. The result of `give_item(_, false)` and of `add_item` is used; or `true` is passed on purpose.
 4. Room is checked before a set of items is handed out.
 5. Plugin items are recognised by custom data, never by name or lore.
@@ -186,6 +186,7 @@ Pay for `sold`, not for `wanted`: between counting and removing the handler was 
 | 70 diamonds become 64 + 6 emeralds, no diamond is left | played by the test client |
 | Unknown id becomes air; namespaced ids in `count_item`; leftovers of `give_item` | run once by hand, not part of the repeated checks |
 | The name, lore and enchantment as the client displays them | not run: read back on the server only |
-| An oversized stack on the client | not run |
+| One stack of 210 arrows given with `give_item(_, true)` arrives as 64 + 64 + 64 + 18 | run once with the test client, not part of the repeated checks |
+| An oversized stack put into a slot with `set_item` or `add_item`, as the client shows it | not run |
 | Armour and off-hand slots, the ender chest, items in containers | not run |
 | Item components beyond those used here (attributes, custom enchantments, models) | not run |

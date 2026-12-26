@@ -40,6 +40,27 @@
       "expect": "pass",
       "output": ["^CLIENT CHAT Go!$", "^CLIENT CHAT 9$", "^CLIENT CHAT 8$", "^CLIENT CHAT Countdown stopped\\.$"],
       "absent": ["^CLIENT CHAT [345]$"]
+    },
+    {
+      "id": "stopped-countdown-keeps-pace",
+      "client": "chat",
+      "say": ["/countdown start 30", "~40", "/countdown stop", "/countdown start 9", "~20", "/countdown stop", "~40"],
+      "expect": "pass",
+      "output": ["^CLIENT CHAT 30$", "^CLIENT CHAT 9$", "^CLIENT CHAT 8$", "^CLIENT CHAT Countdown stopped\\.$"],
+      "absent": ["^CLIENT CHAT [345]$"]
+    },
+    {
+      "id": "everyone-online-sees-it",
+      "client": "chat",
+      "say": ["/countdown start 60"],
+      "expect": "pass",
+      "output": ["^CLIENT CHAT Counting down from 60\\.$"],
+      "rejoin": [
+        {
+          "say": ["/countdown start 5", "~40", "/countdown stop"],
+          "output": ["^CLIENT CHAT [1-5]\\d$", "^CLIENT CHAT .*A countdown is already running\\.$", "^CLIENT CHAT Countdown stopped\\.$"]
+        }
+      ]
     }
   ]
 }

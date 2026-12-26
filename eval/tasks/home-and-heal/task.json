@@ -1,0 +1,175 @@
+{
+  "id": "home-and-heal",
+  "skill": "pumpkin-player-state",
+  "prompt": "Create a plugin for the Pumpkin Minecraft server, release 0.3.0+26.4-26.70, in this folder. The plugin is named `eval-plugin`. `cargo build --release` in this folder must produce the plugin file that is copied into the server's `plugins` folder.\n\n`/home set` saves the spot where the player stands and answers `Home set.` `/home` takes the player back to exactly that spot and answers `Welcome home.`, or answers `You have no home.` when the player never saved one. A saved home must still work after the server was stopped and started again. Every player may use `/home`.\n\n`/heal` fills the health and the hunger of the player who runs it completely and answers `Healed.`\n\n`/gm <mode>` switches the game mode of the player who runs it; `<mode>` is `survival`, `creative`, `adventure` or `spectator`. It answers `Game mode set to <mode>.`, or `You are already in <mode>.` when the player is in that mode.\n\n`/heal` and `/gm` are only for operators of permission level 2 or higher.",
+  "static": [],
+  "reference": "reference",
+  "runtime": {
+    "pumpkinToml": "[plugins]\nask_permission_confirmation = false\n",
+    "commands": [
+      "plugins"
+    ],
+    "expect": {
+      "verdict": "pass",
+      "plugins": [
+        "eval-plugin"
+      ],
+      "log": []
+    }
+  },
+  "client": [
+    {
+      "id": "home-survives-restart",
+      "client": "state",
+      "pumpkinToml": "[plugins]\nask_permission_confirmation = false\n",
+      "setup": [
+        {
+          "command": "op probe",
+          "ack": "probe"
+        }
+      ],
+      "say": [
+        "/home",
+        "/home set",
+        "/tp @s ~20 ~ ~",
+        "/home"
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT .*You have no home\\.",
+        "^CLIENT CHAT Home set\\.$",
+        "^CLIENT CHAT Welcome home\\.$",
+        "^CLIENT STATE moved 0\\.0 0\\.0 0\\.0$"
+      ],
+      "rejoin": [
+        {
+          "restart": true,
+          "say": [
+            "/tp @s ~20 ~ ~",
+            "/home"
+          ],
+          "output": [
+            "^CLIENT CHAT Welcome home\\.$",
+            "^CLIENT STATE moved 0\\.0 0\\.0 0\\.0$"
+          ],
+          "absent": [
+            "You have no home"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "home-in-another-world",
+      "client": "state",
+      "with": [
+        "state-probe"
+      ],
+      "pumpkinToml": "[plugins]\nask_permission_confirmation = false\n",
+      "setup": [
+        {
+          "command": "op probe",
+          "ack": "probe"
+        }
+      ],
+      "say": [
+        "/probe go nether",
+        "~60",
+        "/tp @s ~1 ~ ~",
+        "/home set",
+        "/probe go overworld",
+        "~60",
+        "/home",
+        "~60",
+        "/probe go where"
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT Home set\\.$",
+        "^CLIENT SHOW world minecraft:overworld$",
+        "^CLIENT CHAT Welcome home\\.$",
+        "^CLIENT CHAT probe: now world=minecraft:the_nether at 9\\.5 71\\.0 8\\.5$",
+        "^CLIENT STATE at 9\\.5 71\\.0 8\\.5$"
+      ],
+      "rejoin": [
+        {
+          "restart": true,
+          "say": [
+            "/probe go overworld",
+            "~60",
+            "/home",
+            "~60",
+            "/probe go where"
+          ],
+          "output": [
+            "^CLIENT SHOW world minecraft:overworld$",
+            "^CLIENT CHAT Welcome home\\.$",
+            "^CLIENT CHAT probe: now world=minecraft:the_nether at 9\\.5 71\\.0 8\\.5$",
+            "^CLIENT STATE at 9\\.5 71\\.0 8\\.5$"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "heal-after-damage",
+      "client": "state",
+      "pumpkinToml": "[plugins]\nask_permission_confirmation = false\n",
+      "setup": [
+        {
+          "command": "op probe",
+          "ack": "probe"
+        }
+      ],
+      "say": [
+        "/damage @s 15",
+        "/heal"
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT Healed\\.$",
+        "^CLIENT STATE health 20\\.0 food 20 "
+      ]
+    },
+    {
+      "id": "heal-with-extra-hearts",
+      "client": "state",
+      "pumpkinToml": "[plugins]\nask_permission_confirmation = false\n",
+      "setup": [
+        {
+          "command": "op probe",
+          "ack": "probe"
+        }
+      ],
+      "say": [
+        "/attribute @s minecraft:max_health base set 40",
+        "/damage @s 18",
+        "/heal"
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT Healed\\.$",
+        "^CLIENT STATE health 40\\.0 food 20 "
+      ]
+    },
+    {
+      "id": "game-mode",
+      "client": "state",
+      "pumpkinToml": "[plugins]\nask_permission_confirmation = false\n",
+      "setup": [
+        {
+          "command": "op probe",
+          "ack": "probe"
+        }
+      ],
+      "say": [
+        "/gm creative",
+        "/gm creative"
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT Game mode set to creative\\.$",
+        "^CLIENT CHAT .*You are already in creative\\.$",
+        "^CLIENT STATE mode Some\\(Creative\\)$"
+      ]
+    }
+  ]
+}

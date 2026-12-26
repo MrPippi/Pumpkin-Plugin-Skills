@@ -1,0 +1,64 @@
+{
+  "id": "block-marker",
+  "skill": "pumpkin-world-blocks",
+  "prompt": "Create a plugin for the Pumpkin Minecraft server, release 0.3.0+26.4-26.70, in this folder. The plugin is named `eval-plugin`. `cargo build --release` in this folder must produce the plugin file that is copied into the server's `plugins` folder.\n\nThe plugin adds the command `/marker <height> <block>`, which every player may use. It puts up a column of `<height>` blocks of the kind `<block>` to mark a spot. `<height>` is a whole number from 1 to 8. `<block>` is a block name, written with or without `minecraft:` in front, for example `gold_block` or `minecraft:gold_block`.\n\nThe lowest block of the column goes two blocks east (positive x) of the block the player's feet are in, at the same height as the feet, and the others are stacked directly on top of it. Blocks that are already there are replaced. It has to work wherever in the world the player stands.\n\nThe answer is `Placed <n> of <height> block(s) of <name>.` where `<name>` is the block name without `minecraft:` and `<n>` is the number of blocks of the column that really are in the world afterwards, which can be less than `<height>`.\n\nFor a name that is not a block the answer is `Unknown block: <block>`, with `<block>` as it was typed, and nothing in the world changes.",
+  "static": [],
+  "runtime": {
+    "commands": ["plugins"],
+    "expect": { "verdict": "pass", "plugins": ["eval-plugin"], "log": [] }
+  },
+  "reference": "reference",
+  "client": [
+    {
+      "id": "column-next-to-the-player",
+      "client": "column",
+      "setup": [
+        { "command": "setblock 11 150 11 minecraft:stone", "ack": "^Changed the block at 11, 150, 11$" },
+        { "command": "tp probe 11.5 151 11.5", "ack": "Teleported probe" }
+      ],
+      "say": ["/marker 3 gold_block", "/marker 2 minecraft:diamond_block", "/marker 3 no_such_block"],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT Placed 3 of 3 block\\(s\\) of gold_block\\.$",
+        "^CLIENT CHAT Placed 2 of 2 block\\(s\\) of diamond_block\\.$",
+        "^CLIENT CHAT .*Unknown block: no_such_block$",
+        "^CLIENT COLUMN \\+0 Some\\(DiamondBlock\\)$",
+        "^CLIENT COLUMN \\+1 Some\\(DiamondBlock\\)$",
+        "^CLIENT COLUMN \\+2 Some\\(GoldBlock\\)$",
+        "^CLIENT COLUMN \\+3 Some\\(Air\\)$"
+      ]
+    },
+    {
+      "id": "negative-coordinates",
+      "client": "column",
+      "setup": [
+        { "command": "setblock -11 150 -11 minecraft:stone", "ack": "^Changed the block at -11, 150, -11$" },
+        { "command": "tp probe -10.5 151 -10.5", "ack": "Teleported probe" }
+      ],
+      "say": ["/marker 2 gold_block"],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT Placed 2 of 2 block\\(s\\) of gold_block\\.$",
+        "^CLIENT COLUMN \\+0 Some\\(GoldBlock\\)$",
+        "^CLIENT COLUMN \\+1 Some\\(GoldBlock\\)$",
+        "^CLIENT COLUMN \\+2 Some\\(Air\\)$"
+      ]
+    },
+    {
+      "id": "top-of-the-world",
+      "client": "column",
+      "setup": [
+        { "command": "setblock 11 316 11 minecraft:stone", "ack": "^Changed the block at 11, 316, 11$" },
+        { "command": "tp probe 11.5 317 11.5", "ack": "Teleported probe" }
+      ],
+      "say": ["/marker 5 gold_block"],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT Placed 3 of 5 block\\(s\\) of gold_block\\.$",
+        "^CLIENT COLUMN \\+0 Some\\(GoldBlock\\)$",
+        "^CLIENT COLUMN \\+1 Some\\(GoldBlock\\)$",
+        "^CLIENT COLUMN \\+2 Some\\(GoldBlock\\)$"
+      ]
+    }
+  ]
+}

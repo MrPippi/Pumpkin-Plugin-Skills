@@ -1,11 +1,12 @@
 {
   "id": "points-command",
   "skill": "pumpkin-commands",
-  "prompt": "Create a plugin for the Pumpkin Minecraft server, release 0.3.0+26.4-26.70, in this folder. The plugin is named `eval-plugin`. `cargo build --release` in this folder must produce the plugin file that is copied into the server's `plugins` folder.\n\nThe plugin keeps a number of points per player name, in memory, starting at 0. It adds the command `/points`, which can also be typed as `/pts`.\n\n`/points show` tells a player their own points and `/points show <name>` tells the points of that name. The answer is `<name> has <points> point(s)`. Every player can use it.\n\n`/points add <players> <amount>` and `/points add <players> <amount> <reason>` add points. `<players>` is a player name or a selector such as `@a`. `<amount>` is a whole number from 1 to 100; any other amount gives nothing. `<reason>` is the rest of the line and may contain spaces; without it the reason is `no reason given`. Each of the players is told `You received <amount> point(s): <reason>`, and the one who ran the command is told `Gave <amount> point(s) to <names>: <reason>`, the names separated by a comma and a space. Only operators with permission level 2 or higher can add points; for everyone else the command gives nothing.",
+  "prompt": "Create a plugin for the Pumpkin Minecraft server, release 0.3.0+26.4-26.70, in this folder. The plugin is named `eval-plugin`. `cargo build --release` in this folder must produce the plugin file that is copied into the server's `plugins` folder.\n\nThe plugin keeps a number of points per player name, in memory, starting at 0. It adds the command `/points`, which can also be typed as `/pts`.\n\n`/points show` tells a player their own points and `/points show <name>` tells the points of that name. The answer is `<name> has <points> point(s)`. Every player can use it. In the server console, `/points show` without a name is answered with `Say whose points: /points show <name>`.\n\n`/points add <players> <amount>` and `/points add <players> <amount> <reason>` add points. `<players>` is a player name or a selector such as `@a`. `<amount>` is a whole number from 1 to 100; any other amount gives nothing. `<reason>` is the rest of the line and may contain spaces; without it the reason is `no reason given`. Each of the players is told `You received <amount> point(s): <reason>`, and the one who ran the command is told `Gave <amount> point(s) to <names>: <reason>`, the names separated by a comma and a space. Only operators with permission level 2 or higher can add points; for everyone else the command gives nothing and they are told `Only operators can give points.` The server console can add points too. If `<players>` matches nobody who is online, nothing is given and the one who ran the command is told `No online player matches.`",
+  "reference": "reference",
   "static": [],
   "runtime": {
-    "commands": ["plugins"],
-    "expect": { "verdict": "pass", "plugins": ["eval-plugin"], "log": [] }
+    "commands": ["plugins", "points add @a 5", "points show"],
+    "expect": { "verdict": "pass", "plugins": ["eval-plugin"], "log": ["^No online player matches\\.$", "^Say whose points: /points show <name>$"] }
   },
   "client": [
     {
@@ -18,7 +19,9 @@
         "/pts add @a 7 for being here",
         "/points add probe 101",
         "/points add probe 0",
-        "/points show probe"
+        "/points show probe",
+        "/points add nobody 5",
+        "/points show nobody"
       ],
       "expect": "pass",
       "output": [
@@ -27,17 +30,27 @@
         "^CLIENT CHAT Gave 5 point\\(s\\) to probe: no reason given$",
         "^CLIENT CHAT You received 7 point\\(s\\): for being here$",
         "^CLIENT CHAT Gave 7 point\\(s\\) to probe: for being here$",
-        "^CLIENT CHAT probe has 12 point\\(s\\)$"
+        "^CLIENT CHAT probe has 12 point\\(s\\)$",
+        "^CLIENT CHAT No online player matches\\.$",
+        "^CLIENT CHAT nobody has 0 point\\(s\\)$"
       ],
-      "absent": ["^CLIENT CHAT (Gave|You received) (101|0) point"]
+      "absent": ["^CLIENT CHAT (Gave|You received) (101|0) point", "^CLIENT CHAT Gave [0-9]+ point\\(s\\) to :"]
     },
     {
       "id": "others-cannot-give",
       "client": "chat",
       "say": ["/points add probe 5", "/pts show"],
       "expect": "pass",
-      "output": ["^CLIENT CHAT probe has 0 point\\(s\\)$"],
+      "output": ["^CLIENT CHAT Only operators can give points\\.$", "^CLIENT CHAT probe has 0 point\\(s\\)$"],
       "absent": ["^CLIENT CHAT Gave ", "^CLIENT CHAT You received "]
+    },
+    {
+      "id": "console-gives-points",
+      "client": "chat",
+      "setup": [{ "command": "points add probe 3 from the console", "ack": "Gave 3 point" }],
+      "say": ["/points show"],
+      "expect": "pass",
+      "output": ["^CLIENT CHAT probe has 3 point\\(s\\)$"]
     }
   ]
 }

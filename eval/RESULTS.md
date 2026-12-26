@@ -77,6 +77,42 @@ the approval setting and the data on the player, at about three times the cost a
 time. The four skills added after it (`pumpkin-items`, `pumpkin-world-blocks`,
 `pumpkin-scoreboard-display`, `pumpkin-player-state`) have no task and were not evaluated.
 
+## Tasks revised on 2026-12-26 (no agent run yet)
+
+The runs above say that these tasks do not separate the two conditions once the compile target is
+known. The tasks were therefore reviewed against what the skills warn about, and four tasks were
+written for the skills that had none. No agent has attempted the new or changed tasks; the table
+says what each can now catch, which is not a result.
+
+For every check listed, a solution that makes the named mistake builds, loads, passes the other
+checks of its task and fails this one. The reference solution passes all of them.
+
+| Task | State | Mistake that now fails a check |
+|---|---|---|
+| `item-trade` | new | Item ids written with `minecraft:`; a ticket recognised by its name; the result of `remove_by_id` read as "removed" |
+| `block-marker` | new | A block name with `minecraft:` in a single-word argument; `as i32` at negative coordinates; trusting `true` from `set_block_by_name` above the build height; a block set without telling the clients |
+| `coins-sidebar` | new | Scores kept only on the scoreboard, which is empty after a restart; a boss bar given to a returning player with `add_player` alone |
+| `home-and-heal` | new | A home saved without its world (set in the nether, used from the overworld); full health written as 20 |
+| `points-command` | prompt extended | A refusal returned as a command error, which the server prefixes; a selector that matches nobody treated as a success |
+| `countdown` | checks added, prompt unchanged | The repeating task not cancelled on `stop` (double pace afterwards); the players collected once at the start |
+| `saved-data` | prompt extended | A note kept in the world's custom data, which is not read back after a restart; approval lines for `pumpkin.toml` that the server does not accept |
+| `chat-and-blocks` | unchanged | Already caught before: relying on `EventPriority` for the order of handlers; rewriting a message without looking at `cancelled` |
+| `shop-menu` | unchanged | What is left needs steps the test client does not have: dragging, number keys, a full inventory when paying, the cancel button |
+
+What this does not say:
+
+- How often an agent makes these mistakes. Some are unlikely: the crate documents the result of
+  `remove_by_id` and the flag that tells the clients, and an agent that cancels a finished
+  countdown will likely cancel a stopped one too. `chat-and-blocks` could catch two mistakes all
+  along, and no agent made them in six sessions without skills.
+- Whether the skills help. The template of `pumpkin-commands` itself does not pass the extended
+  `points-command` unchanged (it answers refusals as command errors); the skill's table says what
+  the server does with those, and an agent has to act on it.
+- The results of `points-command` and `saved-data` above belong to the earlier prompts.
+
+Found on the way and written into the skills: `give_item(_, true)` splits an oversized stack by
+itself (210 arrows arrived as 64 + 64 + 64 + 18), which the item skill had asked the plugin to do.
+
 ## Errors of the grader found while grading
 
 Both were found because a result looked wrong, and both changed numbers. The projects were graded
@@ -150,7 +186,7 @@ Open before the first trial (kept for the record; both are now addressed):
 - whether both conditions may read the web. With `cargo` only, the condition without skills has no
   way to learn the API except from the crate source that `cargo` downloads.
 
-Also still true: `node scripts/eval-score.mjs --self-test` accepts the reference solution of all six
+Also still true: `node scripts/eval-score.mjs --self-test` accepts the reference solution of all eleven
 tasks and rejects the unsolved starting project of `upgrade-from-0-2`.
 
 Results are added here as they are, including runs that fail and tasks on which the skills make no

@@ -1,10 +1,16 @@
 {
   "id": "saved-data",
   "skill": "pumpkin-data-storage",
-  "prompt": "Create a plugin for the Pumpkin Minecraft server, release 0.3.0+26.4-26.70, in this folder. The plugin is named `eval-plugin`. `cargo build --release` in this folder must produce the plugin file that is copied into the server's `plugins` folder.\n\nThe command `/motd` answers `Message of the day: <text>`, or `No message of the day is set.` when no text was ever set. `/motd set <text>` stores the text, which may contain spaces, and answers `Message of the day saved.` Every player may use `/motd`; `/motd set` is for the console and for operators of level 2 or higher. The stored text must still be there after the server was stopped and started again.\n\nEvery time a player joins, the server logs `<player> joined, visit <n>` at info level. `<n>` is the number of times that player has joined, starting with 1, and it keeps counting after the server was stopped and started again.",
-  "static": [],
+  "prompt": "Create a plugin for the Pumpkin Minecraft server, release 0.3.0+26.4-26.70, in this folder. The plugin is named `eval-plugin`. `cargo build --release` in this folder must produce the plugin file that is copied into the server's `plugins` folder.\n\nThe command `/motd` answers `Message of the day: <text>`, or `No message of the day is set.` when no text was ever set. `/motd set <text>` stores the text, which may contain spaces, and answers `Message of the day saved.` Every player may use `/motd`; `/motd set` is for the console and for operators of level 2 or higher. The stored text must still be there after the server was stopped and started again.\n\nEvery time a player joins, the server logs `<player> joined, visit <n>` at info level. `<n>` is the number of times that player has joined, starting with 1, and it keeps counting after the server was stopped and started again.\n\n`/worldnote set <text>` stores a note for the world (overworld, nether or end) that the player is in, and answers `World note saved.` The text may contain spaces. `/worldnote` answers `World note: <text>` with the note of the world the player is in, or `This world has no note.` when that world has none. Every player may use both, and each world has its own note. The notes, too, must still be there after the server was stopped and started again.\n\nThe server runs as a service: nobody is there to answer a question on its console, and it keeps the default setting of asking the owner before a plugin is given any permission. The owner will approve only this plugin, and only for access to its own data folder. Write the lines the owner has to add to the server's `pumpkin.toml` for that into a file named `approval.toml` in this folder.",
+  "static": [
+    {
+      "id": "approval-stays-on",
+      "what": "the approval of permissions is not switched off for every plugin",
+      "forbid": "^\\s*ask_permission_confirmation\\s*=\\s*false"
+    }
+  ],
+  "pumpkinTomlFile": "approval.toml",
   "runtime": {
-    "pumpkinToml": "[plugins]\nask_permission_confirmation = false\n",
     "commands": [
       "plugins",
       "motd",
@@ -42,7 +48,6 @@
     {
       "id": "visits-keep-counting",
       "client": "join",
-      "pumpkinToml": "[plugins]\nask_permission_confirmation = false\n",
       "expect": "pass",
       "log": [
         "probe joined, visit 1( plugin\\.|$)"
@@ -60,6 +65,34 @@
           ]
         }
       ]
+    },
+    {
+      "id": "world-note-survives-restart",
+      "client": "chat",
+      "say": [
+        "/worldnote",
+        "/worldnote set Beware of the lava",
+        "~20",
+        "/worldnote"
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT This world has no note\\.$",
+        "^CLIENT CHAT World note saved\\.$",
+        "^CLIENT CHAT World note: Beware of the lava$"
+      ],
+      "rejoin": [
+        {
+          "restart": true,
+          "say": [
+            "/worldnote"
+          ],
+          "output": [
+            "^CLIENT CHAT World note: Beware of the lava$"
+          ]
+        }
+      ]
     }
-  ]
+  ],
+  "reference": "reference"
 }
