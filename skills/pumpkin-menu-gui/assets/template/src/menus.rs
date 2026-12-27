@@ -99,7 +99,18 @@ fn title(menu: Menu) -> &'static str {
     }
 }
 
+/// The server discards the stack on the player's cursor when a menu opens over it, for example
+/// over the player's own inventory. Put it back into the inventory first.
+async fn return_cursor_stack(player: &Player) {
+    let inventory = player.get_inventory();
+    let Some(carried) = inventory.get_cursor_item() else { return };
+    inventory.set_cursor_item(None).await;
+    inventory.give_item(carried, true).await;
+    inventory.sync();
+}
+
 pub async fn open(player: &Player, menu: Menu) {
+    return_cursor_stack(player).await;
     let gui = Gui::new(SCREEN, TextComponent::text(title(menu)));
     // A new menu lets players take items out and put items in. Switch both off here and keep
     // the click handler that cancels: with these flags alone a test client still lost items.

@@ -5,6 +5,7 @@
 //! After the scenario started, every chat message the client receives is printed as `CLIENT CHAT ...`.
 //!
 //! Prints lines starting with `CLIENT`; exit code 0 means every step of the scenario held.
+mod menu_ops;
 mod scenarios;
 mod steps;
 

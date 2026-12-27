@@ -165,6 +165,430 @@
       ]
     },
     {
+      "id": "menu-swap-changes-nothing",
+      "skills": [
+        "pumpkin-menu-gui"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-menu-gui/assets/template"
+        }
+      ],
+      "client": "menu-op",
+      "say": [
+        "shop",
+        "swap"
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT UNCHANGED after swap$"
+      ]
+    },
+    {
+      "id": "default-menu-swap",
+      "skills": [
+        "pumpkin-menu-gui"
+      ],
+      "plugins": [
+        {
+          "fixture": "unsafe-menu"
+        }
+      ],
+      "client": "menu-op",
+      "say": [
+        "unsafe",
+        "swap"
+      ],
+      "expect": "fail",
+      "output": [
+        "^CLIENT FAIL the inventory changed: "
+      ]
+    },
+    {
+      "id": "menu-drop-changes-nothing",
+      "skills": [
+        "pumpkin-menu-gui"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-menu-gui/assets/template"
+        }
+      ],
+      "client": "menu-op",
+      "say": [
+        "shop",
+        "drop"
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT UNCHANGED after drop$"
+      ],
+      "absent": [
+        "^CLIENT DROPPED Bread "
+      ]
+    },
+    {
+      "id": "default-menu-drop",
+      "skills": [
+        "pumpkin-menu-gui"
+      ],
+      "plugins": [
+        {
+          "fixture": "unsafe-menu"
+        }
+      ],
+      "client": "menu-op",
+      "say": [
+        "unsafe",
+        "drop"
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT DROPPED Diamond x1$",
+        "^CLIENT UNCHANGED after drop$"
+      ]
+    },
+    {
+      "id": "menu-collect-changes-nothing",
+      "skills": [
+        "pumpkin-menu-gui"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-menu-gui/assets/template"
+        }
+      ],
+      "client": "menu-op",
+      "setup": [
+        {
+          "command": "give probe minecraft:bread 1",
+          "ack": "^Gave 1 \\[Bread\\] to probe$"
+        }
+      ],
+      "say": [
+        "shop",
+        "collect"
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT UNCHANGED after collect$"
+      ]
+    },
+    {
+      "id": "default-menu-collect",
+      "skills": [
+        "pumpkin-menu-gui"
+      ],
+      "plugins": [
+        {
+          "fixture": "unsafe-menu"
+        }
+      ],
+      "client": "menu-op",
+      "setup": [
+        {
+          "command": "give probe minecraft:diamond 2",
+          "ack": "^Gave 2 \\[Diamond\\] to probe$"
+        }
+      ],
+      "say": [
+        "unsafe",
+        "collect"
+      ],
+      "expect": "fail",
+      "output": [
+        "^CLIENT FAIL the inventory changed: "
+      ]
+    },
+    {
+      "id": "menu-drag-changes-nothing",
+      "skills": [
+        "pumpkin-menu-gui"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-menu-gui/assets/template"
+        }
+      ],
+      "client": "menu-op",
+      "setup": [
+        {
+          "command": "give probe minecraft:emerald 10",
+          "ack": "^Gave 10 \\[Emerald\\] to probe$"
+        }
+      ],
+      "say": [
+        "shop",
+        "drag"
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT UNCHANGED after drag$"
+      ]
+    },
+    {
+      "id": "default-menu-drag",
+      "skills": [
+        "pumpkin-menu-gui"
+      ],
+      "plugins": [
+        {
+          "fixture": "unsafe-menu"
+        }
+      ],
+      "client": "menu-op",
+      "setup": [
+        {
+          "command": "give probe minecraft:diamond 2",
+          "ack": "^Gave 2 \\[Diamond\\] to probe$"
+        }
+      ],
+      "say": [
+        "unsafe",
+        "drag"
+      ],
+      "expect": "fail",
+      "output": [
+        "^CLIENT FAIL the inventory changed: "
+      ]
+    },
+    {
+      "id": "menu-drag-with-item-on-cursor",
+      "skills": [
+        "pumpkin-menu-gui"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-menu-gui/assets/template"
+        }
+      ],
+      "client": "drag-carried",
+      "setup": [
+        {
+          "command": "give probe minecraft:emerald 10",
+          "ack": "^Gave 10 \\[Emerald\\] to probe$"
+        }
+      ],
+      "say": [
+        "shop",
+        "drag"
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT AFTER 10 emerald\\(s\\)$"
+      ]
+    },
+    {
+      "id": "menu-opening-keeps-cursor-stack",
+      "skills": [
+        "pumpkin-menu-gui"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-menu-gui/assets/template"
+        }
+      ],
+      "client": "drag-carried",
+      "setup": [
+        {
+          "command": "give probe minecraft:emerald 10",
+          "ack": "^Gave 10 \\[Emerald\\] to probe$"
+        }
+      ],
+      "say": [
+        "shop",
+        "keep"
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT AFTER 10 emerald\\(s\\)$"
+      ]
+    },
+    {
+      "id": "default-menu-opening-loses-cursor-stack",
+      "skills": [
+        "pumpkin-menu-gui"
+      ],
+      "plugins": [
+        {
+          "fixture": "unsafe-menu"
+        }
+      ],
+      "client": "drag-carried",
+      "setup": [
+        {
+          "command": "give probe minecraft:emerald 10",
+          "ack": "^Gave 10 \\[Emerald\\] to probe$"
+        }
+      ],
+      "say": [
+        "unsafe",
+        "keep"
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT AFTER 0 emerald\\(s\\)$"
+      ]
+    },
+    {
+      "id": "menu-full-inventory",
+      "skills": [
+        "pumpkin-menu-gui"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-menu-gui/assets/template"
+        }
+      ],
+      "client": "buy-and-count",
+      "setup": [
+        {
+          "command": "give probe minecraft:emerald 10",
+          "ack": "^Gave 10 \\[Emerald\\] to probe$"
+        },
+        {
+          "command": "give probe minecraft:stone 2240",
+          "ack": "^Gave 2240 \\[Stone\\] to probe$"
+        }
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT Your inventory is full\\.$",
+        "^CLIENT OWNS Emerald x10$",
+        "^CLIENT OWNS Stone x2240$"
+      ],
+      "absent": [
+        "^CLIENT OWNS Bread ",
+        "^CLIENT DROPPED Bread "
+      ]
+    },
+    {
+      "id": "menu-partial-room",
+      "skills": [
+        "pumpkin-menu-gui"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-menu-gui/assets/template"
+        }
+      ],
+      "client": "buy-and-count",
+      "setup": [
+        {
+          "command": "give probe minecraft:emerald 10",
+          "ack": "^Gave 10 \\[Emerald\\] to probe$"
+        },
+        {
+          "command": "give probe minecraft:bread 60",
+          "ack": "^Gave 60 \\[Bread\\] to probe$"
+        },
+        {
+          "command": "give probe minecraft:stone 2176",
+          "ack": "^Gave 2176 \\[Stone\\] to probe$"
+        }
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT Your inventory is full\\.$",
+        "^CLIENT OWNS Emerald x10$",
+        "^CLIENT OWNS Bread x60$"
+      ],
+      "absent": [
+        "^CLIENT DROPPED Bread "
+      ]
+    },
+    {
+      "id": "menu-drop-key-presses-confirm",
+      "skills": [
+        "pumpkin-menu-gui"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-menu-gui/assets/template"
+        }
+      ],
+      "client": "buy-and-count",
+      "setup": [
+        {
+          "command": "give probe minecraft:emerald 10",
+          "ack": "^Gave 10 \\[Emerald\\] to probe$"
+        }
+      ],
+      "say": [
+        "drop-key"
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT OWNS Bread x8$",
+        "^CLIENT OWNS Emerald x9$"
+      ]
+    },
+    {
+      "id": "menu-number-key-presses-confirm",
+      "skills": [
+        "pumpkin-menu-gui"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-menu-gui/assets/template"
+        }
+      ],
+      "client": "buy-and-count",
+      "setup": [
+        {
+          "command": "give probe minecraft:emerald 10",
+          "ack": "^Gave 10 \\[Emerald\\] to probe$"
+        }
+      ],
+      "say": [
+        "number-key"
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT OWNS Bread x8$",
+        "^CLIENT OWNS Emerald x9$"
+      ]
+    },
+    {
+      "id": "menu-record-removed-on-disconnect",
+      "skills": [
+        "pumpkin-menu-gui"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-menu-gui/assets/template"
+        }
+      ],
+      "client": "leave",
+      "setup": [
+        {
+          "command": "execute at probe run setblock ~1 ~ ~ minecraft:chest",
+          "ack": "^Changed the block at (?<x>-?\\d+), (?<y>-?\\d+), (?<z>-?\\d+)$"
+        },
+        {
+          "command": "item replace block {x} {y} {z} container.0 with minecraft:diamond 1",
+          "ack": "^Replaced a slot at "
+        }
+      ],
+      "say": [
+        "open"
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT LEAVING with the menu open$"
+      ],
+      "rejoin": [
+        {
+          "say": [
+            "chest"
+          ],
+          "output": [
+            "^CLIENT CHEST moved the diamond$"
+          ]
+        }
+      ]
+    },
+    {
       "id": "commands-as-operator",
       "skills": [
         "pumpkin-commands"

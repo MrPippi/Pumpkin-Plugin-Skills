@@ -59,6 +59,9 @@ Read from the 0.3.0 server and confirmed with a test client unless marked.
 | `InventoryClickEvent` has `window_type` but no title and no menu id. | The plugin must remember which player has which of its menus open. Checking only the window size hijacks every chest and every other plugin's menu of that size. |
 | Opening a menu while another screen is open fires that screen's `InventoryCloseEvent` first, inside `open_gui`. | A close handler that simply deletes the player's record deletes the record of the menu being opened. |
 | `open_gui` does not fire `InventoryOpenEvent` (source only). | Record the menu yourself, before the call. |
+| Opening a menu while the player holds a stack on the cursor discards the stack, also with a menu left at the defaults. Closing the player's own inventory instead returns it. | Return the cursor stack before `open_gui`. |
+| The drop key and the number keys on a button arrive at the click handler like a mouse click (`click_type` is `Drop`, `NumberKey`). | As written, they press the button: each bought the offer on the confirm button. Act only on the `click_type`s you want if that is not acceptable. |
+| Disconnecting with a menu open fires `InventoryCloseEvent` before the player leaves. | The close handler already removes the record; the `PlayerLeaveEvent` handler is a second safeguard. |
 | A click sent for the previous menu still fires the event, with `clicked_item` empty; the server then drops it. | Never act on the slot number alone. Act only when the clicked item is the one the current menu put in that slot. |
 | Only a handler registered as blocking can change an event; `set` fails otherwise. | Register click and drag handlers with `blocking = true`. |
 | A clicked item reports its key without namespace (`arrow`, not `minecraft:arrow`). `ItemStack::new` accepts both and silently makes air from an unknown key. `Inventory::count_item` matches only the bare key; `remove_by_id` accepts both. | Write item ids bare, and compare bare. A namespaced id made every purchase fail with "cannot afford" in the template's first run. |
@@ -99,6 +102,7 @@ players run between the awaits of a handler: take the lock, read or change, rele
 
 ```rust
 pub async fn open(player: &Player, menu: Menu) {
+    return_cursor_stack(player).await;
     let gui = Gui::new(SCREEN, TextComponent::text(title(menu)));
     // A new menu lets players take items out and put items in. Switch both off here and keep
     // the click handler that cancels: with these flags alone a test client still lost items.
@@ -113,6 +117,20 @@ pub async fn open(player: &Player, menu: Menu) {
     // event first, and the close handler must find the new record already marked.
     state::opening(state::key(player), menu, player.has_open_inventory());
     player.open_gui(gui).await;
+}
+```
+
+The server discards a stack the player is holding on the cursor when a menu opens over it, so `open`
+first puts it back. This matters for a menu opened by something other than the player's own command,
+such as a timer or a world event, which can arrive while the player is moving items.
+
+```rust
+async fn return_cursor_stack(player: &Player) {
+    let inventory = player.get_inventory();
+    let Some(carried) = inventory.get_cursor_item() else { return };
+    inventory.set_cursor_item(None).await;
+    inventory.give_item(carried, true).await;
+    inventory.sync();
 }
 ```
 
@@ -207,7 +225,8 @@ A record that outlives its menu cancels that player's clicks in every chest.
 2. Open it only through `menus::open`.
 3. Give every spending or granting button a `claim` and a recheck.
 4. Do not add a second click handler, and do not compare `window_type` to decide whether a menu is yours.
-5. Test by hand what the automated client does: buy; buy with nothing; shift-click and drag buttons;
+5. Test by hand what the automated client does: buy; buy with nothing; buy with a full inventory;
+   shift-click, drag, drop-key and number-key the buttons;
    put your own item into the menu; click an offer and immediately click where the confirm button
    will be; double-click confirm; then open a normal chest and move items.
 
@@ -222,7 +241,11 @@ A record that outlives its menu cancels that player's clicks in every chest.
 | A double click on confirm buys once | played by the test client; also passes without `claim` |
 | Chests still work after the menu was used | played by the test client |
 | A menu left at the defaults can be robbed | played by the test client (negative control) |
-| Drag, number-key swap, drop key, double-click collect on a button | not run: cancelled by the same handler, not exercised by the client |
+| Number-key swap, drop key, double-click collect on a button that does nothing: nothing leaves the menu or the inventory | played by the test client; the same clicks move items in a menu left at the defaults |
+| Drag over menu slots changes nothing | played by the test client; the click that picks the stack up is already cancelled, so the drag handler had nothing to stop (it was not exercised with a held stack) |
+| Drop key and number key on the confirm button buy | played by the test client |
+| A stack on the cursor survives a menu opening over it | played by the test client; lost in a menu that does not return it (negative control) |
+| Full inventory, or room for only part of the stack: refused, payment kept, nothing dropped | played by the test client. Without the `has_space_for` check the payment is taken and the item dropped at the player's feet |
 | Permission revoked while the menu is open | not run |
-| Record removed when the player disconnects with the menu open | not run |
+| Record removed when the player disconnects with the menu open | played by the test client; also passes without the leave handler, fails without both it and the close handler |
 | Bedrock clients | not run |

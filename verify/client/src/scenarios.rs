@@ -5,12 +5,15 @@ use azalea::{
     registry::builtin::{BlockKind, ItemKind},
 };
 
-use crate::steps::{
-    Outcome, block_at, expect_item, expect_owned, fail, open_block, own_slot_with, own_slots, run_command, screen, wait_closed,
-    wait_for_block, wait_for_chest, wait_for_screen, wait_owned, wait_until_still,
+use crate::{
+    menu_ops,
+    steps::{
+        Outcome, block_at, expect_item, expect_owned, fail, open_block, own_slot_with, own_slots, run_command, screen, wait_closed,
+        wait_for_block, wait_for_chest, wait_for_screen, wait_owned, wait_until_still,
+    },
 };
 
-pub const NAMES: &[&str] = &["join", "chat", "inventory", "column", "state", "mine", "chest", "chest-after-menu", "buy", "poor", "pages", "steal", "stale", "take-unsafe"];
+pub const NAMES: &[&str] = &["join", "chat", "inventory", "column", "state", "mine", "chest", "chest-after-menu", "buy", "poor", "pages", "steal", "stale", "take-unsafe", "menu-op", "drag-carried", "buy-and-count", "leave"];
 
 const MENU_SLOTS: usize = 27;
 const FIRST_OFFER: usize = 0;
@@ -88,6 +91,18 @@ pub async fn run(bot: &Client, scenario: &str, lines: &[String]) -> Outcome<()> 
         "steal" => steal(bot).await,
         "stale" => stale(bot).await,
         "take-unsafe" => take_unsafe(bot).await,
+        "menu-op" => menu_ops::menu_op(bot, lines).await,
+        "drag-carried" => menu_ops::drag_carried(bot, lines).await,
+        "buy-and-count" => menu_ops::buy_and_count(bot, lines).await,
+        // `leave open`: disconnect with the menu open. `leave chest`: the same player uses a chest.
+        "leave" => match lines.first().map(String::as_str) {
+            Some("open") => {
+                run_command(bot, "shop", 0).await?;
+                println!("CLIENT LEAVING with the menu open");
+                Ok(())
+            }
+            _ => chest(bot).await,
+        },
         other => fail(format!("unknown scenario {other}")),
     }
 }

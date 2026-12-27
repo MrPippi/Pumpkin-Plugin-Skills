@@ -150,6 +150,8 @@ description: "中文說明。English description with trigger phrases."
   `pumpkinToml`（附加在 `pumpkin.toml` 後面）、`rejoin`（同一位玩家再加入；`restart: true` 會先重啟伺服器，各次的樣式只比對該次的記錄）。
 - 客戶端在收到 ready 訊號後才印聊天訊息：玩家加入當下送出的訊息看不到，要用伺服器記錄驗證。
 - 通用情境 `inventory`：同 `chat`，結束時把玩家持有的每一格印成 `CLIENT OWNS <物品> x<數量>`。
+- 選單情境（`menu-op`、`drag-carried`、`buy-and-count`，見 `verify/client/src/menu_ops.rs`）把地上看得到的物品印成 `CLIENT DROPPED <物品> x<count>`。
+  世界本身偶爾會掉物品，斷言要指名物品種類，不可用「地上沒有任何物品」。物品有沒有移動，一律看之後重開的選單（內容由伺服器送出），不看客戶端點擊時的預測。
 - 通用情境 `column`：同 `chat`，結束時印出玩家起始位置東邊兩格、由腳的高度往上 8 格客戶端看到的方塊（`CLIENT COLUMN +<dy> <方塊>`）。
 - 通用情境 `state`：同 `chat`，結束時印出玩家相對起始位置移動了多少（`CLIENT STATE moved <dx> <dy> <dz>`，重生點每個世界不同，所以不印絕對座標）、
   生命值、飢餓值、等級（`CLIENT STATE health ... food ... level ...`）與遊戲模式（`CLIENT STATE mode ...`）。

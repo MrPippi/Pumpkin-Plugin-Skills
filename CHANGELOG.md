@@ -3,6 +3,19 @@
 Notable changes to the skills and their verification. Versions of the skill collection are the
 `version` of `skills/skills-registry.yml`.
 
+## 0.6.1 - 2026-12-27
+
+### Fixed
+
+- `pumpkin-menu-gui`: a stack on the player's cursor was destroyed when a menu opened over it (server
+  behaviour). The template now returns it to the inventory before opening.
+
+### Added
+
+- Player scenarios for the menu template: number keys, drop key, double-click collect and drag (each
+  with a control against a menu left at the defaults), a full inventory, disconnecting with the menu
+  open. The skill records that the drop key and number keys press a button like a click does.
+
 ## 0.6.0 - 2026-12-26
 
 ### Added

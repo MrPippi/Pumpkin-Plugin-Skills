@@ -1,5 +1,5 @@
-version: "0.6.0"
-updated: "2026-12-26"
+version: "0.6.1"
+updated: "2026-12-27"
 description: "Pumpkin Plugin Skills 技能索引：Pumpkin（Rust 寫的 Minecraft 伺服器）WebAssembly 插件開發 / Skill index for WebAssembly plugins of Pumpkin, the Minecraft server written in Rust"
 
 # The only list of skills. Layout rules: scripts/lib/registry.mjs. Checked by scripts/check-skills.mjs.
@@ -44,7 +44,7 @@ skills:
       - "unsupported version of the API"
 
   - id: pumpkin-menu-gui
-    version: "1.0.0"
+    version: "1.0.1"
     status: active
     category: gui
     description: "用箱子介面做按鈕選單（分頁、確認對話框），只處理自己的選單、按鈕拿不走、不會重複扣款 / Build chest menus with buttons (pages, confirmation dialog) that handle only their own clicks, cannot be robbed and never charge twice"
