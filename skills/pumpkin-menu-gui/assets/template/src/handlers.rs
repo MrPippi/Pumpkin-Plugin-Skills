@@ -5,6 +5,7 @@ use pumpkin_plugin_api::{
     events::{
         EventHandler, EventRef, InventoryClickEvent, InventoryCloseEvent, InventoryDragEvent, PlayerLeaveEvent,
     },
+    host::common::ClickType,
 };
 
 use crate::{
@@ -55,6 +56,16 @@ impl EventHandler<InventoryClickEvent> for Clicks {
             Action::Page(page) => menus::open(&click.player, Menu::Shop { page }).await,
             Action::Back(page) => menus::open(&click.player, Menu::Shop { page }).await,
             Action::Confirm(offer) => {
+                // Only a plain mouse click spends. The drop key, a number key and a shift click
+                // on the button arrive here too, and so does a drag that only crosses it, as a
+                // right click with the dragged stack on the cursor. All of them stay cancelled.
+                let holding = match &click.cursor {
+                    Some(stack) => stack.get_count().await > 0,
+                    None => false,
+                };
+                if holding || !matches!(click.click_type, ClickType::Left | ClickType::Right) {
+                    return;
+                }
                 // Only the first click on the button gets past this line.
                 if !state::claim(key, menu) {
                     return;

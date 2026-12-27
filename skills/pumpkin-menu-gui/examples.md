@@ -22,11 +22,21 @@ pub enum Menu {
    the confirm button of the dialog is lime wool in slot 11, so do not put lime wool in slot 11 of
    `Sell` unless it also means "confirm".
 
-3. Handle the action in the one click handler in `src/handlers.rs`, with the same two steps as a
-   purchase: claim, then recheck.
+3. Handle the action in the one click handler in `src/handlers.rs`, with the same steps as a
+   purchase: accept only a plain click, claim, then recheck.
 
 ```rust
             Action::Confirm(offer) => {
+                // Only a plain mouse click spends. The drop key, a number key and a shift click
+                // on the button arrive here too, and so does a drag that only crosses it, as a
+                // right click with the dragged stack on the cursor. All of them stay cancelled.
+                let holding = match &click.cursor {
+                    Some(stack) => stack.get_count().await > 0,
+                    None => false,
+                };
+                if holding || !matches!(click.click_type, ClickType::Left | ClickType::Right) {
+                    return;
+                }
                 // Only the first click on the button gets past this line.
                 if !state::claim(key, menu) {
                     return;

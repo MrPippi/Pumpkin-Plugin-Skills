@@ -9,12 +9,20 @@ Notable changes to the skills and their verification. Versions of the skill coll
 
 - `pumpkin-menu-gui`: a stack on the player's cursor was destroyed when a menu opened over it (server
   behaviour). The template now returns it to the inventory before opening.
+- `pumpkin-menu-gui`: the confirm button bought on the drop key, number keys, the off hand key, shift
+  and middle clicks, and on a drag that crossed it with a held stack. It now spends only on a left or
+  right click with an empty cursor.
 
 ### Added
 
 - Player scenarios for the menu template: number keys, drop key, double-click collect and drag (each
   with a control against a menu left at the defaults), a full inventory, disconnecting with the menu
-  open. The skill records that the drop key and number keys press a button like a click does.
+  open.
+- Player scenarios for every other way of pressing the confirm button, a drag with a held stack, the
+  off hand key and a permission revoked while the menu is open.
+- `pumpkin-player-state`: player scenarios for the End (teleport there and back, a home set there) and
+  for night vision, strength, poison, instant damage and instant health. The skill records that the
+  ender dragon threw the test player off a platform near the centre of the End.
 
 ## 0.6.0 - 2026-12-26
 

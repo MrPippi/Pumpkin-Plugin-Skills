@@ -6,7 +6,7 @@ use std::{
 };
 
 use pumpkin_plugin_api::{
-    DamageType, Player, Server, TeamSettingsBuilder, TextComponent, World,
+    DamageType, ItemStack, Player, Server, TeamSettingsBuilder, TextComponent, World,
     command::{CommandError, CommandSender, ConsumedArgs},
     commands::CommandHandler,
     host::{
@@ -19,11 +19,27 @@ use pumpkin_plugin_api::{
 
 const OVERWORLD: &str = "minecraft:overworld";
 const NETHER: &str = "minecraft:the_nether";
+const END: &str = "minecraft:the_end";
+/// The permission of the menu template's shop, for `menu deny` and `menu restore`.
+const SHOP_PERMISSION: &str = "my-menu:shop";
+/// What `hand cursor` puts on the cursor.
+const CURSOR_ITEM: &str = "emerald";
+const CURSOR_COUNT: u8 = 10;
+/// The effects of `effect <name>`, for `effect show`.
+const OTHER_EFFECTS: [StatusEffectType; 5] = [
+    StatusEffectType::NightVision,
+    StatusEffectType::Strength,
+    StatusEffectType::Poison,
+    StatusEffectType::InstantDamage,
+    StatusEffectType::InstantHealth,
+];
 const TEAM: &str = "probe_team";
 const OBJECTIVE: &str = "probe_board";
 /// Block under the feet of the destinations of `go nether` and `go overworld`.
 const NETHER_FLOOR: BlockPos = BlockPos { x: 8, y: 70, z: 8 };
 const OVERWORLD_FLOOR: BlockPos = BlockPos { x: 8, y: 150, z: 8 };
+// Far from the centre of the End: near it the ender dragon throws the player off the platform.
+const END_FLOOR: BlockPos = BlockPos { x: 1608, y: 100, z: 8 };
 /// Half the side of a platform, and the air above it.
 const RADIUS: i32 = 2;
 const HEADROOM: i32 = 4;
@@ -37,6 +53,16 @@ pub enum Act {
     EffectAdd,
     EffectRemove,
     EffectHas,
+    /// Type, amplifier, duration in ticks
+    EffectGive(StatusEffectType, u8, u32),
+    EffectTake(StatusEffectType),
+    EffectShow,
+    DenyShop,
+    RestoreShop,
+    CursorGive,
+    CursorShow,
+    OffHand,
+    GoEnd,
     Fly(bool),
     AllowFlight(bool),
     Abilities,
@@ -130,6 +156,17 @@ fn team_report(server: &Server, player: &Player) -> Result<String, CommandError>
     ))
 }
 
+fn instance(effect_type: StatusEffectType, amplifier: u8, duration: u32) -> StatusEffectInstance {
+    StatusEffectInstance { effect_type, duration, amplifier, ambient: false, show_particles: true, show_icon: true }
+}
+
+async fn describe(stack: Option<ItemStack>) -> String {
+    match stack {
+        Some(stack) => format!("{} x{}", stack.get_registry_key().await, stack.get_count().await),
+        None => "nothing".to_string(),
+    }
+}
+
 async fn answer(act: Act, player: Player, server: &Server) -> Result<String, CommandError> {
     let name = player.get_name();
     Ok(match act {
@@ -150,6 +187,35 @@ async fn answer(act: Act, player: Player, server: &Server) -> Result<String, Com
             format!("effect removed, has={}", player.has_effect(StatusEffectType::Speed))
         }
         Act::EffectHas => format!("has={}", player.has_effect(StatusEffectType::Speed)),
+        Act::EffectGive(effect, amplifier, duration) => {
+            player.add_effect(instance(effect, amplifier, duration)).await;
+            format!("{effect:?} added, has={}", player.has_effect(effect))
+        }
+        Act::EffectTake(effect) => {
+            player.remove_effect(effect);
+            format!("{effect:?} removed, has={}", player.has_effect(effect))
+        }
+        Act::EffectShow => {
+            let held: Vec<String> = OTHER_EFFECTS.iter().filter(|effect| player.has_effect(**effect)).map(|effect| format!("{effect:?}")).collect();
+            format!("effects [{}] health={}", held.join(" "), player.get_health())
+        }
+        Act::DenyShop => {
+            player.set_permission(SHOP_PERMISSION, false);
+            format!("has {SHOP_PERMISSION}={}", player.has_permission(SHOP_PERMISSION.to_string()).await)
+        }
+        Act::RestoreShop => {
+            player.unset_permission(SHOP_PERMISSION);
+            format!("has {SHOP_PERMISSION}={}", player.has_permission(SHOP_PERMISSION.to_string()).await)
+        }
+        Act::CursorGive => {
+            let inventory = player.get_inventory();
+            inventory.set_cursor_item(Some(ItemStack::new(CURSOR_ITEM, CURSOR_COUNT))).await;
+            inventory.sync();
+            format!("cursor={}", describe(inventory.get_cursor_item()).await)
+        }
+        Act::CursorShow => format!("cursor={}", describe(player.get_inventory().get_cursor_item()).await),
+        Act::OffHand => format!("off hand={}", describe(player.get_inventory().get_off_hand()).await),
+        Act::GoEnd => travel(player, server, END, END_FLOOR, 0).await?,
         Act::Fly(on) => {
             player.set_flying(on);
             format!("set_flying({on}), is_flying={}", player.is_flying())

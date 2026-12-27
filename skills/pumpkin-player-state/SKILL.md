@@ -60,6 +60,8 @@ has no command for (effects, flight, the nether) was checked the same way with s
 | `heal(amount)` adds, `damage(amount, type)` subtracts and can kill | Use `set_health` for "exactly this much" | run |
 | `set_food_level`, `set_experience_level` reach the client | Saturation is separate (`set_saturation`) and is 0 after hunger was used up | run (client food and level) |
 | `set_gamemode` returns `false` when the player already has that mode, and sends nothing then | Tell the difference to the user; do not treat `false` as an error of the server | run (client game mode) |
+| Poison takes health over time; instant damage and instant health of amplifier 0 changed health by 6 and 4 | An effect can do what `damage` and `heal` do, without a call to them | run (client health) |
+| A teleport to the middle of the End spawns the ender dragon; it threw the test player off a platform at x 8, z 8, with health lost | Choose End destinations away from the centre, or expect the fight | seen once by hand |
 | `add_effect` takes a `StatusEffectInstance`; `duration` is in ticks, `amplifier` 0 is level I | `has_effect` is true right after it and the client is sent the effect; `remove_effect` removes it there too | run (client, Speed) |
 | An effect stays on a player who leaves: it is sent again, with the time left, on rejoin and after a restart | Do not add it again on every join; remove what was only meant for this visit | run (client, Speed) |
 | `set_flying(true)` tells the client to fly, even when the player is not allowed to | Call `set_allow_flight(true)` first; to take flight away call `set_flying(false)` and `set_allow_flight(false)` | run (client flags) |
@@ -165,7 +167,10 @@ be solid. Otherwise the player suffocates, falls or burns, and the server will n
 | A status effect (Speed) added and removed; sent again on rejoin and after a restart | played by the test client, which prints what it was sent |
 | Flying and permission to fly, with and without each other, on rejoin and after a restart | played by the test client, which prints what it was sent |
 | A home set in the nether: `/home` from the overworld brings the player back there, also after a restart | played by the test client |
+| Teleport into the End (1608 101 8, far from the centre) and back: still there after a rejoin and a restart; a home set there is returned to, also after a restart | played by the test client |
+| Night vision (amplifier 0) and strength (amplifier 2): sent to the client, sent again on rejoin and after a restart, removed | played by the test client, which prints what it was sent |
+| Poison (amplifier 1) lowers health; instant damage and instant health change it once | played by the test client |
 | Death in lava at an unchecked position in the nether | seen once by hand, not part of the repeated checks |
-| How effects and flight look and feel on a real client, other effects, the End | not run |
+| How effects and flight look and feel on a real client, the effects not named here, the End portal and credits | not run |
 | Bedrock clients | not run |
 | Kicking, respawn location, attributes such as maximum health | not run |

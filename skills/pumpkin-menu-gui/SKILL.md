@@ -60,7 +60,9 @@ Read from the 0.3.0 server and confirmed with a test client unless marked.
 | Opening a menu while another screen is open fires that screen's `InventoryCloseEvent` first, inside `open_gui`. | A close handler that simply deletes the player's record deletes the record of the menu being opened. |
 | `open_gui` does not fire `InventoryOpenEvent` (source only). | Record the menu yourself, before the call. |
 | Opening a menu while the player holds a stack on the cursor discards the stack, also with a menu left at the defaults. Closing the player's own inventory instead returns it. | Return the cursor stack before `open_gui`. |
-| The drop key and the number keys on a button arrive at the click handler like a mouse click (`click_type` is `Drop`, `NumberKey`). | As written, they press the button: each bought the offer on the confirm button. Act only on the `click_type`s you want if that is not acceptable. |
+| Mouse buttons and keys all arrive at the click handler. Measured `click_type` values: `Left`, `Right`, `ShiftLeft`, `ShiftRight`, `Middle`, `Drop`, `ControlDrop`, `NumberKey`; the off hand key is `NumberKey` with `hotbar_button` 40. | A button that spends or grants acts on `Left` and `Right` only. Cancel the others like any click. |
+| A drag arrives as click events too: the start on slot -999, then each slot it crosses as `Right` (for a left and a right drag), with the dragged stack in `cursor`. A drag across the confirm button bought the offer when only `click_type` was checked. On an ordinary click `cursor` holds air with count 0, not `None`. | Do not spend while `cursor` holds a count above 0. |
+| `InventoryDragEvent` did not arrive while the click handler cancelled those clicks; in a temporary variant that did not cancel them it arrived. | Do not rely on the drag handler for buttons; keep it as a second safeguard. |
 | Disconnecting with a menu open fires `InventoryCloseEvent` before the player leaves. | The close handler already removes the record; the `PlayerLeaveEvent` handler is a second safeguard. |
 | A click sent for the previous menu still fires the event, with `clicked_item` empty; the server then drops it. | Never act on the slot number alone. Act only when the clicked item is the one the current menu put in that slot. |
 | Only a handler registered as blocking can change an event; `set` fails otherwise. | Register click and drag handlers with `blocking = true`. |
@@ -192,11 +194,23 @@ one line and the alternative is a double charge:
 
 ```rust
             Action::Confirm(offer) => {
+                // Only a plain mouse click spends. The drop key, a number key and a shift click
+                // on the button arrive here too, and so does a drag that only crosses it, as a
+                // right click with the dragged stack on the cursor. All of them stay cancelled.
+                let holding = match &click.cursor {
+                    Some(stack) => stack.get_count().await > 0,
+                    None => false,
+                };
+                if holding || !matches!(click.click_type, ClickType::Left | ClickType::Right) {
+                    return;
+                }
                 // Only the first click on the button gets past this line.
                 if !state::claim(key, menu) {
                     return;
                 }
 ```
+
+`ClickType` is `pumpkin_plugin_api::host::common::ClickType`.
 
 Then recheck everything at that moment. What the menu showed when it opened proves nothing.
 
@@ -223,10 +237,11 @@ A record that outlives its menu cancels that player's clicks in every chest.
 
 1. Add a `Menu` variant and its buttons to `layout`. Nothing else describes the menu.
 2. Open it only through `menus::open`.
-3. Give every spending or granting button a `claim` and a recheck.
+3. Give every spending or granting button the plain-click check, a `claim` and a recheck.
 4. Do not add a second click handler, and do not compare `window_type` to decide whether a menu is yours.
 5. Test by hand what the automated client does: buy; buy with nothing; buy with a full inventory;
-   shift-click, drag, drop-key and number-key the buttons;
+   shift-click, drag across, drop-key, number-key and off-hand-key the spending buttons (nothing may
+   be spent) and left- and right-click them (it must);
    put your own item into the menu; click an offer and immediately click where the confirm button
    will be; double-click confirm; then open a normal chest and move items.
 
@@ -242,10 +257,12 @@ A record that outlives its menu cancels that player's clicks in every chest.
 | Chests still work after the menu was used | played by the test client |
 | A menu left at the defaults can be robbed | played by the test client (negative control) |
 | Number-key swap, drop key, double-click collect on a button that does nothing: nothing leaves the menu or the inventory | played by the test client; the same clicks move items in a menu left at the defaults |
-| Drag over menu slots changes nothing | played by the test client; the click that picks the stack up is already cancelled, so the drag handler had nothing to stop (it was not exercised with a held stack) |
-| Drop key and number key on the confirm button buy | played by the test client |
+| A drag with a held stack over empty menu slots leaves the stack on the cursor | played by the test client; the stack was put on the cursor by separate test code, and was lost in a menu left at the defaults |
+| Drop key, control + drop, number key, off hand key, shift click (left, right) and middle click on the confirm button do not buy; a left or right click does | played by the test client |
+| A left or right drag with a held stack across the confirm button does not buy | played by the test client; both bought without the `cursor` check |
+| The off hand key on a button that does nothing puts nothing into the off hand | played by the test client; it takes the item out of a menu left at the defaults |
 | A stack on the cursor survives a menu opening over it | played by the test client; lost in a menu that does not return it (negative control) |
 | Full inventory, or room for only part of the stack: refused, payment kept, nothing dropped | played by the test client. Without the `has_space_for` check the payment is taken and the item dropped at the player's feet |
-| Permission revoked while the menu is open | not run |
+| Permission revoked while the menu is open: refused, emeralds kept | played by the test client, revoked with `set_permission` by separate test code; fails without the recheck |
 | Record removed when the player disconnects with the menu open | played by the test client; also passes without the leave handler, fails without both it and the close handler |
 | Bedrock clients | not run |

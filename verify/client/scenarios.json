@@ -498,7 +498,7 @@
       ]
     },
     {
-      "id": "menu-drop-key-presses-confirm",
+      "id": "menu-drop-key-does-not-buy",
       "skills": [
         "pumpkin-menu-gui"
       ],
@@ -519,12 +519,48 @@
       ],
       "expect": "pass",
       "output": [
-        "^CLIENT OWNS Bread x8$",
-        "^CLIENT OWNS Emerald x9$"
+        "^CLIENT MENU still open after drop-key$",
+        "^CLIENT OWNS Emerald x10$"
+      ],
+      "absent": [
+        "^CLIENT OWNS Bread ",
+        "^CLIENT DROPPED Bread ",
+        "^CLIENT CHAT Bought "
       ]
     },
     {
-      "id": "menu-number-key-presses-confirm",
+      "id": "menu-control-drop-does-not-buy",
+      "skills": [
+        "pumpkin-menu-gui"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-menu-gui/assets/template"
+        }
+      ],
+      "client": "buy-and-count",
+      "setup": [
+        {
+          "command": "give probe minecraft:emerald 10",
+          "ack": "^Gave 10 \\[Emerald\\] to probe$"
+        }
+      ],
+      "say": [
+        "control-drop"
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT MENU still open after control-drop$",
+        "^CLIENT OWNS Emerald x10$"
+      ],
+      "absent": [
+        "^CLIENT OWNS Bread ",
+        "^CLIENT DROPPED Bread ",
+        "^CLIENT CHAT Bought "
+      ]
+    },
+    {
+      "id": "menu-number-key-does-not-buy",
       "skills": [
         "pumpkin-menu-gui"
       ],
@@ -545,8 +581,391 @@
       ],
       "expect": "pass",
       "output": [
+        "^CLIENT MENU still open after number-key$",
+        "^CLIENT OWNS Emerald x10$"
+      ],
+      "absent": [
+        "^CLIENT OWNS Bread ",
+        "^CLIENT DROPPED Bread ",
+        "^CLIENT CHAT Bought "
+      ]
+    },
+    {
+      "id": "menu-offhand-key-does-not-buy",
+      "skills": [
+        "pumpkin-menu-gui"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-menu-gui/assets/template"
+        }
+      ],
+      "client": "buy-and-count",
+      "setup": [
+        {
+          "command": "give probe minecraft:emerald 10",
+          "ack": "^Gave 10 \\[Emerald\\] to probe$"
+        }
+      ],
+      "say": [
+        "offhand"
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT MENU still open after offhand$",
+        "^CLIENT OWNS Emerald x10$"
+      ],
+      "absent": [
+        "^CLIENT OWNS Bread ",
+        "^CLIENT DROPPED Bread ",
+        "^CLIENT CHAT Bought "
+      ]
+    },
+    {
+      "id": "menu-shift-click-does-not-buy",
+      "skills": [
+        "pumpkin-menu-gui"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-menu-gui/assets/template"
+        }
+      ],
+      "client": "buy-and-count",
+      "setup": [
+        {
+          "command": "give probe minecraft:emerald 10",
+          "ack": "^Gave 10 \\[Emerald\\] to probe$"
+        }
+      ],
+      "say": [
+        "shift"
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT MENU still open after shift$",
+        "^CLIENT OWNS Emerald x10$"
+      ],
+      "absent": [
+        "^CLIENT OWNS Bread ",
+        "^CLIENT DROPPED Bread ",
+        "^CLIENT CHAT Bought "
+      ]
+    },
+    {
+      "id": "menu-shift-right-click-does-not-buy",
+      "skills": [
+        "pumpkin-menu-gui"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-menu-gui/assets/template"
+        }
+      ],
+      "client": "buy-and-count",
+      "setup": [
+        {
+          "command": "give probe minecraft:emerald 10",
+          "ack": "^Gave 10 \\[Emerald\\] to probe$"
+        }
+      ],
+      "say": [
+        "shift-right"
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT MENU still open after shift-right$",
+        "^CLIENT OWNS Emerald x10$"
+      ],
+      "absent": [
+        "^CLIENT OWNS Bread ",
+        "^CLIENT DROPPED Bread ",
+        "^CLIENT CHAT Bought "
+      ]
+    },
+    {
+      "id": "menu-middle-click-does-not-buy",
+      "skills": [
+        "pumpkin-menu-gui"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-menu-gui/assets/template"
+        }
+      ],
+      "client": "buy-and-count",
+      "setup": [
+        {
+          "command": "give probe minecraft:emerald 10",
+          "ack": "^Gave 10 \\[Emerald\\] to probe$"
+        }
+      ],
+      "say": [
+        "middle"
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT MENU still open after middle$",
+        "^CLIENT OWNS Emerald x10$"
+      ],
+      "absent": [
+        "^CLIENT OWNS Bread ",
+        "^CLIENT DROPPED Bread ",
+        "^CLIENT CHAT Bought "
+      ]
+    },
+    {
+      "id": "menu-left-click-buys-after-ignored-keys",
+      "skills": [
+        "pumpkin-menu-gui"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-menu-gui/assets/template"
+        }
+      ],
+      "client": "buy-and-count",
+      "setup": [
+        {
+          "command": "give probe minecraft:emerald 10",
+          "ack": "^Gave 10 \\[Emerald\\] to probe$"
+        }
+      ],
+      "say": [
+        "drop-key",
+        "number-key",
+        "shift",
+        "left"
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT MENU still open after shift$",
         "^CLIENT OWNS Bread x8$",
         "^CLIENT OWNS Emerald x9$"
+      ]
+    },
+    {
+      "id": "menu-right-click-buys",
+      "skills": [
+        "pumpkin-menu-gui"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-menu-gui/assets/template"
+        }
+      ],
+      "client": "buy-and-count",
+      "setup": [
+        {
+          "command": "give probe minecraft:emerald 10",
+          "ack": "^Gave 10 \\[Emerald\\] to probe$"
+        }
+      ],
+      "say": [
+        "right"
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT Bought bread x8 for 1 emerald\\.$",
+        "^CLIENT OWNS Bread x8$",
+        "^CLIENT OWNS Emerald x9$"
+      ]
+    },
+    {
+      "id": "menu-permission-revoked-while-open",
+      "skills": [
+        "pumpkin-menu-gui"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-menu-gui/assets/template"
+        },
+        {
+          "fixture": "state-probe"
+        }
+      ],
+      "client": "buy-and-count",
+      "setup": [
+        {
+          "command": "give probe minecraft:emerald 10",
+          "ack": "^Gave 10 \\[Emerald\\] to probe$"
+        }
+      ],
+      "say": [
+        "/probe menu deny",
+        "left",
+        "/probe menu restore"
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT probe: has my-menu:shop=false$",
+        "^CLIENT CHAT You may not use the shop\\.$",
+        "^CLIENT CHAT probe: has my-menu:shop=true$",
+        "^CLIENT OWNS Emerald x10$"
+      ],
+      "absent": [
+        "^CLIENT OWNS Bread "
+      ]
+    },
+    {
+      "id": "menu-offhand-swap-takes-nothing",
+      "skills": [
+        "pumpkin-menu-gui"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-menu-gui/assets/template"
+        },
+        {
+          "fixture": "state-probe"
+        }
+      ],
+      "client": "offhand",
+      "say": [
+        "shop"
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT probe: off hand=nothing$"
+      ]
+    },
+    {
+      "id": "default-menu-offhand-swap",
+      "skills": [
+        "pumpkin-menu-gui"
+      ],
+      "plugins": [
+        {
+          "fixture": "unsafe-menu"
+        },
+        {
+          "fixture": "state-probe"
+        }
+      ],
+      "client": "offhand",
+      "say": [
+        "unsafe"
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT probe: off hand=diamond x1$"
+      ]
+    },
+    {
+      "id": "menu-left-drag-across-confirm-does-not-buy",
+      "skills": [
+        "pumpkin-menu-gui"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-menu-gui/assets/template"
+        },
+        {
+          "fixture": "state-probe"
+        }
+      ],
+      "client": "probe-drag",
+      "setup": [
+        {
+          "command": "give probe minecraft:emerald 10",
+          "ack": "^Gave 10 \\[Emerald\\] to probe$"
+        }
+      ],
+      "say": [
+        "shop",
+        "left"
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT probe: cursor=emerald x10$",
+        "^CLIENT OWNS Emerald x20$"
+      ],
+      "absent": [
+        "^CLIENT OWNS Bread ",
+        "^CLIENT CHAT Bought "
+      ]
+    },
+    {
+      "id": "menu-right-drag-across-confirm-does-not-buy",
+      "skills": [
+        "pumpkin-menu-gui"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-menu-gui/assets/template"
+        },
+        {
+          "fixture": "state-probe"
+        }
+      ],
+      "client": "probe-drag",
+      "setup": [
+        {
+          "command": "give probe minecraft:emerald 10",
+          "ack": "^Gave 10 \\[Emerald\\] to probe$"
+        }
+      ],
+      "say": [
+        "shop",
+        "right"
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT probe: cursor=emerald x10$",
+        "^CLIENT OWNS Emerald x20$"
+      ],
+      "absent": [
+        "^CLIENT OWNS Bread ",
+        "^CLIENT CHAT Bought "
+      ]
+    },
+    {
+      "id": "menu-drag-with-held-stack",
+      "skills": [
+        "pumpkin-menu-gui"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-menu-gui/assets/template"
+        },
+        {
+          "fixture": "state-probe"
+        }
+      ],
+      "client": "probe-drag",
+      "say": [
+        "shop"
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT probe: cursor=emerald x10$",
+        "^CLIENT OWNS Emerald x10$"
+      ]
+    },
+    {
+      "id": "default-menu-drag-with-held-stack",
+      "skills": [
+        "pumpkin-menu-gui"
+      ],
+      "plugins": [
+        {
+          "fixture": "unsafe-menu"
+        },
+        {
+          "fixture": "state-probe"
+        }
+      ],
+      "client": "probe-drag",
+      "say": [
+        "unsafe"
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT probe: cursor=emerald x10$",
+        "^CLIENT CHAT probe: cursor=nothing$"
+      ],
+      "absent": [
+        "^CLIENT OWNS Emerald "
       ]
     },
     {
@@ -2036,6 +2455,249 @@
             "^CLIENT SHOW objective probe_board "
           ]
         }
+      ]
+    },
+    {
+      "id": "probe-teleport-into-the-end",
+      "skills": [
+        "pumpkin-player-state"
+      ],
+      "plugins": [
+        {
+          "fixture": "state-probe"
+        }
+      ],
+      "client": "state",
+      "say": [
+        "/probe go end",
+        "~60",
+        "/probe go where"
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT probe: built floor=stone feet=air; right after the call world=minecraft:overworld at ",
+        "^CLIENT SHOW world minecraft:the_end$",
+        "^CLIENT CHAT probe: now world=minecraft:the_end at 1608\\.5 101\\.0 8\\.5$",
+        "^CLIENT STATE at 1608\\.5 101\\.0 8\\.5$"
+      ],
+      "rejoin": [
+        {
+          "say": [
+            "/probe go where"
+          ],
+          "output": [
+            "^CLIENT CHAT probe: now world=minecraft:the_end at 1608\\.5 101\\.0 8\\.5$",
+            "^CLIENT STATE at 1608\\.5 101\\.0 8\\.5$"
+          ]
+        },
+        {
+          "restart": true,
+          "say": [
+            "/probe go overworld",
+            "~60",
+            "/probe go where"
+          ],
+          "output": [
+            "^CLIENT SHOW world minecraft:the_end$",
+            "^CLIENT CHAT probe: built floor=stone feet=air; right after the call world=minecraft:the_end at ",
+            "^CLIENT SHOW world minecraft:overworld$",
+            "^CLIENT CHAT probe: now world=minecraft:overworld at 8\\.5 151\\.0 8\\.5$"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "player-home-in-the-end",
+      "skills": [
+        "pumpkin-player-state"
+      ],
+      "plugins": [
+        {
+          "fixture": "state-probe"
+        },
+        {
+          "template": "pumpkin-player-state/assets/template"
+        }
+      ],
+      "client": "state",
+      "say": [
+        "/probe go end",
+        "~60",
+        "/tp @s ~1 ~ ~",
+        "/home set",
+        "/probe go overworld",
+        "~60",
+        "/home",
+        "~60",
+        "/probe go where"
+      ],
+      "setup": [
+        {
+          "command": "op probe",
+          "ack": "probe"
+        }
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT Home set\\.$",
+        "^CLIENT SHOW world minecraft:overworld$",
+        "^CLIENT CHAT Welcome home\\.$",
+        "^CLIENT CHAT probe: now world=minecraft:the_end at 1609\\.5 101\\.0 8\\.5$",
+        "^CLIENT STATE at 1609\\.5 101\\.0 8\\.5$"
+      ],
+      "rejoin": [
+        {
+          "restart": true,
+          "say": [
+            "/probe go overworld",
+            "~60",
+            "/home",
+            "~60",
+            "/probe go where"
+          ],
+          "output": [
+            "^CLIENT SHOW world minecraft:overworld$",
+            "^CLIENT CHAT Welcome home\\.$",
+            "^CLIENT CHAT probe: now world=minecraft:the_end at 1609\\.5 101\\.0 8\\.5$",
+            "^CLIENT STATE at 1609\\.5 101\\.0 8\\.5$"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "probe-lasting-effects",
+      "skills": [
+        "pumpkin-player-state"
+      ],
+      "plugins": [
+        {
+          "fixture": "state-probe"
+        }
+      ],
+      "client": "chat",
+      "say": [
+        "/probe effect night",
+        "/probe effect strength",
+        "/probe effect show"
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT probe: StatusEffectType::NightVision added, has=true$",
+        "^CLIENT CHAT probe: StatusEffectType::Strength added, has=true$",
+        "^CLIENT SHOW effect NightVision amplifier 0 for 2400 ticks$",
+        "^CLIENT SHOW effect Strength amplifier 2 for 2400 ticks$",
+        "^CLIENT CHAT probe: effects \\[StatusEffectType::NightVision StatusEffectType::Strength\\] health=20$"
+      ],
+      "rejoin": [
+        {
+          "say": [
+            "/probe effect show"
+          ],
+          "output": [
+            "^CLIENT SHOW effect NightVision amplifier 0 for \\d+ ticks$",
+            "^CLIENT SHOW effect Strength amplifier 2 for \\d+ ticks$",
+            "^CLIENT CHAT probe: effects \\[StatusEffectType::NightVision StatusEffectType::Strength\\] health=20$"
+          ]
+        },
+        {
+          "restart": true,
+          "say": [
+            "/probe effect show",
+            "/probe effect unnight",
+            "/probe effect unstrength",
+            "/probe effect show"
+          ],
+          "output": [
+            "^CLIENT SHOW effect NightVision amplifier 0 for \\d+ ticks$",
+            "^CLIENT SHOW effect Strength amplifier 2 for \\d+ ticks$",
+            "^CLIENT CHAT probe: effects \\[StatusEffectType::NightVision StatusEffectType::Strength\\] health=20$",
+            "^CLIENT CHAT probe: StatusEffectType::NightVision removed, has=false$",
+            "^CLIENT CHAT probe: StatusEffectType::Strength removed, has=false$",
+            "^CLIENT SHOW effect NightVision removed$",
+            "^CLIENT SHOW effect Strength removed$",
+            "^CLIENT CHAT probe: effects \\[\\] health=20$"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "probe-poison-takes-health",
+      "skills": [
+        "pumpkin-player-state"
+      ],
+      "plugins": [
+        {
+          "fixture": "state-probe"
+        }
+      ],
+      "client": "state",
+      "say": [
+        "/probe vital food",
+        "/probe effect poison",
+        "~100",
+        "/probe effect show",
+        "/probe effect unpoison",
+        "/probe effect show"
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT SHOW effect Poison amplifier 1 for 2400 ticks$",
+        "^CLIENT CHAT probe: effects \\[StatusEffectType::Poison\\] health=(?!20$)[\\d.]+$",
+        "^CLIENT SHOW effect Poison removed$",
+        "^CLIENT CHAT probe: StatusEffectType::Poison removed, has=false$",
+        "^CLIENT STATE health (?!20\\.0 )[\\d.]+ food 7 "
+      ]
+    },
+    {
+      "id": "probe-instant-damage",
+      "skills": [
+        "pumpkin-player-state"
+      ],
+      "plugins": [
+        {
+          "fixture": "state-probe"
+        }
+      ],
+      "client": "state",
+      "say": [
+        "/probe vital food",
+        "/probe effect harm",
+        "~40",
+        "/probe effect show"
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT SHOW effect InstantDamage amplifier 0 for 1 ticks$",
+        "^CLIENT SHOW effect InstantDamage removed$",
+        "^CLIENT CHAT probe: effects \\[\\] health=14$",
+        "^CLIENT STATE health 14\\.0 food 7 "
+      ]
+    },
+    {
+      "id": "probe-instant-health",
+      "skills": [
+        "pumpkin-player-state"
+      ],
+      "plugins": [
+        {
+          "fixture": "state-probe"
+        }
+      ],
+      "client": "state",
+      "say": [
+        "/probe vital food",
+        "/probe vital damage",
+        "/probe effect mend",
+        "~40",
+        "/probe effect show"
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT probe: damage\\(8\\) health=12$",
+        "^CLIENT SHOW effect InstantHealth amplifier 0 for 1 ticks$",
+        "^CLIENT SHOW effect InstantHealth removed$",
+        "^CLIENT CHAT probe: effects \\[\\] health=16$",
+        "^CLIENT STATE health 16\\.0 food 7 "
       ]
     }
   ]

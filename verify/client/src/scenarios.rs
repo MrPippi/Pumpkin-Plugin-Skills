@@ -13,7 +13,7 @@ use crate::{
     },
 };
 
-pub const NAMES: &[&str] = &["join", "chat", "inventory", "column", "state", "mine", "chest", "chest-after-menu", "buy", "poor", "pages", "steal", "stale", "take-unsafe", "menu-op", "drag-carried", "buy-and-count", "leave"];
+pub const NAMES: &[&str] = &["join", "chat", "inventory", "column", "state", "mine", "chest", "chest-after-menu", "buy", "poor", "pages", "steal", "stale", "take-unsafe", "menu-op", "drag-carried", "buy-and-count", "probe-drag", "offhand", "leave"];
 
 const MENU_SLOTS: usize = 27;
 const FIRST_OFFER: usize = 0;
@@ -94,6 +94,8 @@ pub async fn run(bot: &Client, scenario: &str, lines: &[String]) -> Outcome<()> 
         "menu-op" => menu_ops::menu_op(bot, lines).await,
         "drag-carried" => menu_ops::drag_carried(bot, lines).await,
         "buy-and-count" => menu_ops::buy_and_count(bot, lines).await,
+        "probe-drag" => menu_ops::probe_drag(bot, lines).await,
+        "offhand" => menu_ops::offhand(bot, lines).await,
         // `leave open`: disconnect with the menu open. `leave chest`: the same player uses a chest.
         "leave" => match lines.first().map(String::as_str) {
             Some("open") => {

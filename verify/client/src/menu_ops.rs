@@ -9,7 +9,10 @@ use azalea::{
     container::ContainerHandleRef,
     ecs::query::With,
     entity::metadata::ItemItem,
-    inventory::operations::{ClickOperation, PickupAllClick, QuickCraftClick, QuickCraftKind, QuickCraftStatus, SwapClick, ThrowClick},
+    inventory::operations::{
+        CloneClick, ClickOperation, PickupAllClick, PickupClick, QuickCraftClick, QuickCraftKind, QuickCraftStatus, QuickMoveClick, SwapClick,
+        ThrowClick,
+    },
     prelude::*,
     registry::{builtin::ItemKind, item::ItemStack},
 };
@@ -20,6 +23,8 @@ use crate::steps::{Outcome, expect_item, fail, own_slot_with, own_slots, owned, 
 const BUTTON: usize = 4;
 const FIRST_OFFER: usize = 0;
 const CONFIRM: usize = 11;
+/// The `target_slot` of a swap click that means the off hand (the F key).
+const OFF_HAND: u8 = 40;
 /// Empty in both menus.
 const EMPTY_SLOTS: [u16; 2] = [0, 1];
 /// Ticks between clicks, and for the server to act on the last one.
@@ -119,10 +124,14 @@ async fn operate(bot: &Client, opened: &ContainerHandleRef, operation: &str) -> 
 }
 
 async fn drag(bot: &Client, opened: &ContainerHandleRef) {
+    drag_over(bot, opened, QuickCraftKind::Left, &EMPTY_SLOTS).await;
+}
+
+async fn drag_over(bot: &Client, opened: &ContainerHandleRef, kind: QuickCraftKind, slots: &[u16]) {
     // azalea 0.17.0 has no `From` for this variant
-    let step = |status| ClickOperation::QuickCraft(QuickCraftClick { kind: QuickCraftKind::Left, status });
+    let step = |status| ClickOperation::QuickCraft(QuickCraftClick { kind: kind.clone(), status });
     opened.click(step(QuickCraftStatus::Start));
-    for slot in EMPTY_SLOTS {
+    for &slot in slots {
         opened.click(step(QuickCraftStatus::Add { slot }));
     }
     opened.click(step(QuickCraftStatus::End));
@@ -176,21 +185,96 @@ pub async fn drag_carried(bot: &Client, lines: &[String]) -> Outcome<()> {
     Ok(())
 }
 
-/// `buy-and-count [drop-key|number-key]`: buys the first offer with whatever the test script put
-/// into the inventory, then prints what the player holds according to the server. The confirm
-/// button is left-clicked, or pressed with the key named by the argument.
+/// The click that pressing the confirm button with `way` sends.
+fn press(way: &str) -> Outcome<ClickOperation> {
+    let slot = CONFIRM as u16;
+    Ok(match way {
+        "left" => PickupClick::Left { slot: Some(slot) }.into(),
+        "right" => PickupClick::Right { slot: Some(slot) }.into(),
+        "shift" => QuickMoveClick::Left { slot }.into(),
+        "shift-right" => QuickMoveClick::Right { slot }.into(),
+        "middle" => CloneClick { slot }.into(),
+        "drop-key" => ThrowClick::Single { slot }.into(),
+        "control-drop" => ThrowClick::All { slot }.into(),
+        "number-key" => SwapClick { source_slot: slot, target_slot: 0 }.into(),
+        "offhand" => SwapClick { source_slot: slot, target_slot: OFF_HAND }.into(),
+        other => return fail(format!("unknown way to press a button: {other}")),
+    })
+}
+
+/// `buy-and-count [way ...]`: buys the first offer with whatever the test script put into the
+/// inventory, then prints what the player holds according to the server. The confirm button is
+/// pressed once with each way named (none: a left click). Only `left` and `right` may close the
+/// menu; after any other way it must still be open. A line starting with `/` is said in chat
+/// while the menu is open.
 pub async fn buy_and_count(bot: &Client, lines: &[String]) -> Outcome<()> {
     let confirm = open_menu(bot, "shop").await?;
-    match lines.first().map(String::as_str) {
-        None => confirm.left_click(CONFIRM),
-        Some("drop-key") => confirm.click(ThrowClick::Single { slot: CONFIRM as u16 }),
-        Some("number-key") => confirm.click(SwapClick { source_slot: CONFIRM as u16, target_slot: 0 }),
-        Some(other) => return fail(format!("unknown way to press a button: {other}")),
+    let left = ["left".to_string()];
+    let ways = if lines.is_empty() { &left[..] } else { lines };
+    for way in ways {
+        if way.starts_with('/') {
+            bot.chat(way.as_str());
+            bot.wait_ticks(SETTLE_TICKS).await;
+            continue;
+        }
+        confirm.click(press(way)?);
+        if way == "left" || way == "right" {
+            wait_closed(bot).await?;
+        } else {
+            bot.wait_ticks(SETTLE_TICKS).await;
+            if screen(bot)?.id() != confirm.id() {
+                return fail(format!("the menu did not stay open after {way}"));
+            }
+            println!("CLIENT MENU still open after {way}");
+        }
     }
-    wait_closed(bot).await?;
+    if screen(bot)?.id() != 0 {
+        screen(bot)?.close();
+        wait_closed(bot).await?;
+    }
     bot.wait_ticks(SETTLE_TICKS).await;
     print_dropped(bot)?;
     run_command(bot, "shop", 0).await?;
     print_owned(&totals(bot)?);
+    Ok(())
+}
+
+/// `probe-drag <shop|unsafe> [left|right]`: opens the menu, has the probe plugin put a stack on the
+/// cursor and drags it over two empty menu slots. With `left` or `right` it is a drag of that
+/// mouse button that also crosses the confirm button. The probe answers say what the server has on
+/// the cursor.
+pub async fn probe_drag(bot: &Client, lines: &[String]) -> Outcome<()> {
+    let (menu, across) = match lines {
+        [menu] => (menu, None),
+        [menu, kind] if kind == "left" => (menu, Some(QuickCraftKind::Left)),
+        [menu, kind] if kind == "right" => (menu, Some(QuickCraftKind::Right)),
+        _ => return fail("expected a menu and optionally left or right"),
+    };
+    let opened = open_menu(bot, menu).await?;
+    bot.chat("/probe hand cursor");
+    bot.wait_ticks(SETTLE_TICKS).await;
+    match across {
+        None => drag(bot, &opened).await,
+        Some(kind) => drag_over(bot, &opened, kind, &[EMPTY_SLOTS[0], CONFIRM as u16, EMPTY_SLOTS[1]]).await,
+    }
+    bot.wait_ticks(SETTLE_TICKS).await;
+    bot.chat("/probe hand held");
+    bot.wait_ticks(SETTLE_TICKS).await;
+    close(bot).await?;
+    open_menu(bot, menu).await?;
+    print_owned(&totals(bot)?);
+    Ok(())
+}
+
+/// `offhand <shop|unsafe>`: the F key on the button, then the probe plugin says what the server
+/// has in the off hand.
+pub async fn offhand(bot: &Client, lines: &[String]) -> Outcome<()> {
+    let [menu] = lines else { return fail("expected a menu") };
+    let opened = open_menu(bot, menu).await?;
+    opened.click(SwapClick { source_slot: BUTTON as u16, target_slot: OFF_HAND });
+    bot.wait_ticks(SETTLE_TICKS).await;
+    close(bot).await?;
+    bot.chat("/probe hand off");
+    bot.wait_ticks(SETTLE_TICKS).await;
     Ok(())
 }

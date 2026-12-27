@@ -44,7 +44,7 @@ skills:
       - "unsupported version of the API"
 
   - id: pumpkin-menu-gui
-    version: "1.0.1"
+    version: "1.0.2"
     status: active
     category: gui
     description: "用箱子介面做按鈕選單（分頁、確認對話框），只處理自己的選單、按鈕拿不走、不會重複扣款 / Build chest menus with buttons (pages, confirmation dialog) that handle only their own clicks, cannot be robbed and never charge twice"
@@ -331,7 +331,7 @@ skills:
       - "add_objective"
 
   - id: pumpkin-player-state
-    version: "1.0.1"
+    version: "1.0.2"
     status: active
     category: player
     description: "改變玩家的狀態：傳送（位置要連同世界一起保存）、生命值與飢餓值、遊戲模式、經驗與效果 / Change a player's state: teleporting (a position is saved with its world), health and hunger, game mode, experience and effects"
