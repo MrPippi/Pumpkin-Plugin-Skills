@@ -52,6 +52,11 @@ const RULES = [
     expected: (t) => t.rust.minimum,
   },
   {
+    what: 'Bedrock version',
+    pattern: /\bBedrock\s+(\d+\.\d+\.\d+)\b/g,
+    expected: (t) => t.bedrock?.version ?? [],
+  },
+  {
     what: 'server SHA-256',
     pattern: /\b[0-9a-f]{64}\b/g,
     expected: (t) => Object.values(t.server).map((server) => server.sha256),
@@ -67,6 +72,8 @@ export function versionMismatches(text, targets) {
     if (line.includes(NOT_CURRENT)) return;
     for (const rule of RULES) {
       const expected = [rule.expected(targets)].flat();
+      // A rule about something targets.json does not name has nothing to compare with
+      if (!expected.length) continue;
       for (const match of line.matchAll(rule.pattern)) {
         const found = match[1] ?? match[0];
         if (!expected.includes(found)) mismatches.push({ line: index + 1, what: rule.what, found, expected: expected.join(' or ') });

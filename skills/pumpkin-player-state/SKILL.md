@@ -172,5 +172,5 @@ be solid. Otherwise the player suffocates, falls or burns, and the server will n
 | Poison (amplifier 1) lowers health; instant damage and instant health change it once | played by the test client |
 | Death in lava at an unchecked position in the nether | seen once by hand, not part of the repeated checks |
 | How effects and flight look and feel on a real client, the effects not named here, the End portal and credits | not run |
-| Bedrock clients | not run |
+| Bedrock: `/gm creative`, a refused second call and `/heal` answer (mode and health on the client were not read) | played by a headless Bedrock client (join, chat, commands, received screen packets); menu clicks, blocks, movement not run |
 | Kicking, respawn location, attributes such as maximum health | not run |

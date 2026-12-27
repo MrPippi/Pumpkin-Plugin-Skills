@@ -3,6 +3,24 @@
 Notable changes to the skills and their verification. Versions of the skill collection are the
 `version` of `skills/skills-registry.yml`.
 
+## 0.7.0 - 2026-12-27
+
+### Added
+
+- A Bedrock Edition player check: `scripts/bedrock-check.mjs` with a headless client
+  (`verify/bedrock-client/`) that joins, chats, runs commands and prints what it is sent. Menu
+  clicks, block actions and movement are not covered. It runs in its own workflow
+  (`skills-bedrock.yml`).
+- Bedrock rows in the verification status of the nine skills it exercises.
+- `targets.json` names the Bedrock protocol version, and the version check covers it.
+- `state-probe` can put its objective on the sidebar while a player is online.
+
+### Fixed
+
+- `pumpkin-scoreboard-display` said a joining client is sent the display slots. That holds for Java
+  only: a Bedrock player who joins gets no sidebar. The template now sets the display slot again
+  when a player joins, and the Bedrock check plays it.
+
 ## 0.6.1 - 2026-12-27
 
 ### Fixed

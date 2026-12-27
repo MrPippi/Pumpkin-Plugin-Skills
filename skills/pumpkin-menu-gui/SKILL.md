@@ -265,4 +265,5 @@ A record that outlives its menu cancels that player's clicks in every chest.
 | Full inventory, or room for only part of the stack: refused, payment kept, nothing dropped | played by the test client. Without the `has_space_for` check the payment is taken and the item dropped at the player's feet |
 | Permission revoked while the menu is open: refused, emeralds kept | played by the test client, revoked with `set_permission` by separate test code; fails without the recheck |
 | Record removed when the player disconnects with the menu open | played by the test client; also passes without the leave handler, fails without both it and the close handler |
-| Bedrock clients | not run |
+| Bedrock: `/shop` opens a container window with the template's items in their slots | played by a headless Bedrock client (join, chat, commands, received screen packets); menu clicks, blocks, movement not run |
+| Clicking, dragging or taking items as a Bedrock player | not run |

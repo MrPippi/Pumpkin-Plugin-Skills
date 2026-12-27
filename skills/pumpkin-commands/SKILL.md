@@ -243,3 +243,4 @@ Everything in it is lost when the server stops. Saving is a separate concern.
 | `Quotable` strings, the other argument types | not run |
 | `CommandNode::require` | not run: the server source returns `not implemented` |
 | Command blocks and RCON as senders | not run |
+| Bedrock: `add` without operator rights is refused, with them it adds; `show` answers. A refused or failed command arrives as the key `commands.generic.syntax` with the message as its parameter | played by a headless Bedrock client (join, chat, commands, received screen packets); menu clicks, blocks, movement not run |

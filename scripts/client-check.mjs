@@ -22,7 +22,7 @@ import { CACHE_DIR, REPO_ROOT, readTargets, readText, rel } from './lib/repo.mjs
 import { readRegistry } from './lib/registry.mjs';
 import { listFixtures, listTemplates } from './lib/templates.mjs';
 import { installPlugins } from './lib/plugins-dir.mjs';
-import { CLIENT, CLIENT_TARGET, runClientScenario } from './lib/client-run.mjs';
+import { CLIENT, CLIENT_TARGET, reportResults, runClientScenario, selectScenarios } from './lib/client-run.mjs';
 import { downloadServer, pinnedServer } from './lib/pumpkin-server.mjs';
 
 const CLIENT_DIR = path.join(REPO_ROOT, 'verify', 'client');
@@ -57,22 +57,9 @@ function buildClient() {
 
 function loadScenarios(only, registry) {
   const { scenarios } = JSON.parse(readText(SCENARIOS_PATH));
-  const skillIds = registry.skills.map((skill) => skill.id);
-  for (const s of scenarios) {
-    const at = (message) => new Error(`${rel(SCENARIOS_PATH)}: scenario ${JSON.stringify(s.id)}: ${message}`);
-    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(s.id ?? '')) throw at('id must be lowercase words joined by hyphens');
-    if (!Array.isArray(s.plugins)) throw at('"plugins" must be a list');
+  return selectScenarios(scenarios, only, registry.skills.map((skill) => skill.id), rel(SCENARIOS_PATH), (s, at) => {
     if (typeof s.client !== 'string') throw at('"client" must name a scenario of verify/client');
-    if ((s.setup ?? []).some((step) => typeof step.command !== 'string' || typeof step.ack !== 'string')) throw at('"setup" entries are {"command", "ack"}');
-    if (!['pass', 'fail'].includes(s.expect)) throw at('"expect" must be "pass" or "fail"');
-    if (!s.skills?.length || s.skills.some((id) => !skillIds.includes(id))) throw at(`"skills" must name registered skills (got ${JSON.stringify(s.skills)})`);
-  }
-  const ids = scenarios.map((s) => s.id);
-  const duplicate = ids.find((id, i) => ids.indexOf(id) !== i);
-  if (duplicate) throw new Error(`${rel(SCENARIOS_PATH)}: scenario "${duplicate}" is listed twice`);
-  const unknown = only.filter((id) => !ids.includes(id));
-  if (unknown.length) throw new Error(`Unknown scenario(s): ${unknown.join(', ')}. Known: ${ids.join(', ')}`);
-  return scenarios.filter((s) => only.length === 0 || only.includes(s.id));
+  });
 }
 
 async function main() {
@@ -93,15 +80,7 @@ async function main() {
     results.push(await runClientScenario(scenario, (dir) => installPlugins(scenario, projects, dir), binary));
   }
   console.log(`\nPumpkin ${targets.pumpkin.release} with the test client (${rel(CLIENT)})`);
-  for (const r of results) {
-    console.log(`${r.ok ? 'PASS' : 'FAIL'}  ${r.scenario.id} (${r.scenario.skills.join(', ')})${r.scenario.expect === 'fail' ? ' [negative control]' : ''}`);
-    for (const line of r.clientLines.filter((l) => /^CLIENT (?!SPAWNED|READY|PASS)/.test(l))) console.log(`      ${line}`);
-    for (const problem of r.problems) console.log(`      problem: ${problem}`);
-    for (const n of r.notes) console.log(`      note: ${n}`);
-  }
-  for (const r of results.filter((x) => flags.includes('--logs') || !x.ok)) {
-    console.log(`\n----- ${r.scenario.id}: client -----\n${r.clientLines.join('\n')}\n----- ${r.scenario.id}: server -----\n${r.serverLines.join('\n')}\n----- end -----`);
-  }
+  reportResults(results, flags.includes('--logs'));
   if (results.some((r) => !r.ok)) process.exit(1);
 }
 

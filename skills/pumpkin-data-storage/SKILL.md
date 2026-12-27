@@ -222,3 +222,4 @@ the value with the player; there is nothing to flush.
 | Custom data on items, block entities, chunks and other entities | not run |
 | A crash in the middle of a write | not run |
 | Large files, many writes a second | not run |
+| Bedrock: the message of the day is set, and read again after a server restart; the visit count grows (server log) | played by a headless Bedrock client (join, chat, commands, received screen packets); menu clicks, blocks, movement not run |

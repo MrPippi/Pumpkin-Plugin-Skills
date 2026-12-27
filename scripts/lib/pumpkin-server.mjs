@@ -6,6 +6,7 @@
  */
 import { spawn } from 'node:child_process';
 import crypto from 'node:crypto';
+import dgram from 'node:dgram';
 import fs from 'node:fs';
 import net from 'node:net';
 import path from 'node:path';
@@ -75,19 +76,63 @@ export function freePort() {
   });
 }
 
+const bedrockConfig = (port) =>
+  port === null
+    ? '[networking.bedrock]\nenabled = false\n'
+    : `[networking.bedrock]
+enabled = true
+online_mode = false
+
+[networking.bedrock.authentication]
+enabled = false
+
+[networking.bedrock.nethernet]
+address = "${LOOPBACK}:${port}"
+`;
+
+/**
+ * A port that is free for TCP and for UDP on the loopback interface right now: NetherNet uses
+ * both on the one port. A port that is free for one of them only is not rare on Windows, which
+ * reserves ranges of ports per protocol.
+ */
+export async function freeNethernetPort(attempts = 20) {
+  for (let attempt = 1; attempt <= attempts; attempt += 1) {
+    const port = await freePort();
+    if (await udpPortFree(port, [LOOPBACK])) return port;
+  }
+  throw new Error(`no port is free for both TCP and UDP on ${LOOPBACK} after ${attempts} tries`);
+}
+
+/**
+ * Whether nobody holds the UDP port, neither on the loopback interface nor on every interface
+ * (on Windows one can be bound while the other is taken, so both are tried).
+ */
+export async function udpPortFree(port, addresses = [LOOPBACK, '0.0.0.0']) {
+  for (const address of addresses) {
+    const free = await new Promise((resolve) => {
+      const probe = dgram.createSocket('udp4');
+      probe.once('error', () => probe.close(() => resolve(false)));
+      probe.bind({ port, address, exclusive: true }, () => probe.close(() => resolve(true)));
+    });
+    if (!free) return false;
+  }
+  return true;
+}
+
 /**
  * pumpkin.toml of a test server. Only the changed keys are written; the server fills in the rest.
  * Loopback only, nothing announced on the network, no telemetry and no update check.
  * `offlineClients` lets the test client join without a Mojang account: no authentication and no
  * encryption, which is acceptable only because the server listens on the loopback interface.
  * `rootToml` are top-level keys (such as `spawn_protection = 0`); TOML wants them before the tables.
+ * Bedrock is off unless `bedrockPort` is given: then it is on, without authentication, over
+ * NetherNet on the loopback interface (the key is `nethernet.address`; `[networking.bedrock]
+ * address` is ignored by the server, which then listens on every interface).
  */
-export const serverConfig = (port, { offlineClients = false, rootToml = '', seed = '' } = {}) => `${seed ? `seed = "${seed}"\n` : ''}${rootToml ? `${rootToml}\n\n` : ''}[networking.java]
+export const serverConfig = (port, { offlineClients = false, rootToml = '', seed = '', bedrockPort = null } = {}) => `${seed ? `seed = "${seed}"\n` : ''}${rootToml ? `${rootToml}\n\n` : ''}[networking.java]
 address = "${LOOPBACK}:${port}"
 ${offlineClients ? 'online_mode = false\nencryption = false\n' : ''}
-[networking.bedrock]
-enabled = false
-
+${bedrockConfig(bedrockPort)}
 [networking.lan_broadcast]
 enabled = false
 

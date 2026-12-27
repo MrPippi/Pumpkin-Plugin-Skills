@@ -190,3 +190,4 @@ impl EventHandler<PlayerJoinEvent> for TipAfterJoin {
 | Overlapping runs of a slow task | not run |
 | Tasks after the plugin is unloaded or reloaded | not run |
 | Timing on a lagging server | not run |
+| Bedrock: a countdown prints its numbers and `Go!`; stopping when none runs is refused | played by a headless Bedrock client (join, chat, commands, received screen packets); menu clicks, blocks, movement not run |

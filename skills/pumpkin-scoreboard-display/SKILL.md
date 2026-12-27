@@ -64,7 +64,8 @@ what the server put on its screen.
 | The scoreboard of a world is shared with the vanilla `scoreboard` command | Names can collide with objectives an operator made; pick a clear name | run |
 | `add_objective` for an existing name logs a warning and keeps the old objective | Check `has_objective` first | run |
 | `add_score` and `update_score` on a missing objective log a warning and store nothing; `add_score` still returns the amount | Read the score back with `get_score`, which is `None` then | run |
-| A client that joins is sent the existing objectives, display slots, scores and teams with their members | No per-player setup is needed for a shared sidebar or team | run (client view) |
+| A Java client that joins is sent the existing objectives, display slots, scores and teams with their members | No per-player setup is needed for a shared sidebar or team (not so for Bedrock, next row) | run (client view) |
+| A Bedrock client that joins is **not** sent the display slot of an objective made earlier, so it has no sidebar, also on a rejoin and after a restart. It is sent what changes while it is online: `add_objective` (it arrives as a sidebar, even before `set_display_slot`), `set_display_slot`, `update_score` | For Bedrock players, call `set_display_slot` again in the join handler and write their score after it. Lines of other holders are not sent again until their score changes | run (headless Bedrock client) |
 | Tab list header, footer and list name are not sent again after a rejoin or a restart | Set them in the join handler | run (client view); setting them from the join handler is not run |
 | Teams (`create_team`, `add_player_to_team`) stay over a rejoin and are gone after a restart | Create them in `on_load` and add players when they join | run (client view); doing so from those handlers is not run |
 | `update_team` empties the member list on the server, and the client is not told until it joins again | Read `get_team_players` before the update and add each one again after it | run (server and client view); adding one player again restored it |
@@ -95,7 +96,10 @@ pub fn prepare(server: &Server) -> Result<(), String> {
 /// Puts the value saved on the player back on the scoreboard. Called when the player joins.
 pub async fn restore(server: &Server, player: &Player) -> Result<i32, String> {
     let coins = player.get_int(NAMESPACE, SAVED).await.unwrap_or(0);
-    scoreboard(server)?.update_score(&player.get_name(), OBJECTIVE, coins, None);
+    let scoreboard = scoreboard(server)?;
+    // A Bedrock client that joins is not sent the display slot of an existing objective.
+    scoreboard.set_display_slot(DisplaySlot::Sidebar, OBJECTIVE);
+    scoreboard.update_score(&player.get_name(), OBJECTIVE, coins, None);
     Ok(coins)
 }
 ```
@@ -195,7 +199,8 @@ Ending it:
 8. No lock is held across an `.await`.
 9. Tab list header, footer and name are set again on every join.
 10. After `update_team` the members are added again.
-11. Test with a restart and with a second join; look at it from a client.
+11. If Bedrock players may join, the join handler calls `set_display_slot` again: without it they see no sidebar. `restore` does this.
+12. Test with a restart and with a second join; look at it from a client, and from a Bedrock client if those matter.
 
 ## Verification status
 
@@ -215,4 +220,6 @@ Ending it:
 | How any of this looks on a real client (position, colours, timing of fades) | not run: the test client prints packets, it does not render |
 | Number formats, sidebar slots per team colour, the list name as other players get it, removing it with `None` | not run |
 | Name tags, team settings other than prefix and colour (friendly fire, collision, name tag visibility), per-player scoreboards | not run |
-| Bedrock clients | not run |
+| Bedrock: the score, title, subtitle, action bar and boss bar are sent, the score survives a restart, a rejoining player gets the bar, `/event` is refused without operator rights | played by a headless Bedrock client (join, chat, commands, received screen packets); menu clicks, blocks, movement not run |
+| Bedrock: the sidebar is sent on joining and after a restart, because the join handler sets the display slot again; without that call no display slot arrives | played by a headless Bedrock client; whether and how a real Bedrock client draws it was not checked |
+| Bedrock: teams, tab list, effects, how anything is drawn | not run |

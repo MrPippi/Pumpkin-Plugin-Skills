@@ -44,7 +44,10 @@ pub fn prepare(server: &Server) -> Result<(), String> {
 /// Puts the value saved on the player back on the scoreboard. Called when the player joins.
 pub async fn restore(server: &Server, player: &Player) -> Result<i32, String> {
     let coins = player.get_int(NAMESPACE, SAVED).await.unwrap_or(0);
-    scoreboard(server)?.update_score(&player.get_name(), OBJECTIVE, coins, None);
+    let scoreboard = scoreboard(server)?;
+    // A Bedrock client that joins is not sent the display slot of an existing objective.
+    scoreboard.set_display_slot(DisplaySlot::Sidebar, OBJECTIVE);
+    scoreboard.update_score(&player.get_name(), OBJECTIVE, coins, None);
     Ok(coins)
 }
 

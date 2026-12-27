@@ -9,6 +9,10 @@
     "crate": "pumpkin-plugin-api",
     "requirement": "=0.3.0"
   },
+  "bedrock": {
+    "$comment": "Protocol version the Bedrock test client speaks: the one this server release serves.",
+    "version": "1.26.70"
+  },
   "rust": {
     "channel": "stable",
     "minimum": "1.97",

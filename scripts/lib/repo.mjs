@@ -44,6 +44,7 @@ export function targetsProblems(targets) {
     problems.push(`pluginApi.requirement "${targets.pluginApi.requirement}" must pin one version, like "=1.2.3"`);
   }
   if (!/^\d+\.\d+$/.test(targets.rust.minimum)) problems.push(`rust.minimum "${targets.rust.minimum}" must look like "1.97"`);
+  if (targets.bedrock && !/^\d+\.\d+\.\d+$/.test(targets.bedrock.version ?? '')) problems.push('bedrock.version must look like "1.2.3"');
   const legacy = targets.legacy;
   if (legacy) {
     if (!/^=\d+\.\d+\.\d+$/.test(legacy.pluginApi?.requirement ?? '')) problems.push('legacy.pluginApi.requirement must pin one version');

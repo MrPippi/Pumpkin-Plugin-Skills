@@ -40,7 +40,7 @@ const COMMANDS: &[(&str, &[(&str, Act)])] = &[
     ("tab", &[("header", Act::TabHeader), ("name", Act::TabName(true)), ("unname", Act::TabName(false))]),
     ("go", &[("nether", Act::GoNether), ("overworld", Act::GoOverworld), ("end", Act::GoEnd), ("wall", Act::GoWall), ("where", Act::Where)]),
     ("vital", &[("damage", Act::Damage), ("heal", Act::Heal), ("overheal", Act::Overheal), ("food", Act::Food), ("level", Act::Level), ("show", Act::Vitals)]),
-    ("board", &[("create", Act::BoardCreate), ("duplicate", Act::BoardDuplicate), ("missing", Act::BoardMissing), ("slots", Act::BoardSlots), ("show", Act::BoardShow), ("count", Act::Count)]),
+    ("board", &[("create", Act::BoardCreate), ("duplicate", Act::BoardDuplicate), ("missing", Act::BoardMissing), ("slots", Act::BoardSlots), ("sidebar", Act::BoardSidebar), ("show", Act::BoardShow), ("count", Act::Count)]),
 ];
 
 struct StateProbe;

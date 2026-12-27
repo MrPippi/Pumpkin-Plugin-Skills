@@ -1,0 +1,431 @@
+{
+  "$comment": "Run by scripts/bedrock-check.mjs, one fresh offline-mode server per scenario with Bedrock on, loopback only. say: the lines of the Bedrock test client (verify/bedrock-client/client.mjs): chat, /command, ~ticks, or ?pattern to wait for a printed line. The other fields are those of verify/client/scenarios.json. expect \"fail\": negative control, the client must fail a step.",
+  "scenarios": [
+    {
+      "id": "join-and-chat",
+      "skills": [
+        "pumpkin-project-setup"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-project-setup/assets/template"
+        }
+      ],
+      "say": [
+        "hello from bedrock"
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT READY$",
+        "^CLIENT CHAT <probe> hello from bedrock$"
+      ],
+      "log": [
+        "my-plugin 0\\.1\\.0 loaded",
+        "probe joined the game",
+        "<chat> probe: hello from bedrock"
+      ]
+    },
+    {
+      "id": "commands-without-permission",
+      "skills": [
+        "pumpkin-commands"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-commands/assets/template"
+        }
+      ],
+      "say": [
+        "/points add probe 5",
+        "/points show"
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT %commands\\.generic\\.syntax \\[Permission denied\\]$",
+        "^CLIENT CHAT probe has 0 point\\(s\\)$"
+      ]
+    },
+    {
+      "id": "commands-as-operator",
+      "skills": [
+        "pumpkin-commands"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-commands/assets/template"
+        }
+      ],
+      "say": [
+        "/points show",
+        "/points add probe 5",
+        "/points show probe"
+      ],
+      "expect": "pass",
+      "setup": [
+        {
+          "command": "op probe",
+          "ack": "probe"
+        }
+      ],
+      "output": [
+        "^CLIENT CHAT probe has 0 point\\(s\\)$",
+        "^CLIENT CHAT You received 5 point\\(s\\): no reason given$",
+        "^CLIENT CHAT probe has 5 point\\(s\\)$"
+      ]
+    },
+    {
+      "id": "events-chat",
+      "skills": [
+        "pumpkin-events"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-events/assets/template"
+        }
+      ],
+      "say": [
+        "hello there",
+        "this is spam",
+        "!watch out"
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT That message was not sent\\.$",
+        "^CLIENT CHAT <probe> hello there$"
+      ],
+      "absent": [
+        "^CLIENT CHAT <probe> this is spam$"
+      ],
+      "log": [
+        "chat of probe went out as: hello there",
+        "chat of probe was stopped: this is spam",
+        "chat of probe went out as: WATCH OUT"
+      ]
+    },
+    {
+      "id": "scheduler-countdown",
+      "skills": [
+        "pumpkin-scheduler"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-scheduler/assets/template"
+        }
+      ],
+      "say": [
+        "/countdown start 3",
+        "?^CLIENT CHAT Go!$",
+        "/countdown stop"
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT Counting down from 3\\.$",
+        "^CLIENT CHAT 3$",
+        "^CLIENT CHAT 2$",
+        "^CLIENT CHAT 1$",
+        "^CLIENT CHAT Go!$",
+        "^CLIENT CHAT %commands\\.generic\\.syntax \\[No countdown is running\\.\\]$"
+      ]
+    },
+    {
+      "id": "items-kit-once",
+      "skills": [
+        "pumpkin-items"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-items/assets/template"
+        }
+      ],
+      "say": [
+        "/kit",
+        "/kit",
+        "/kit check"
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT Kit received\\.$",
+        "^CLIENT CHAT %commands\\.generic\\.syntax \\[You already took the kit\\.\\]$",
+        "^CLIENT CHAT You hold the Starter Blade\\.$"
+      ]
+    },
+    {
+      "id": "blocks-pillar-answers",
+      "skills": [
+        "pumpkin-world-blocks"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-world-blocks/assets/template"
+        }
+      ],
+      "say": [
+        "/blocks pillar gold_block 3",
+        "/blocks clear"
+      ],
+      "expect": "pass",
+      "setup": [
+        {
+          "command": "op probe",
+          "ack": "probe"
+        },
+        {
+          "command": "setblock 11 150 11 minecraft:stone",
+          "ack": "^Changed the block at 11, 150, 11$"
+        },
+        {
+          "command": "tp probe 11.5 151 11.5",
+          "ack": "Teleported probe"
+        }
+      ],
+      "output": [
+        "^CLIENT CHAT Built 3 block\\(s\\) of gold_block\\.$",
+        "^CLIENT CHAT Removed 3 block\\(s\\)\\.$"
+      ]
+    },
+    {
+      "id": "player-game-mode-and-heal",
+      "skills": [
+        "pumpkin-player-state"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-player-state/assets/template"
+        }
+      ],
+      "say": [
+        "/gm creative",
+        "/gm creative",
+        "/heal"
+      ],
+      "expect": "pass",
+      "setup": [
+        {
+          "command": "op probe",
+          "ack": "probe"
+        }
+      ],
+      "output": [
+        "^CLIENT CHAT Game mode set to creative\\.$",
+        "^CLIENT CHAT %commands\\.generic\\.syntax \\[You are already in creative\\.\\]$",
+        "^CLIENT CHAT Healed\\.$"
+      ]
+    },
+    {
+      "id": "saved-text-and-visits",
+      "skills": [
+        "pumpkin-data-storage"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-data-storage/assets/template"
+        }
+      ],
+      "say": [
+        "/motd",
+        "/motd set Hello from the server",
+        "/motd"
+      ],
+      "expect": "pass",
+      "setup": [
+        {
+          "command": "op probe",
+          "ack": "probe"
+        }
+      ],
+      "pumpkinToml": "[plugins.overrides.my-storage]\nallowed_permissions = [\"fs.write.data\"]\n",
+      "output": [
+        "^CLIENT CHAT No message of the day is set\\.$",
+        "^CLIENT CHAT Message of the day saved\\.$",
+        "^CLIENT CHAT Message of the day: Hello from the server$"
+      ],
+      "log": [
+        "probe joined, visit 1( plugin\\.|$)"
+      ],
+      "rejoin": [
+        {
+          "restart": true,
+          "say": [
+            "/motd"
+          ],
+          "output": [
+            "^CLIENT CHAT Message of the day: Hello from the server$"
+          ],
+          "log": [
+            "probe joined, visit 2( plugin\\.|$)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "display-score-title-actionbar",
+      "skills": [
+        "pumpkin-scoreboard-display"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-scoreboard-display/assets/template"
+        }
+      ],
+      "say": [
+        "/coins add 5",
+        "/coins add 7"
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT SHOW score coins probe = 0$",
+        "^CLIENT SHOW title Welcome probe$",
+        "^CLIENT SHOW subtitle Earn coins with /coins add$",
+        "^CLIENT SHOW score coins probe = 5$",
+        "^CLIENT SHOW score coins probe = 12$",
+        "^CLIENT SHOW actionbar Coins: 12$",
+        "^CLIENT SHOW slot sidebar shows \"coins\" "
+      ],
+      "rejoin": [
+        {
+          "restart": true,
+          "say": [
+            "/coins add 1"
+          ],
+          "output": [
+            "^CLIENT SHOW score coins probe = 12$",
+            "^CLIENT SHOW score coins probe = 13$",
+            "^CLIENT SHOW actionbar Coins: 13$",
+            "^CLIENT SHOW slot sidebar shows \"coins\" "
+          ],
+          "absent": [
+            "^CLIENT SHOW score coins probe = (0|1|5)$"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sidebar-made-while-online",
+      "skills": [
+        "pumpkin-scoreboard-display"
+      ],
+      "plugins": [
+        {
+          "fixture": "state-probe"
+        }
+      ],
+      "say": [
+        "/probe board create",
+        "?^CLIENT CHAT probe: board has="
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT SHOW slot sidebar shows \"probe_board\" titled First$",
+        "^CLIENT SHOW score probe_board probe = 3$"
+      ],
+      "rejoin": [
+        {
+          "say": [
+            "/probe board show",
+            "?^CLIENT CHAT probe: board has=true"
+          ],
+          "absent": [
+            "^CLIENT SHOW slot ",
+            "^CLIENT SHOW score probe_board "
+          ]
+        },
+        {
+          "say": [
+            "/probe board sidebar",
+            "?^CLIENT CHAT probe: sidebar set$"
+          ],
+          "output": [
+            "^CLIENT SHOW slot sidebar shows \"probe_board\" titled First$"
+          ],
+          "absent": [
+            "^CLIENT SHOW score probe_board "
+          ]
+        }
+      ]
+    },
+    {
+      "id": "event-bar-as-operator",
+      "skills": [
+        "pumpkin-scoreboard-display"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-scoreboard-display/assets/template"
+        }
+      ],
+      "say": [
+        "/event start Double coins",
+        "?^CLIENT SHOW bossbar added Double coins at 1$"
+      ],
+      "expect": "pass",
+      "setup": [
+        {
+          "command": "op probe",
+          "ack": "probe"
+        }
+      ],
+      "output": [
+        "^CLIENT CHAT Event started\\.$",
+        "^CLIENT SHOW bossbar added Double coins at 1$"
+      ],
+      "rejoin": [
+        {
+          "say": [
+            "?^CLIENT SHOW bossbar added Double coins at 1$",
+            "/event stop"
+          ],
+          "output": [
+            "^CLIENT SHOW bossbar added Double coins at 1$",
+            "^CLIENT CHAT Event stopped\\.$",
+            "^CLIENT SHOW bossbar removed$"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "event-bar-without-permission",
+      "skills": [
+        "pumpkin-scoreboard-display"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-scoreboard-display/assets/template"
+        }
+      ],
+      "say": [
+        "/event start Double coins",
+        "?^CLIENT SHOW bossbar added "
+      ],
+      "expect": "fail",
+      "output": [
+        "^CLIENT CHAT .*commands\\.generic\\.unknown.*$",
+        "^CLIENT FAIL no line matched "
+      ],
+      "absent": [
+        "^CLIENT SHOW bossbar "
+      ]
+    },
+    {
+      "id": "shop-menu-opens",
+      "skills": [
+        "pumpkin-menu-gui"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-menu-gui/assets/template"
+        }
+      ],
+      "say": [
+        "/shop",
+        "?^CLIENT SHOW container slot 26 "
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT SHOW container opened container$",
+        "^CLIENT SHOW container slot 0 bread x8$",
+        "^CLIENT SHOW container slot 6 diamond x1$",
+        "^CLIENT SHOW container slot 26 arrow x1$"
+      ]
+    }
+  ]
+}

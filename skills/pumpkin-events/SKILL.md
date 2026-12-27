@@ -219,3 +219,4 @@ impl EventHandler<PlayerChatEvent> for Audit {
 | `unregister_event_handler` | not run |
 | Breaks without a player (`player` is `None`) | not run |
 | Any other of the declared events | not run |
+| Bedrock: banned chat is stopped and the sender is told, other chat goes out, `!text` is rewritten | played by a headless Bedrock client (join, chat, commands, received screen packets); menu clicks, blocks, movement not run |

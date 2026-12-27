@@ -30,6 +30,7 @@ Pumpkin-Plugin-Skills/
 ├── verify/
 │   ├── runtime/scenarios.json    ← 實機情境（只看伺服器記錄）
 │   ├── client/                   ← 測試客戶端（azalea，需要 nightly）與 scenarios.json（需要玩家操作的情境）
+│   ├── bedrock-client/           ← Bedrock 測試客戶端（自己的 npm 套件）與 scenarios.json
 │   └── fixtures/<name>/          ← 測試用插件（故意寫壞或用舊版 API），是獨立 Cargo 專案，不屬於任何技能
 ├── eval/                         ← 技能評測：tasks/<id>/task.json、README.md、RESULTS.md
 ├── scripts/                      ← Node.js .mjs，不加 npm 套件
@@ -37,11 +38,12 @@ Pumpkin-Plugin-Skills/
 │   ├── compile-templates.mjs     ← 編譯範本
 │   ├── runtime-check.mjs         ← 實機檢查
 │   ├── client-check.mjs          ← 玩家情境檢查（CI 只在每週與手動觸發時跑）
+│   ├── bedrock-check.mjs         ← Bedrock 玩家情境檢查
 │   ├── eval-generate.mjs         ← 評測：讓 agent 解題（會花錢，未經確認不要執行）
 │   ├── eval-score.mjs            ← 評測：評分與 --self-test（不啟動 agent）
 │   ├── lib/                      ← 共用模組
 │   └── tests/                    ← lib 的單元測試（node:test）
-└── .github/                      ← workflows/skills-compile.yml、skills-runtime.yml、skills-client.yml（權限唯讀）、dependabot.yml
+└── .github/                      ← workflows/skills-compile.yml、skills-runtime.yml、skills-client.yml、skills-bedrock.yml（權限唯讀）、dependabot.yml
 ```
 
 `.cache/`（下載的伺服器、共用的 Cargo target）不進版控。
@@ -53,6 +55,7 @@ Pumpkin-Plugin-Skills/
 | 項目 | 值 |
 |---|---|
 | Pumpkin release | `0.3.0+26.4-26.70` |
+| Bedrock 協定（只有 Bedrock 測試客戶端用） | `1.26.70`（`bedrock.version`） |
 | 插件 API | `pumpkin-plugin-api = "=0.3.0"` |
 | 編譯目標 | `wasm32-wasip3` |
 | Rust | Rust 1.97 以上，stable |
@@ -71,6 +74,7 @@ node scripts/check-skills.mjs            # 靜態檢查，不需要 Rust
 node scripts/compile-templates.mjs       # 需要 rustup stable 與 targets.json 的編譯目標
 node scripts/runtime-check.mjs           # Linux x64 或 Windows x64；先跑過 compile-templates
 node scripts/client-check.mjs --build    # 玩家情境；--build 會編譯 verify/client（需要它的 nightly 工具鏈）
+node scripts/bedrock-check.mjs --install  # Bedrock 玩家情境；Node 24；--install 在 verify/bedrock-client 跑 npm ci
 ```
 
 ## 關鍵規則（Key Invariants）
@@ -138,6 +142,7 @@ description: "中文說明。English description with trigger phrases."
 - 需要玩家操作才能驗證的行為（選單點擊、玩家下指令、聊天、挖方塊）寫在 `verify/client/scenarios.json`，由 `verify/client/` 的測試客戶端執行；
   客戶端的情境寫在 `verify/client/src/scenarios.rs`，只用 azalea 的高階 API，不手寫協定封包。
 - 伺服器以離線模式啟動（`online_mode = false`、`encryption = false`），只監聽 `127.0.0.1`。
+- Bedrock 客戶端是另一套，見下面的「Bedrock 檢查」；Java 玩家情境的伺服器一律關閉 Bedrock。
 - 客戶端需要 nightly（`verify/client/rust-toolchain.toml` 固定日期）。nightly 自己的 `cargo` 在開發機上會卡住不動
   （試過兩個日期），所以 `--build` 用 stable 的 `cargo` 搭配 nightly 的 `rustc`，並移除 `RUSTUP_TOOLCHAIN`
   （azalea 的 build script 靠它判斷是否 nightly）。不要直接在 `verify/client` 下 `cargo build`。
@@ -172,6 +177,28 @@ description: "中文說明。English description with trigger phrases."
   `/probe <群組> <動作>` 每個指令只做一件 API 呼叫並回報伺服器看到的結果，用來驗證範本沒有指令可操作的行為
   （效果、飛行、隊伍、Tab 列表、地獄往返、生命值與經驗、計分板邊界情況）。傳送前要先 `load_chunk` 再鋪平台：
   在未載入的區塊放方塊不會有任何效果。
+
+## Bedrock 檢查（bedrock-check）
+
+- 情境在 `verify/bedrock-client/scenarios.json`，客戶端是同一資料夾的 `client.mjs`。只做加入、聊天、下指令、印出伺服器送到畫面的內容；
+  客戶端自己組的封包只有 `text` 與 `command_request`。**不做**選單點擊、方塊操作、移動（需要手寫遊戲封包），Bedrock 表單也沒測。
+  沒有用真正的 Bedrock 客戶端試過，不代表畫面實際長相。
+- 版本：`bedrock-protocol` 3.62.0、`@roamhq/wrtc` 0.10.0（`package.json` 固定版本、提交 lockfile），Node 24 以上；協定版本寫在 `targets.json` 的 `bedrock.version`。
+- 傳輸是 NetherNet（WebRTC），不是 RakNet。預設的純 JavaScript 後端（werift）連不上（逾時），必須用 `wrtc`。
+- npm 套件只限 `verify/bedrock-client/`；`scripts/` 不 import 任何套件，客戶端是子程序。該資料夾的 `.npmrc` 設 `ignore-scripts=true`：
+  安裝時不執行任何套件的腳本（`wrtc` 用預先編譯的二進位）。`overrides` 把 `cmake-js` 固定到 9.0.0 以移除舊版 `tar`／`axios`／`unzipper`
+  （它只在從原始碼編譯 `raknet-native` 時用到，這裡從不執行）。剩下的 `npm audit` 中度警告來自 `prismarine-auth` 的 `uuid`，只用到 `v4`。
+- 探索伺服器不用 `bedrock-protocol` 的 `ping()`：它一定會載入 `raknet-native`，改用 NetherNet 傳輸直接探索。
+- 伺服器設定：Bedrock 開啟、`online_mode = false`、`authentication.enabled = false`、`[networking.bedrock.nethernet] address = "127.0.0.1:<埠>"`。
+  **`[networking.bedrock] address` 不是這個鍵**：會被忽略，伺服器改聽 `0.0.0.0`。記錄裡出現 `0.0.0.0` 時情境直接失敗。
+  客戶端（不是伺服器）的 WebRTC 會在本機各網路介面開 UDP socket。
+- 區網探索埠 7551 寫死在伺服器裡：情境只能一個接一個跑，埠被占用時腳本直接報錯。
+- NetherNet 在同一個埠上同時用 TCP 與 UDP，埠要兩者都空著（Windows 會保留一段段的 TCP 埠，只查 UDP 時偶爾綁定失敗，
+  伺服器照常啟動、客戶端只會探索逾時）。記錄出現 `Failed to bind Bedrock` 時情境直接失敗。
+- `say` 的行：聊天、`/指令`、`~tick`、`?樣式`（等到某一行輸出符合，10 秒內沒有就失敗）。指令失敗時 Bedrock 玩家收到的是
+  翻譯鍵 `%commands.generic.syntax [訊息]`。
+- `BEDROCK_PACKETS=1` 會印出每個封包（除錯用）。
+- CI 是獨立的 `skills-bedrock.yml`：每週、手動、客戶端或執行腳本變更時。
 
 ## 評測（eval）
 

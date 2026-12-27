@@ -190,3 +190,4 @@ Pay for `sold`, not for `wanted`: between counting and removing the handler was 
 | An oversized stack put into a slot with `set_item` or `add_item`, as the client shows it | not run |
 | Armour and off-hand slots, the ender chest, items in containers | not run |
 | Item components beyond those used here (attributes, custom enchantments, models) | not run |
+| Bedrock: the kit is given once and the held sword is recognised (answers in chat; the inventory was not read) | played by a headless Bedrock client (join, chat, commands, received screen packets); menu clicks, blocks, movement not run |

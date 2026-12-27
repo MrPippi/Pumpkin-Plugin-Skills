@@ -188,3 +188,4 @@ The record lives in memory. If placed blocks must be removable after a restart, 
 | Other worlds than the overworld, custom worlds | not run |
 | Block entities (chests, signs), biomes, light | not run |
 | Large areas, performance | not run |
+| Bedrock: `/blocks pillar` and `/blocks clear` answer (the blocks on the client were not read) | played by a headless Bedrock client (join, chat, commands, received screen packets); menu clicks, blocks, movement not run |

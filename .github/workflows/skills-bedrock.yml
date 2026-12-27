@@ -1,0 +1,82 @@
+# Plays the Bedrock player scenarios (verify/bedrock-client/scenarios.json, scripts/bedrock-check.mjs):
+# a headless Bedrock client joins the Pumpkin server pinned in targets.json and uses the compiled
+# templates.
+#
+# Not run on every change: a scenario with a player in it can fail by itself. It runs when the
+# client or its runner changes, once a week, and on request.
+name: Skills Bedrock
+
+on:
+  pull_request:
+    branches: ["main"]
+    paths:
+      - "verify/bedrock-client/**"
+      - "scripts/bedrock-check.mjs"
+      - "scripts/lib/client-run.mjs"
+      - ".github/workflows/skills-bedrock.yml"
+  push:
+    branches: ["main"]
+    paths:
+      - "verify/bedrock-client/**"
+      - "scripts/bedrock-check.mjs"
+      - "scripts/lib/client-run.mjs"
+      - ".github/workflows/skills-bedrock.yml"
+  schedule:
+    - cron: "47 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: skills-bedrock-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  bedrock:
+    name: Bedrock test client on Pumpkin
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+
+      # Toolchain and target come from targets.json, not from this file
+      - name: Setup Rust
+        run: |
+          channel="$(node -p "require('./targets.json').rust.channel")"
+          rustup toolchain install "$channel" --profile minimal
+          rustup default "$channel"
+          rustup target add "$(node -p "require('./targets.json').rust.target")"
+          # Target of the fixture that is built with the previous API on purpose
+          rustup target add "$(node -p "require('./targets.json').legacy.rust.target")"
+
+      - name: Cache Cargo
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            .cache/cargo-target
+          key: cargo-bedrock-${{ runner.os }}-${{ hashFiles('targets.json', 'skills/**/Cargo.lock', 'verify/fixtures/**/Cargo.lock') }}
+
+      # The script checks the SHA-256 of a cached binary again before running it
+      - name: Cache Pumpkin server
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache/server
+          key: pumpkin-server-${{ runner.os }}-${{ hashFiles('targets.json') }}
+
+      - name: Compile templates
+        run: node scripts/compile-templates.mjs
+
+      # --install runs `npm ci --ignore-scripts` in verify/bedrock-client
+      - name: Play the scenarios
+        run: node scripts/bedrock-check.mjs --install

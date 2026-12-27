@@ -1,6 +1,7 @@
 /**
- * Runs one player scenario: a fresh offline-mode server on the loopback interface plus the test
- * client of verify/client (scripts/client-check.mjs and scripts/eval-score.mjs).
+ * Runs one player scenario: a fresh offline-mode server on the loopback interface plus a test
+ * client. The default is the Java client of verify/client (scripts/client-check.mjs and
+ * scripts/eval-score.mjs); scripts/bedrock-check.mjs passes its own driver.
  */
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
@@ -81,15 +82,24 @@ async function stopServer(server) {
   if (!stopped) server.child.kill('SIGKILL');
 }
 
+/**
+ * How a kind of client is run: `config` makes the server's pumpkin.toml from a free TCP port and
+ * the keys every scenario has, `command` is the program and arguments of one session.
+ */
+const JAVA_CLIENT = {
+  config: (port, options) => serverConfig(port, options),
+  command: (session, port) => [CLIENT, [`127.0.0.1:${port}`, session.client, ...(session.say ?? [])]],
+};
+
 /** One client from joining to leaving. `note` says why the session could not be played. */
-async function playSession(session, server, port) {
+async function playSession(session, server, port, driver) {
   const notes = [];
   let out = '';
   let client = null;
   try {
     const started = await waitUntil(() => STARTED.test(server.output()) || server.child.exitCode !== null, START_TIMEOUT_MS);
     if (!started || server.child.exitCode !== null) return { out, code: null, note: 'the server did not start', notes };
-    client = spawn(CLIENT, [`127.0.0.1:${port}`, session.client, ...(session.say ?? [])], { stdio: ['ignore', 'pipe', 'pipe'] });
+    client = spawn(...driver.command(session, port), { stdio: ['ignore', 'pipe', 'pipe'] });
     client.stdout.on('data', (chunk) => (out += chunk));
     client.stderr.on('data', (chunk) => (out += chunk));
     const clientExit = new Promise((resolve) => client.once('close', resolve));
@@ -136,14 +146,15 @@ function sessionProblems(expect, clientLines, serverLines) {
  *   the client joins again, after a server restart when `restart` is true. The patterns of a session are matched against the lines of
  *   that session only; a session has no `setup`.
  * @param fillPlugins called with the plugins folder of the new server
+ * @param driver see JAVA_CLIENT
  */
-export async function runClientScenario(scenario, fillPlugins, binary) {
+export async function runClientScenario(scenario, fillPlugins, binary, driver = JAVA_CLIENT) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), `pumpkin-client-${scenario.id}-`));
   const port = await freePort();
   fillPlugins(path.join(dir, 'plugins'));
   fs.writeFileSync(
     path.join(dir, 'pumpkin.toml'),
-    serverConfig(port, { offlineClients: true, rootToml: scenario.rootToml, seed: process.env.PUMPKIN_TEST_SEED ?? WORLD_SEED }) + (scenario.pumpkinToml ? `\n${scenario.pumpkinToml}` : ''),
+    driver.config(port, { offlineClients: true, rootToml: scenario.rootToml, seed: process.env.PUMPKIN_TEST_SEED ?? WORLD_SEED }) + (scenario.pumpkinToml ? `\n${scenario.pumpkinToml}` : ''),
   );
 
   const sessions = [scenario, ...(scenario.rejoin ?? []).map((again) => ({ ...again, client: scenario.client, say: again.say ?? scenario.say, setup: [] }))];
@@ -158,7 +169,7 @@ export async function runClientScenario(scenario, fillPlugins, binary) {
         server = startServer(binary, dir);
       }
       const logFrom = server.output().length;
-      const result = await playSession(session, server, port);
+      const result = await playSession(session, server, port, driver);
       // The server logs a little after the client left
       await waitUntil(() => false, session === sessions.at(-1) ? 0 : LEAVE_SETTLE_MS);
       played.push({ session, ...result, logFrom, server });
@@ -190,4 +201,40 @@ export async function runClientScenario(scenario, fillPlugins, binary) {
   const clientLines = played.flatMap(({ out }) => toLines(out));
   const serverLines = serverOutputs.flatMap((text) => toLines(text));
   return { scenario, ok: problems.length === 0, problems, notes, clientLines, serverLines };
+}
+
+/**
+ * The parts of a scenarios.json both runners share. Throws on the first scenario that is wrong;
+ * returns the scenarios named in `only`, or all of them.
+ * @param own throws through `at` for the fields only one kind of client has
+ */
+export function selectScenarios(scenarios, only, skillIds, file, own = () => {}) {
+  for (const s of scenarios) {
+    const at = (message) => new Error(`${file}: scenario ${JSON.stringify(s.id)}: ${message}`);
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(s.id ?? '')) throw at('id must be lowercase words joined by hyphens');
+    if (!Array.isArray(s.plugins)) throw at('"plugins" must be a list');
+    own(s, at);
+    if ((s.setup ?? []).some((step) => typeof step.command !== 'string' || typeof step.ack !== 'string')) throw at('"setup" entries are {"command", "ack"}');
+    if (!['pass', 'fail'].includes(s.expect)) throw at('"expect" must be "pass" or "fail"');
+    if (!s.skills?.length || s.skills.some((id) => !skillIds.includes(id))) throw at(`"skills" must name registered skills (got ${JSON.stringify(s.skills)})`);
+  }
+  const ids = scenarios.map((s) => s.id);
+  const duplicate = ids.find((id, i) => ids.indexOf(id) !== i);
+  if (duplicate) throw new Error(`${file}: scenario "${duplicate}" is listed twice`);
+  const unknown = only.filter((id) => !ids.includes(id));
+  if (unknown.length) throw new Error(`Unknown scenario(s): ${unknown.join(', ')}. Known: ${ids.join(', ')}`);
+  return scenarios.filter((s) => only.length === 0 || only.includes(s.id));
+}
+
+/** Prints the outcome of a run, with the whole output of the failed (or, with `logs`, all) scenarios. */
+export function reportResults(results, logs) {
+  for (const r of results) {
+    console.log(`${r.ok ? 'PASS' : 'FAIL'}  ${r.scenario.id} (${r.scenario.skills.join(', ')})${r.scenario.expect === 'fail' ? ' [negative control]' : ''}`);
+    for (const line of r.clientLines.filter((l) => /^CLIENT (?!SPAWNED|READY|PASS)/.test(l))) console.log(`      ${line}`);
+    for (const problem of r.problems) console.log(`      problem: ${problem}`);
+    for (const n of r.notes) console.log(`      note: ${n}`);
+  }
+  for (const r of results.filter((x) => logs || !x.ok)) {
+    console.log(`\n----- ${r.scenario.id}: client -----\n${r.clientLines.join('\n')}\n----- ${r.scenario.id}: server -----\n${r.serverLines.join('\n')}\n----- end -----`);
+  }
 }

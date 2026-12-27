@@ -88,6 +88,7 @@ pub enum Act {
     BoardDuplicate,
     BoardMissing,
     BoardSlots,
+    BoardSidebar,
     BoardShow,
     Count,
 }
@@ -304,6 +305,11 @@ async fn answer(act: Act, player: Player, server: &Server) -> Result<String, Com
             board.set_display_slot(DisplaySlot::PlayerList, OBJECTIVE);
             board.set_display_slot(DisplaySlot::BelowName, OBJECTIVE);
             "slots set".to_string()
+        }
+        Act::BoardSidebar => {
+            let board = scoreboard(server)?;
+            board.set_display_slot(DisplaySlot::Sidebar, OBJECTIVE);
+            "sidebar set".to_string()
         }
         Act::BoardShow => {
             let board = scoreboard(server)?;

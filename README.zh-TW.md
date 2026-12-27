@@ -175,7 +175,7 @@ Your request ──▶ skill description ──▶ SKILL.md ──▶ assets/tem
 | 編譯目標 | `wasm32-wasip3` |
 | 工具鏈 | Rust 1.97 以上（stable） |
 | Paper、Spigot、Folia、Bukkit | 不涵蓋。請用姊妹專案 [MJP Skills](https://github.com/MrPippi/MJP-Skills)（Paper／Java 插件） |
-| Bedrock 客戶端 | 未執行（not run） |
+| Bedrock 客戶端 | 加入、聊天、指令與收到的畫面封包由無介面客戶端跑過；點選單、方塊與移動未執行，也沒有用真正的 Bedrock 客戶端試過 |
 
 用其他 API 版本編譯的插件會被伺服器拒絕載入，所以技能固定對應一個版本。版本只寫在 [`targets.json`](targets.json)；範本、文件、CI 都必須和它一致。從 0.2.x API 升級？請參閱 [`pumpkin-project-setup`](skills/pumpkin-project-setup/SKILL.md) 的升級說明。
 
@@ -189,11 +189,12 @@ Your request ──▶ skill description ──▶ SKILL.md ──▶ assets/tem
 | 編譯 | `node scripts/compile-templates.mjs` | 每個範本以 WebAssembly 目標做 release 編譯，警告視為錯誤，相依套件版本鎖定 |
 | 實機 | `node scripts/runtime-check.mjs` | 下載固定版本的伺服器（核對 SHA-256），在只監聽本機的測試伺服器載入編譯好的插件，並從記錄檔判定結果 |
 | 玩家 | `node scripts/client-check.mjs` | 測試客戶端連上測試伺服器實際操作：點選單、在聊天下指令、發言、挖方塊，並回報自己持有與看到的內容。客戶端需要 nightly Rust。已在 Windows x64 與 Linux x64 執行 |
+| Bedrock 玩家 | `node scripts/bedrock-check.mjs` | 無介面的 Bedrock 客戶端連上測試伺服器，聊天、下指令，並回報收到的內容（聊天、分數、標題、Boss 條、開啟視窗裡的物品）。不會點擊、挖掘或移動。需要 Node.js 24 與它自己的 npm 套件（`--install`） |
 | 評測（僅本機） | `node scripts/eval-score.mjs` | 同一個需求分別在有技能與沒有技能的情況下交給 agent，再用同一套檢查在真的伺服器上評分。見 [`eval/`](eval/README.md) |
 
 實機檢查不看結束碼：插件載入失敗時 Pumpkin 伺服器照常啟動，結束碼仍是 0。部分情境是對照組（例如故意放入壞掉的 `.wasm`），檢查器必須把它判定為失敗。
 
-腳本需要 Node.js 22 以上，不需要任何 npm 套件。編譯需要 rustup 的 stable 工具鏈與上表的編譯目標。實機檢查可在 Linux x64 與 Windows x64 執行（`targets.json` 有固定伺服器執行檔的平台）。前三層在每次變更時都會由 GitHub Actions 執行（[`skills-compile.yml`](.github/workflows/skills-compile.yml)、[`skills-runtime.yml`](.github/workflows/skills-runtime.yml)）。玩家這一層有自己的 workflow（[`skills-client.yml`](.github/workflows/skills-client.yml)），每週一次、手動觸發、以及測試客戶端變更時執行：有玩家參與的情境偶爾會自己失敗，所以不擋每一次變更。
+腳本需要 Node.js 22 以上，不需要任何 npm 套件；只有 [`verify/bedrock-client/`](verify/bedrock-client) 的 Bedrock 客戶端用到。編譯需要 rustup 的 stable 工具鏈與上表的編譯目標。實機檢查可在 Linux x64 與 Windows x64 執行（`targets.json` 有固定伺服器執行檔的平台）。前三層在每次變更時都會由 GitHub Actions 執行（[`skills-compile.yml`](.github/workflows/skills-compile.yml)、[`skills-runtime.yml`](.github/workflows/skills-runtime.yml)）。玩家這一層有自己的 workflow（[`skills-client.yml`](.github/workflows/skills-client.yml)），每週一次、手動觸發、以及測試客戶端變更時執行：有玩家參與的情境偶爾會自己失敗，所以不擋每一次變更。Bedrock 這一層同樣有自己的 [`skills-bedrock.yml`](.github/workflows/skills-bedrock.yml)。
 
 ---
 
@@ -210,6 +211,7 @@ Pumpkin-Plugin-Skills/
 ├── verify/
 │   ├── runtime/scenarios.json    # 實機情境，從伺服器記錄判定
 │   ├── client/                   # 測試客戶端與需要玩家操作的情境
+│   ├── bedrock-client/           # 無介面的 Bedrock 客戶端與它的情境
 │   └── fixtures/                 # 故意寫壞或用舊版 API 的插件（對照組）
 ├── eval/                         # 評測：同樣的題目，有技能與沒有技能的結果比較
 ├── scripts/                      # 靜態檢查、編譯範本、實機檢查、玩家情境檢查、評測
@@ -236,6 +238,7 @@ Pumpkin-Plugin-Skills/
    node scripts/compile-templates.mjs       # needs rustup stable and the target above
    node scripts/runtime-check.mjs           # Linux x64 or Windows x64
    node scripts/client-check.mjs --build    # player scenarios; builds the test client (nightly Rust)
+   node scripts/bedrock-check.mjs --install  # Bedrock player scenarios; Node.js 24
    ```
 
 6. 在兩份 README 的技能表各加一列、更新技能數量，並在 `CHANGELOG.md` 說明變更。

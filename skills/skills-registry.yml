@@ -1,4 +1,4 @@
-version: "0.6.1"
+version: "0.7.0"
 updated: "2026-12-27"
 description: "Pumpkin Plugin Skills 技能索引：Pumpkin（Rust 寫的 Minecraft 伺服器）WebAssembly 插件開發 / Skill index for WebAssembly plugins of Pumpkin, the Minecraft server written in Rust"
 
@@ -44,7 +44,7 @@ skills:
       - "unsupported version of the API"
 
   - id: pumpkin-menu-gui
-    version: "1.0.2"
+    version: "1.0.3"
     status: active
     category: gui
     description: "用箱子介面做按鈕選單（分頁、確認對話框），只處理自己的選單、按鈕拿不走、不會重複扣款 / Build chest menus with buttons (pages, confirmation dialog) that handle only their own clicks, cannot be robbed and never charge twice"
@@ -81,7 +81,7 @@ skills:
       - "confirmation menu"
 
   - id: pumpkin-commands
-    version: "1.0.0"
+    version: "1.0.1"
     status: active
     category: commands
     description: "註冊有子指令、型別參數、選填參數與自動補全的指令，正確讀取參數並檢查權限 / Register commands with subcommands, typed and optional arguments and suggestions, read arguments correctly and check permissions"
@@ -116,7 +116,7 @@ skills:
       - "CommandNode"
 
   - id: pumpkin-events
-    version: "1.0.0"
+    version: "1.0.1"
     status: active
     category: events
     description: "註冊事件處理器來修改、取消或觀察事件（聊天、加入、破壞方塊），了解 blocking 的意義與實際執行順序 / Register event handlers that edit, cancel or observe events (chat, join, block break), with what blocking means and the order handlers really run in"
@@ -153,7 +153,7 @@ skills:
       - "register_event_handler"
 
   - id: pumpkin-scheduler
-    version: "1.0.0"
+    version: "1.0.1"
     status: active
     category: scheduler
     description: "排程延遲與重複執行的任務（倒數、定時公告、延後提示），能取消、不重複啟動、不殘留 / Schedule delayed and repeating tasks (countdown, periodic announcement, delayed tip) that can be cancelled, do not start twice and do not linger"
@@ -185,7 +185,7 @@ skills:
       - "schedule_repeating_task"
 
   - id: pumpkin-data-storage
-    version: "1.0.0"
+    version: "1.0.1"
     status: active
     category: storage
     description: "把資料存到重啟後還在的地方：插件資料夾的檔案（含檔案權限的宣告與核准）與玩家身上的持久化資料 / Keep data across restarts: files in the plugin's data folder (with the file permission and its approval) and persistent data on players"
@@ -222,7 +222,7 @@ skills:
       - "fs.write.data"
 
   - id: pumpkin-items
-    version: "1.0.1"
+    version: "1.0.2"
     status: active
     category: items
     description: "建立、發放、辨識與收回物品：自訂名稱與附魔、用自訂資料標記、計算與移除背包物品、處理背包已滿 / Build, give, recognise and take back items: custom name and enchantments, marking with custom data, counting and removing inventory items, a full inventory"
@@ -259,7 +259,7 @@ skills:
       - "count_item"
 
   - id: pumpkin-world-blocks
-    version: "1.0.0"
+    version: "1.0.1"
     status: active
     category: world
     description: "讀取、放置與移除方塊，讓伺服器與玩家看到的一致：方塊座標、更新旗標、放置後確認、方塊狀態 / Read, place and remove blocks so that server and players agree: block positions, update flags, reading back, block states"
@@ -294,7 +294,7 @@ skills:
       - "set_block_by_name"
 
   - id: pumpkin-scoreboard-display
-    version: "1.0.1"
+    version: "1.0.2"
     status: active
     category: display
     description: "把資訊顯示在玩家畫面上並讓它留得住：側邊欄計分板（重啟後還原）、標題、動作列、Boss 條（後加入的玩家也看得到） / Put information on a player's screen and keep it there: sidebar scoreboard (restored after restarts), title, action bar, boss bar (also for later joiners)"
@@ -331,7 +331,7 @@ skills:
       - "add_objective"
 
   - id: pumpkin-player-state
-    version: "1.0.2"
+    version: "1.0.3"
     status: active
     category: player
     description: "改變玩家的狀態：傳送（位置要連同世界一起保存）、生命值與飢餓值、遊戲模式、經驗與效果 / Change a player's state: teleporting (a position is saved with its world), health and hunger, game mode, experience and effects"
