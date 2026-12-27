@@ -2,9 +2,7 @@
 
 # Pumpkin Plugin Skills
 
-**Compiled and server-tested Agent Skills for Pumpkin plugin development**
-
-Rust plugins built as WebAssembly components for [Pumpkin](https://github.com/Pumpkin-MC/Pumpkin), for any AI coding tool that reads `SKILL.md`
+**Agent Skills for [Pumpkin](https://github.com/Pumpkin-MC/Pumpkin) plugins, where every template was compiled, loaded and played before you got it**
 
 [![Pumpkin 0.3.0](https://img.shields.io/badge/Pumpkin-0.3.0-e67e22)](https://github.com/Pumpkin-MC/Pumpkin)
 [![Rust 1.97+](https://img.shields.io/badge/Rust-1.97%2B-orange)](https://www.rust-lang.org)
@@ -14,47 +12,80 @@ Rust plugins built as WebAssembly components for [Pumpkin](https://github.com/Pu
 [![Skills runtime](https://github.com/MrPippi/Pumpkin-Plugin-Skills/actions/workflows/skills-runtime.yml/badge.svg)](https://github.com/MrPippi/Pumpkin-Plugin-Skills/actions/workflows/skills-runtime.yml)
 [![License: MIT](https://img.shields.io/github/license/MrPippi/Pumpkin-Plugin-Skills)](LICENSE)
 
-[**Skill catalog**](#skill-catalog) · [**Evaluation**](eval/RESULTS.md) · [**Changelog**](CHANGELOG.md)
-
 English · [繁體中文](README.zh-TW.md)
+
+<table>
+<tr>
+<td align="center"><h3>10</h3>skills, each with a<br>complete Cargo project</td>
+<td align="center"><h3>119</h3>scenarios on a real server<br>20 server · 85 Java player · 14 Bedrock player</td>
+<td align="center"><h3>21/21 vs 12/21</h3>projects the server loaded,<br>with and without the skills</td>
+</tr>
+</table>
 
 </div>
 
----
+```bash
+npx skills add MrPippi/Pumpkin-Plugin-Skills
+```
 
-Pumpkin Plugin Skills gives AI coding tools a checked way to write plugins for Pumpkin, the Minecraft server written in Rust: the build setup the server accepts, the calls of the plugin API as they really behave, and the mistakes the API does not report. In our own small evaluation the skills supplied what an agent cannot reliably find on its own, the build setup: without them 11 of 18 projects were configured for a compile target the server does not load, and 9 of 21 in a later run on other tasks. Once both sides were told the target, the agent without skills wrote working plugins too, at about twice the turns and cost. Method, numbers and limits are in [`eval/`](eval/RESULTS.md).
-
-Each skill is one `SKILL.md` with a table of what the server really does, excerpts of a template, a checklist and a record of what was and was not verified. The template is a complete Cargo project that ships inside the skill.
+Then ask your AI coding tool in plain words: *"Add a /shop command that opens a chest menu where nothing can be taken out."*
 
 > [!NOTE]
-> **Unofficial.** This project is not affiliated with or endorsed by the Pumpkin project, Mojang or Microsoft. Pumpkin is in early development and its plugin API changes between releases, so the skills pin one release.
+> **Unofficial.** Not affiliated with or endorsed by the Pumpkin project, Mojang or Microsoft. Pumpkin is in early development and its plugin API changes between releases, so the skills pin one release: Pumpkin 0.3.0. Scenario counts are those of v0.7.0.
 
-## Highlights
+## What the numbers mean
 
-- **Compiled**: CI builds every template for the WebAssembly target on each change, with warnings as errors and locked dependencies.
-- **Run on a real server**: every compiled plugin is loaded into the pinned Pumpkin release and judged from the server log; scenarios are in [`verify/runtime/`](verify/runtime).
-- **Played by a test client**: behaviour that needs a player (menu clicks, commands in chat, mining, what the player holds and is shown) is played by a client that joins the test server; scenarios are in [`verify/client/`](verify/client).
-- **The code you read is the code that was built**: Rust in a `SKILL.md` must be an exact excerpt of the skill's template; a script compares them.
-- **Honest about what was not run**: every skill ends with a verification table that separates "played by the test client" from `not run`.
-- **Any tool**: the open [Agent Skills](https://agentskills.io) format works with Claude Code, OpenAI Codex, Cursor, GitHub Copilot, Gemini CLI and others.
-- **Self-contained**: each skill installs on its own and needs nothing outside its folder.
+Pumpkin is the Minecraft server written in Rust; its plugins are WebAssembly components. The skills give an AI coding tool three things it cannot reliably find on its own: the build setup the server accepts, the calls of the plugin API as they really behave, and the mistakes the API does not report.
 
-## Table of contents
+- **The measured difference is the build setup.** In our own small evaluation, agents without the skills configured a compile target the server does not load in 11 of 18 projects, and in 9 of 21 in a later run on other tasks. With the skills every project loaded.
+- **It is not better code.** Once both sides were told the target, the agent without skills wrote working plugins too, at about twice the turns and cost.
+- **Small sample, one model, our own tasks.** Method, numbers, grader errors and limits are in [`eval/RESULTS.md`](eval/RESULTS.md).
 
-- [Quick start](#quick-start)
-- [Skill catalog](#skill-catalog)
-- [How it works](#how-it-works)
-- [Compatibility](#compatibility)
-- [How the skills are verified](#how-the-skills-are-verified)
-- [Repository structure](#repository-structure)
-- [Contributing](#contributing)
-- [License](#license)
+## Skill catalog
 
----
+10 skills, all compiled for `wasm32-wasip3` and run on Pumpkin 0.3.0. The machine-readable index is [`skills/skills-registry.yml`](skills/skills-registry.yml).
 
-## Quick start
+| Category | Skill | What it does |
+|----------|-------|--------------|
+| Project | [`pumpkin-project-setup`](skills/pumpkin-project-setup/SKILL.md) | A minimal plugin project that compiles and loads, a table of load failures with causes and fixes, and upgrade notes from the 0.2.x API |
+| GUI | [`pumpkin-menu-gui`](skills/pumpkin-menu-gui/SKILL.md) | Chest menus with buttons (shop, pages, confirmation dialog) that handle only their own clicks, cannot be robbed and never charge twice |
+| Commands | [`pumpkin-commands`](skills/pumpkin-commands/SKILL.md) | Commands with subcommands, aliases, typed and optional arguments, suggestions and per-subcommand permissions |
+| Events | [`pumpkin-events`](skills/pumpkin-events/SKILL.md) | Event handlers that edit, cancel or observe (chat, join, block break), with the order handlers really run in |
+| Scheduler | [`pumpkin-scheduler`](skills/pumpkin-scheduler/SKILL.md) | Delayed and repeating tasks that can be cancelled, do not start twice and do not linger |
+| Storage | [`pumpkin-data-storage`](skills/pumpkin-data-storage/SKILL.md) | Data that survives a restart: files in the plugin's data folder, the file permission and its approval, values kept on players |
+| Items | [`pumpkin-items`](skills/pumpkin-items/SKILL.md) | Building, giving, recognising and taking back items: marked custom items, counting and removing, a full inventory |
+| World | [`pumpkin-world-blocks`](skills/pumpkin-world-blocks/SKILL.md) | Reading, placing and removing blocks so that server and players agree: positions, update flags, reading back |
+| Display | [`pumpkin-scoreboard-display`](skills/pumpkin-scoreboard-display/SKILL.md) | Sidebar scoreboard that is restored after restarts, title, action bar, and a boss bar that stays and reaches later joiners |
+| Player | [`pumpkin-player-state`](skills/pumpkin-player-state/SKILL.md) | Teleporting (a saved position keeps its world), health and hunger, game mode, experience and effects |
 
-### 1. Install the skills
+Each skill is one `SKILL.md` with a table of what the server really does, excerpts of its template, a checklist, and a record of what was and was not verified. It installs on its own and needs nothing outside its folder.
+
+## How the skills are verified
+
+```mermaid
+flowchart LR
+  S["<b>Static</b><br>code in the docs is<br>an excerpt of the template"] --> C["<b>Compile</b><br>release build,<br>warnings are errors"]
+  C --> R["<b>Server</b><br>loaded into the<br>pinned release"]
+  R --> J["<b>Java player</b><br>a test client clicks,<br>types and mines"]
+  R --> B["<b>Bedrock player</b><br>a headless client joins,<br>chats, runs commands"]
+```
+
+| Layer | Script | What it checks |
+|---|---|---|
+| Static | `node scripts/check-skills.mjs` | Registry and folders agree, frontmatter, versions against `targets.json`, Rust code blocks are excerpts of the template, skills refer to nothing outside their folder |
+| Compile | `node scripts/compile-templates.mjs` | Release build of every template for the WebAssembly target, warnings as errors, locked dependencies |
+| Runtime | `node scripts/runtime-check.mjs` | Downloads the pinned server (SHA-256 checked), loads the compiled plugins on a loopback-only test server and judges the run from its log |
+| Player | `node scripts/client-check.mjs` | A test client joins the test server and plays: menu clicks, commands in chat, chat messages, mining a block, and reports what it holds and is shown. Needs nightly Rust for the client. Run on Windows x64 and Linux x64 |
+| Bedrock player | `node scripts/bedrock-check.mjs` | A headless Bedrock client joins the test server, chats, runs commands and reports what it is sent (chat, score, titles, boss bar, the items of an opened window). It does not click, mine or move. Needs Node.js 24 and its own npm packages (`--install`) |
+| Evaluation (local only) | `node scripts/eval-score.mjs` | The same request given to an agent with and without the skills, both graded on a real server. See [`eval/`](eval/README.md) |
+
+The runtime check does not trust the exit code: a Pumpkin server whose plugin failed to load still starts and exits with 0. Some scenarios are negative controls, such as a deliberately broken `.wasm`, that the checker must report as a failure.
+
+The scripts need Node.js 22 or newer and no npm packages; only the Bedrock client in [`verify/bedrock-client/`](verify/bedrock-client) has them. Compiling needs rustup with the stable toolchain and the target above. The runtime check runs on Linux x64 and Windows x64, the platforms `targets.json` pins a server binary for. The first three layers run in GitHub Actions on every change ([`skills-compile.yml`](.github/workflows/skills-compile.yml), [`skills-runtime.yml`](.github/workflows/skills-runtime.yml)). The player layer has its own workflow ([`skills-client.yml`](.github/workflows/skills-client.yml)) that runs weekly, on request, and when the test client changes: a scenario with a player in it fails by itself now and then, so it does not gate every change. The Bedrock layer likewise has [`skills-bedrock.yml`](.github/workflows/skills-bedrock.yml).
+
+**What was not run** is written at the end of every skill, in a table that separates "played by the test client" from `not run`. Nothing here was looked at on a real game client: the checks read what the server sends, not what the screen shows.
+
+## Install
 
 Install straight from this repository with the [skills CLI](https://github.com/vercel-labs/skills). It needs [Node.js](https://nodejs.org) (for `npx`) and no account.
 
@@ -117,54 +148,13 @@ rustup target add wasm32-wasip3
 cargo build --release
 ```
 
-### 2. Describe what you need
-
-Say what you want in plain words. The tool matches your request against the description and trigger keywords of each skill:
+Requests that match a skill:
 
 ```text
 "Set up a new Pumpkin plugin that the server actually loads"
-"Add a /shop command that opens a chest menu where nothing can be taken out"
 "Give new players a starter kit once, also after a restart"
 "Show each player's coins on the sidebar and keep them after a restart"
 ```
-
----
-
-## Skill catalog
-
-10 skills, all compiled for `wasm32-wasip3` and run on Pumpkin 0.3.0. The machine-readable index is [`skills/skills-registry.yml`](skills/skills-registry.yml).
-
-| Category | Skill | What it does |
-|----------|-------|--------------|
-| Project | [`pumpkin-project-setup`](skills/pumpkin-project-setup/SKILL.md) | A minimal plugin project that compiles and loads, a table of load failures with causes and fixes, and upgrade notes from the 0.2.x API |
-| GUI | [`pumpkin-menu-gui`](skills/pumpkin-menu-gui/SKILL.md) | Chest menus with buttons (shop, pages, confirmation dialog) that handle only their own clicks, cannot be robbed and never charge twice |
-| Commands | [`pumpkin-commands`](skills/pumpkin-commands/SKILL.md) | Commands with subcommands, aliases, typed and optional arguments, suggestions and per-subcommand permissions |
-| Events | [`pumpkin-events`](skills/pumpkin-events/SKILL.md) | Event handlers that edit, cancel or observe (chat, join, block break), with the order handlers really run in |
-| Scheduler | [`pumpkin-scheduler`](skills/pumpkin-scheduler/SKILL.md) | Delayed and repeating tasks that can be cancelled, do not start twice and do not linger |
-| Storage | [`pumpkin-data-storage`](skills/pumpkin-data-storage/SKILL.md) | Data that survives a restart: files in the plugin's data folder, the file permission and its approval, values kept on players |
-| Items | [`pumpkin-items`](skills/pumpkin-items/SKILL.md) | Building, giving, recognising and taking back items: marked custom items, counting and removing, a full inventory |
-| World | [`pumpkin-world-blocks`](skills/pumpkin-world-blocks/SKILL.md) | Reading, placing and removing blocks so that server and players agree: positions, update flags, reading back |
-| Display | [`pumpkin-scoreboard-display`](skills/pumpkin-scoreboard-display/SKILL.md) | Sidebar scoreboard that is restored after restarts, title, action bar, and a boss bar that stays and reaches later joiners |
-| Player | [`pumpkin-player-state`](skills/pumpkin-player-state/SKILL.md) | Teleporting (a saved position keeps its world), health and hunger, game mode, experience and effects |
-
----
-
-## How it works
-
-```text
-Your request ──▶ skill description ──▶ SKILL.md ──▶ assets/template/ ──▶ Generated plugin
-                 (trigger keywords)     (what the      (Cargo.toml, Cargo.lock,
-                                        server does,   .cargo/config.toml, src/:
-                                        excerpts,      a project that was compiled
-                                        checklist)     and run on the server)
-```
-
-1. The agent matches your request to a skill through its description and trigger keywords.
-2. It reads that skill's `SKILL.md`: when not to use it, the pinned versions, a table of what the server really does with the consequence of each fact, excerpts of the template, a checklist and the verification status. `examples.md` covers further situations.
-3. It starts from the Cargo project in `assets/template/`, which carries the build setup the server needs (the compile target, the pinned API crate, the locked dependencies), and changes it to what you asked for.
-4. Anything the skill marks `not run`, `source only` or `unverified` was not tested here; treat it as a starting point.
-
----
 
 ## Compatibility
 
@@ -179,26 +169,20 @@ Your request ──▶ skill description ──▶ SKILL.md ──▶ assets/tem
 
 A plugin built for another API version is refused by the server, so the skills pin one release. Versions are written in one file, [`targets.json`](targets.json); templates, documents and CI must agree with it. Coming from the 0.2.x API? See the upgrade notes in [`pumpkin-project-setup`](skills/pumpkin-project-setup/SKILL.md).
 
----
+## More
 
-## How the skills are verified
+<details>
+<summary><b>How an agent uses a skill</b></summary>
 
-| Layer | Script | What it checks |
-|---|---|---|
-| Static | `node scripts/check-skills.mjs` | Registry and folders agree, frontmatter, versions against `targets.json`, Rust code blocks are excerpts of the template, skills refer to nothing outside their folder |
-| Compile | `node scripts/compile-templates.mjs` | Release build of every template for the WebAssembly target, warnings as errors, locked dependencies |
-| Runtime | `node scripts/runtime-check.mjs` | Downloads the pinned server (SHA-256 checked), loads the compiled plugins on a loopback-only test server and judges the run from its log |
-| Player | `node scripts/client-check.mjs` | A test client joins the test server and plays: menu clicks, commands in chat, chat messages, mining a block, and reports what it holds and is shown. Needs nightly Rust for the client. Run on Windows x64 and Linux x64 |
-| Bedrock player | `node scripts/bedrock-check.mjs` | A headless Bedrock client joins the test server, chats, runs commands and reports what it is sent (chat, score, titles, boss bar, the items of an opened window). It does not click, mine or move. Needs Node.js 24 and its own npm packages (`--install`) |
-| Evaluation (local only) | `node scripts/eval-score.mjs` | The same request given to an agent with and without the skills, both graded on a real server. See [`eval/`](eval/README.md) |
+1. The agent matches your request to a skill through its description and trigger keywords.
+2. It reads that skill's `SKILL.md`: when not to use it, the pinned versions, a table of what the server really does with the consequence of each fact, excerpts of the template, a checklist and the verification status. `examples.md` covers further situations.
+3. It starts from the Cargo project in `assets/template/`, which carries the build setup the server needs (the compile target, the pinned API crate, the locked dependencies), and changes it to what you asked for.
+4. Anything the skill marks `not run`, `source only` or `unverified` was not tested here; treat it as a starting point.
 
-The runtime check does not trust the exit code: a Pumpkin server whose plugin failed to load still starts and exits with 0. Some scenarios are negative controls, such as a deliberately broken `.wasm`, that the checker must report as a failure.
+</details>
 
-The scripts need Node.js 22 or newer and no npm packages; only the Bedrock client in [`verify/bedrock-client/`](verify/bedrock-client) has them. Compiling needs rustup with the stable toolchain and the target above. The runtime check runs on Linux x64 and Windows x64, the platforms `targets.json` pins a server binary for. The first three layers run in GitHub Actions on every change ([`skills-compile.yml`](.github/workflows/skills-compile.yml), [`skills-runtime.yml`](.github/workflows/skills-runtime.yml)). The player layer has its own workflow ([`skills-client.yml`](.github/workflows/skills-client.yml)) that runs weekly, on request, and when the test client changes: a scenario with a player in it fails by itself now and then, so it does not gate every change. The Bedrock layer likewise has [`skills-bedrock.yml`](.github/workflows/skills-bedrock.yml).
-
----
-
-## Repository structure
+<details>
+<summary><b>Repository structure</b></summary>
 
 ```text
 Pumpkin-Plugin-Skills/
@@ -220,9 +204,10 @@ Pumpkin-Plugin-Skills/
 └── CLAUDE.md                     # Maintainer rules for AI agents working in this repository (Traditional Chinese)
 ```
 
----
+</details>
 
-## Contributing
+<details>
+<summary><b>Contributing</b></summary>
 
 Contributions are welcome. To add a skill:
 
@@ -245,7 +230,9 @@ Contributions are welcome. To add a skill:
 
 API facts come from the source of the pinned `pumpkin-plugin-api` crate or from a run, never from memory. A failing check gets a cause, not a looser check. The full rules are in [`CLAUDE.md`](CLAUDE.md).
 
----
+</details>
+
+[Evaluation](eval/RESULTS.md) · [Changelog](CHANGELOG.md) · [Maintainer rules](CLAUDE.md)
 
 ## License
 
