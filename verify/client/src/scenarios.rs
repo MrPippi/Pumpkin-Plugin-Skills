@@ -7,14 +7,14 @@ use azalea::{
 
 use crate::{
     craft,
-    menu_ops,
+    menu_ops, mobs,
     steps::{
         Outcome, block_at, expect_item, expect_owned, fail, open_block, own_slot_with, own_slots, run_command, screen, wait_closed,
         wait_for_block, wait_for_chest, wait_for_screen, wait_owned, wait_until_still,
     },
 };
 
-pub const NAMES: &[&str] = &["join", "chat", "inventory", "column", "state", "mine", "chest", "chest-after-menu", "buy", "poor", "pages", "steal", "stale", "take-unsafe", "menu-op", "drag-carried", "buy-and-count", "probe-drag", "offhand", "leave", "craft", "craft-table", "smelt"];
+pub const NAMES: &[&str] = &["join", "chat", "inventory", "column", "state", "mine", "chest", "chest-after-menu", "buy", "poor", "pages", "steal", "stale", "take-unsafe", "menu-op", "drag-carried", "buy-and-count", "probe-drag", "offhand", "leave", "craft", "craft-table", "smelt", "mobs"];
 
 const MENU_SLOTS: usize = 27;
 const FIRST_OFFER: usize = 0;
@@ -100,6 +100,7 @@ pub async fn run(bot: &Client, scenario: &str, lines: &[String]) -> Outcome<()> 
         "craft" => craft::craft(bot, lines).await,
         "craft-table" => craft::craft_table(bot, lines).await,
         "smelt" => craft::smelt(bot, lines).await,
+        "mobs" => mobs::mobs(bot, lines).await,
         // `leave open`: disconnect with the menu open. `leave chest`: the same player uses a chest.
         "leave" => match lines.first().map(String::as_str) {
             Some("open") => {

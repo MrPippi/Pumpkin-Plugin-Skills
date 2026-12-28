@@ -456,6 +456,29 @@
         "^CLIENT SHOW sound ",
         "^CLIENT SHOW particles "
       ]
+    },
+    {
+      "id": "pet-commands",
+      "skills": [
+        "pumpkin-mobs-ai"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-mobs-ai/assets/template"
+        }
+      ],
+      "say": [
+        "/pet",
+        "?^CLIENT CHAT A pet joins you\\.$",
+        "/pet",
+        "?^CLIENT CHAT Your pet comes along\\.$",
+        "/pet dismiss",
+        "?^CLIENT CHAT Your pet is gone\\.$"
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT Your pet is gone\\.$"
+      ]
     }
   ]
 }

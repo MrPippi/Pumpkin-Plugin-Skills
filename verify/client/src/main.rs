@@ -7,6 +7,7 @@
 //! Prints lines starting with `CLIENT`; exit code 0 means every step of the scenario held.
 mod craft;
 mod menu_ops;
+mod mobs;
 mod scenarios;
 mod steps;
 

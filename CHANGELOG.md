@@ -3,6 +3,17 @@
 Notable changes to the skills and their verification. Versions of the skill collection are the
 `version` of `skills/skills-registry.yml`.
 
+## 0.11.0 - 2026-12-29
+
+### Added
+
+- `pumpkin-mobs-ai`: spawning mobs and steering them from a repeating task, with a pet that follows,
+  waits when clicked and is found again after a restart. It says what the server accepts and does
+  not run: an `AiGoal` of a plugin is never called, five built-in goals are ignored, goals are gone
+  after a restart, and one right click arrives as two events. Template `my-mobs`.
+- The Java test client can print the mobs it sees, click and hit them. Fixture `mob-probe`.
+- Scenarios: 25 server, 141 Java player, 16 Bedrock player.
+
 ## 0.10.0 - 2026-12-29
 
 ### Added

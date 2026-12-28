@@ -6,7 +6,7 @@
 
 [![Pumpkin 0.3.1](https://img.shields.io/badge/Pumpkin-0.3.1-e67e22)](https://github.com/Pumpkin-MC/Pumpkin)
 [![Rust 1.97+](https://img.shields.io/badge/Rust-1.97%2B-orange)](https://www.rust-lang.org)
-[![Skills](https://img.shields.io/badge/skills-12-blue)](#каталог-навыков)
+[![Skills](https://img.shields.io/badge/skills-13-blue)](#каталог-навыков)
 [![Agent Skills](https://img.shields.io/badge/format-Agent%20Skills-8a63d2)](https://agentskills.io)
 [![Skills compile](https://github.com/MrPippi/Pumpkin-Plugin-Skills/actions/workflows/skills-compile.yml/badge.svg)](https://github.com/MrPippi/Pumpkin-Plugin-Skills/actions/workflows/skills-compile.yml)
 [![Skills runtime](https://github.com/MrPippi/Pumpkin-Plugin-Skills/actions/workflows/skills-runtime.yml/badge.svg)](https://github.com/MrPippi/Pumpkin-Plugin-Skills/actions/workflows/skills-runtime.yml)
@@ -16,8 +16,8 @@
 
 <table>
 <tr>
-<td align="center"><h3>12</h3>навыков, у каждого<br>полный проект Cargo</td>
-<td align="center"><h3>151</h3>сценариев на настоящем сервере<br>23 серверных · 113 с игроком Java · 15 с игроком Bedrock</td>
+<td align="center"><h3>13</h3>навыков, у каждого<br>полный проект Cargo</td>
+<td align="center"><h3>182</h3>сценариев на настоящем сервере<br>25 серверных · 141 с игроком Java · 16 с игроком Bedrock</td>
 <td align="center"><h3>21/21 vs 12/21</h3>проектов загружено сервером,<br>с навыками и без них</td>
 </tr>
 </table>
@@ -31,7 +31,7 @@ npx skills add MrPippi/Pumpkin-Plugin-Skills
 Затем попросите свой ИИ-инструмент для программирования обычными словами: *«Добавь команду /shop, открывающую меню-сундук, из которого ничего нельзя забрать».*
 
 > [!NOTE]
-> **Неофициальный проект.** Не связан с проектом Pumpkin, Mojang или Microsoft и не одобрен ими. Pumpkin находится на ранней стадии разработки, и API плагинов меняется от релиза к релизу, поэтому навыки закреплены за одним релизом: Pumpkin 0.3.1. Количество сценариев указано для v0.10.0.
+> **Неофициальный проект.** Не связан с проектом Pumpkin, Mojang или Microsoft и не одобрен ими. Pumpkin находится на ранней стадии разработки, и API плагинов меняется от релиза к релизу, поэтому навыки закреплены за одним релизом: Pumpkin 0.3.1. Количество сценариев указано для v0.11.0.
 
 ## Что означают эти цифры
 
@@ -43,7 +43,7 @@ Pumpkin — это сервер Minecraft, написанный на Rust; ег�
 
 ## Каталог навыков
 
-12 навыков, все скомпилированы под `wasm32-wasip3` и запущены на Pumpkin 0.3.1. Машиночитаемый указатель — [`skills/skills-registry.yml`](skills/skills-registry.yml).
+13 навыков, все скомпилированы под `wasm32-wasip3` и запущены на Pumpkin 0.3.1. Машиночитаемый указатель — [`skills/skills-registry.yml`](skills/skills-registry.yml).
 
 | Категория | Навык | Что делает |
 |----------|-------|--------------|
@@ -59,6 +59,7 @@ Pumpkin — это сервер Minecraft, написанный на Rust; ег�
 | Игрок | [`pumpkin-player-state`](skills/pumpkin-player-state/SKILL.md) | Телепортация (сохранённая позиция помнит свой мир), здоровье и голод, игровой режим, опыт и эффекты |
 | Эффекты | [`pumpkin-particles-sounds`](skills/pumpkin-particles-sounds/SKILL.md) | Звуки и частицы для одного игрока или для всех поблизости, остановка звуков и цветная пыль, которой нужны собранные вручную дополнительные данные |
 | Рецепты | [`pumpkin-recipes`](skills/pumpkin-recipes/SKILL.md) | Рецепты крафта с формой и без, теги как ингредиенты, рецепт только для игроков с правом и то, что сервер принимает, но игнорирует |
+| Мобы и ИИ | [`pumpkin-mobs-ai`](skills/pumpkin-mobs-ai/SKILL.md) | Создание мобов и управление ими, питомец, который остаётся после перезапуска, и какие цели ИИ сервер действительно выполняет |
 
 Каждый навык — это один `SKILL.md` с таблицей того, что сервер делает на самом деле, фрагментами его шаблона, чек-листом и записью о том, что было и что не было проверено. Он устанавливается отдельно и не требует ничего за пределами своей папки.
 
@@ -189,7 +190,7 @@ cargo build --release
 ```text
 Pumpkin-Plugin-Skills/
 ├── skills/                       # Навыки; единственная копия
-│   ├── skills-registry.yml       # Указатель всех 12 навыков
+│   ├── skills-registry.yml       # Указатель всех 13 навыков
 │   └── <skill-id>/
 │       ├── SKILL.md
 │       ├── examples.md           # Минимум две ситуации

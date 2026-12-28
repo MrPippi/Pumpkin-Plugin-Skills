@@ -3659,6 +3659,944 @@
       "output": [
         "^CLIENT SMELT result IronIngot after \\d+ ticks$"
       ]
+    },
+    {
+      "id": "pet-follows",
+      "skills": [
+        "pumpkin-mobs-ai"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-mobs-ai/assets/template"
+        },
+        {
+          "fixture": "mob-probe"
+        }
+      ],
+      "client": "mobs",
+      "say": [
+        "/mob floor",
+        "/pet",
+        "~20",
+        "/mob aside",
+        "~100",
+        "!see"
+      ],
+      "setup": [],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT A pet joins you\\.$",
+        "^CLIENT SEES 1 mob\\(s\\)$",
+        "^CLIENT SEES Pig at -?[0-3]\\.\\d 200\\.0 ([6-9]|1[0-2])\\.\\d .*name=probe's pet$"
+      ]
+    },
+    {
+      "id": "pet-waits-when-clicked",
+      "skills": [
+        "pumpkin-mobs-ai"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-mobs-ai/assets/template"
+        },
+        {
+          "fixture": "mob-probe"
+        }
+      ],
+      "client": "mobs",
+      "say": [
+        "/mob floor",
+        "/pet",
+        "~20",
+        "!click",
+        "/mob aside",
+        "~100",
+        "!see"
+      ],
+      "setup": [],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT A pet joins you\\.$",
+        "^CLIENT SHOW actionbar Your pet waits here\\. /pet calls it\\.$",
+        "^CLIENT SEES Pig at -?[0-3]\\.\\d 200\\.0 -?[0-3]\\.\\d .*name=probe's pet$"
+      ]
+    },
+    {
+      "id": "pet-comes-when-called",
+      "skills": [
+        "pumpkin-mobs-ai"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-mobs-ai/assets/template"
+        },
+        {
+          "fixture": "mob-probe"
+        }
+      ],
+      "client": "mobs",
+      "say": [
+        "/mob floor",
+        "/pet",
+        "~20",
+        "!click",
+        "/mob aside",
+        "~40",
+        "/pet",
+        "~100",
+        "!see"
+      ],
+      "setup": [],
+      "expect": "pass",
+      "output": [
+        "^CLIENT SHOW actionbar Your pet waits here\\. /pet calls it\\.$",
+        "^CLIENT CHAT Your pet comes along\\.$",
+        "^CLIENT SEES 1 mob\\(s\\)$",
+        "^CLIENT SEES Pig at -?[0-3]\\.\\d 200\\.0 ([6-9]|1[0-2])\\.\\d .*name=probe's pet$"
+      ]
+    },
+    {
+      "id": "pet-cannot-be-hurt",
+      "skills": [
+        "pumpkin-mobs-ai"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-mobs-ai/assets/template"
+        },
+        {
+          "fixture": "mob-probe"
+        }
+      ],
+      "client": "mobs",
+      "say": [
+        "/mob floor",
+        "/pet",
+        "~20",
+        "!click",
+        "!hit",
+        "~20",
+        "!hit",
+        "~5",
+        "!see"
+      ],
+      "setup": [],
+      "expect": "pass",
+      "output": [
+        "^CLIENT SHOW actionbar Your pet waits here\\. /pet calls it\\.$",
+        "^CLIENT SEES Pig .*$"
+      ],
+      "log": [
+        "event click EntityInteractionAction::Attack on Some\\(EntityType::Pig\\)"
+      ],
+      "absent": [
+        "event damage \\d+ DamageType::PlayerAttack"
+      ]
+    },
+    {
+      "id": "pet-dismissed",
+      "skills": [
+        "pumpkin-mobs-ai"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-mobs-ai/assets/template"
+        },
+        {
+          "fixture": "mob-probe"
+        }
+      ],
+      "client": "mobs",
+      "say": [
+        "/mob floor",
+        "/pet",
+        "~20",
+        "/pet dismiss",
+        "~10",
+        "!see",
+        "/pet dismiss"
+      ],
+      "setup": [],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT A pet joins you\\.$",
+        "^CLIENT CHAT Your pet is gone\\.$",
+        "^CLIENT SEES 0 mob\\(s\\)$",
+        "^CLIENT CHAT .*Your pet is not near\\."
+      ]
+    },
+    {
+      "id": "pet-spawn-refused",
+      "skills": [
+        "pumpkin-mobs-ai"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-mobs-ai/assets/template"
+        },
+        {
+          "fixture": "mob-probe"
+        }
+      ],
+      "client": "mobs",
+      "say": [
+        "/mob floor",
+        "/mob nospawn",
+        "/pet",
+        "~10",
+        "!see"
+      ],
+      "setup": [],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT .*A pet cannot appear here\\.",
+        "^CLIENT SEES 0 mob\\(s\\)$"
+      ],
+      "absent": [
+        "A pet joins you"
+      ]
+    },
+    {
+      "id": "pet-survives-restart",
+      "skills": [
+        "pumpkin-mobs-ai"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-mobs-ai/assets/template"
+        },
+        {
+          "fixture": "mob-probe"
+        }
+      ],
+      "client": "mobs",
+      "say": [
+        "/mob floor",
+        "/pet",
+        "~20"
+      ],
+      "setup": [],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT A pet joins you\\.$"
+      ],
+      "rejoin": [
+        {
+          "restart": true,
+          "say": [
+            "~40",
+            "/mob aside",
+            "~60",
+            "!see",
+            "/pet",
+            "~100",
+            "!see"
+          ],
+          "output": [
+            "^CLIENT SEES Pig at -?[0-3]\\.\\d 200\\.0 -?[0-3]\\.\\d .*name=probe's pet$",
+            "^CLIENT CHAT Your pet comes along\\.$",
+            "^CLIENT SEES Pig at -?[0-3]\\.\\d 200\\.0 ([6-9]|1[0-2])\\.\\d .*name=probe's pet$",
+            "^CLIENT SEES 1 mob\\(s\\)$"
+          ],
+          "absent": [
+            "A pet joins you",
+            "CLIENT SEES 2 mob"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pet-brought-from-afar",
+      "skills": [
+        "pumpkin-mobs-ai"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-mobs-ai/assets/template"
+        },
+        {
+          "fixture": "mob-probe"
+        }
+      ],
+      "client": "mobs",
+      "say": [
+        "/mob floor",
+        "/mob corner",
+        "/pet",
+        "~20",
+        "/mob opposite",
+        "~30",
+        "!see"
+      ],
+      "setup": [],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT A pet joins you\\.$",
+        "^CLIENT SEES 1 mob\\(s\\)$",
+        "^CLIENT SEES Pig at (8|9|1\\d)\\.\\d 200\\.0 (8|9|1\\d)\\.\\d .*name=probe's pet$"
+      ]
+    },
+    {
+      "id": "pet-found-again",
+      "skills": [
+        "pumpkin-mobs-ai"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-mobs-ai/assets/template"
+        },
+        {
+          "fixture": "mob-probe"
+        }
+      ],
+      "client": "mobs",
+      "say": [
+        "/mob floor",
+        "/pet",
+        "~20",
+        "/mob away",
+        "~200",
+        "/mob back",
+        "/mob aside",
+        "~60",
+        "!see"
+      ],
+      "setup": [],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT A pet joins you\\.$",
+        "^CLIENT SEES 1 mob\\(s\\)$",
+        "^CLIENT SEES Pig at -?[0-3]\\.\\d 200\\.0 ([6-9]|1[0-2])\\.\\d .*name=probe's pet$"
+      ]
+    },
+    {
+      "id": "pet-one-for-each-player",
+      "skills": [
+        "pumpkin-mobs-ai"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-mobs-ai/assets/template"
+        },
+        {
+          "fixture": "mob-probe"
+        }
+      ],
+      "client": "mobs",
+      "say": [
+        "/mob floor",
+        "/pet",
+        "~20",
+        "!click",
+        "/mob up",
+        "~10",
+        "/pet",
+        "~100",
+        "/mob back",
+        "~10",
+        "/mob count",
+        "~60",
+        "/mob count",
+        "!see"
+      ],
+      "setup": [],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT A pet joins you\\.$",
+        "^CLIENT SHOW actionbar Your pet waits here\\. /pet calls it\\.$",
+        "^CLIENT CHAT mob count: in the box: EntityType::Pig EntityType::Player$",
+        "^CLIENT SEES 1 mob\\(s\\)$"
+      ]
+    },
+    {
+      "id": "probe-mob-custom-goal-never-runs",
+      "skills": [
+        "pumpkin-mobs-ai"
+      ],
+      "plugins": [
+        {
+          "fixture": "mob-probe"
+        }
+      ],
+      "client": "mobs",
+      "say": [
+        "/mob floor",
+        "/mob aside",
+        "/mob husk",
+        "/mob goal",
+        "/mob errand",
+        "~100",
+        "/mob goals"
+      ],
+      "setup": [],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT mob goal: custom goal \\d+ added$",
+        "^CLIENT CHAT mob goals: asked=false starts=0 ticks=false stops=0$"
+      ]
+    },
+    {
+      "id": "probe-mob-melee-attack-hunts",
+      "skills": [
+        "pumpkin-mobs-ai"
+      ],
+      "plugins": [
+        {
+          "fixture": "mob-probe"
+        }
+      ],
+      "client": "mobs",
+      "say": [
+        "/mob floor",
+        "/mob husk",
+        "/mob clear",
+        "/mob hunt",
+        "/mob target",
+        "~80",
+        "/mob who"
+      ],
+      "setup": [],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT mob target: target EntityType::Player$"
+      ],
+      "log": [
+        "event damage \\d+ DamageType::MobAttack"
+      ]
+    },
+    {
+      "id": "probe-mob-zombie-attack-ignored",
+      "skills": [
+        "pumpkin-mobs-ai"
+      ],
+      "plugins": [
+        {
+          "fixture": "mob-probe"
+        }
+      ],
+      "client": "mobs",
+      "say": [
+        "/mob floor",
+        "/mob husk",
+        "/mob clear",
+        "/mob halt",
+        "/mob zombiehunt",
+        "/mob target",
+        "~80",
+        "/mob who",
+        "/mob where"
+      ],
+      "setup": [],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT mob who: target EntityType::Player$",
+        "^CLIENT CHAT mob where: at [4-6]\\.\\d 200\\.0 .*$"
+      ],
+      "absent": [
+        "event damage \\d+ DamageType::MobAttack"
+      ]
+    },
+    {
+      "id": "probe-mob-walk",
+      "skills": [
+        "pumpkin-mobs-ai"
+      ],
+      "plugins": [
+        {
+          "fixture": "mob-probe"
+        }
+      ],
+      "client": "mobs",
+      "say": [
+        "/mob floor",
+        "/mob aside",
+        "/mob cow",
+        "/mob clear",
+        "/mob halt",
+        "/mob walk",
+        "~150",
+        "/mob walking",
+        "/mob where"
+      ],
+      "setup": [],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT mob walk: can_reach=true navigate=true navigating=true$",
+        "^CLIENT CHAT mob walking: navigating=false reached=true$",
+        "^CLIENT CHAT mob where: at -[56]\\.\\d 200\\.0 .*$"
+      ]
+    },
+    {
+      "id": "probe-mob-walk-unreachable",
+      "skills": [
+        "pumpkin-mobs-ai"
+      ],
+      "plugins": [
+        {
+          "fixture": "mob-probe"
+        }
+      ],
+      "client": "mobs",
+      "say": [
+        "/mob floor",
+        "/mob aside",
+        "/mob cow",
+        "/mob clear",
+        "/mob halt",
+        "/mob stray",
+        "~160",
+        "/mob walking",
+        "/mob where"
+      ],
+      "setup": [],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT mob stray: can_reach=false navigate=true navigating=true$",
+        "^CLIENT CHAT mob walking: navigating=false reached=true$",
+        "^CLIENT CHAT mob where: at ([4-9]|1[0-2])\\.\\d 200\\.0 .*$"
+      ]
+    },
+    {
+      "id": "probe-mob-frozen-does-not-walk",
+      "skills": [
+        "pumpkin-mobs-ai"
+      ],
+      "plugins": [
+        {
+          "fixture": "mob-probe"
+        }
+      ],
+      "client": "mobs",
+      "say": [
+        "/mob floor",
+        "/mob aside",
+        "/mob cow",
+        "/mob clear",
+        "/mob halt",
+        "/mob freeze",
+        "/mob walk",
+        "~60",
+        "/mob where"
+      ],
+      "setup": [],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT mob walk: can_reach=true navigate=true navigating=true$",
+        "^CLIENT CHAT mob where: at 4\\.5 200\\.0 0\\.5 .*$"
+      ]
+    },
+    {
+      "id": "probe-mob-despawns-without-name",
+      "skills": [
+        "pumpkin-mobs-ai"
+      ],
+      "plugins": [
+        {
+          "fixture": "mob-probe"
+        }
+      ],
+      "client": "mobs",
+      "say": [
+        "/mob floor",
+        "/mob aside",
+        "/mob husk",
+        "/mob clear",
+        "/mob freeze",
+        "/mob up",
+        "~60",
+        "/mob where"
+      ],
+      "setup": [],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT mob where: error get_entity_by_uuid: None$"
+      ]
+    },
+    {
+      "id": "probe-mob-named-stays",
+      "skills": [
+        "pumpkin-mobs-ai"
+      ],
+      "plugins": [
+        {
+          "fixture": "mob-probe"
+        }
+      ],
+      "client": "mobs",
+      "say": [
+        "/mob floor",
+        "/mob aside",
+        "/mob husk",
+        "/mob clear",
+        "/mob freeze",
+        "/mob name",
+        "/mob up",
+        "~60",
+        "/mob where"
+      ],
+      "setup": [],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT mob where: at .* valid=true dead=false$"
+      ]
+    },
+    {
+      "id": "probe-mob-new-id-after-reload",
+      "skills": [
+        "pumpkin-mobs-ai"
+      ],
+      "plugins": [
+        {
+          "fixture": "mob-probe"
+        }
+      ],
+      "client": "mobs",
+      "say": [
+        "/mob floor",
+        "/mob aside",
+        "/mob cow",
+        "/mob freeze",
+        "/mob mark",
+        "/mob id",
+        "/mob away",
+        "~200",
+        "/mob id",
+        "/mob back",
+        "~60",
+        "/mob marked",
+        "/mob id"
+      ],
+      "setup": [],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT mob mark: mark Some\\(7\\) tagged=true$",
+        "^CLIENT CHAT mob id: error get_entity_by_uuid: None$",
+        "^CLIENT CHAT mob marked: marked 1: EntityType::Cow mark=Some\\(7\\) tagged=true .*ai_disabled=Some\\(true\\).*$"
+      ]
+    },
+    {
+      "id": "probe-mob-survives-restart",
+      "skills": [
+        "pumpkin-mobs-ai"
+      ],
+      "plugins": [
+        {
+          "fixture": "mob-probe"
+        }
+      ],
+      "client": "mobs",
+      "say": [
+        "/mob floor",
+        "/mob aside",
+        "/mob cow",
+        "/mob clear",
+        "/mob halt",
+        "/mob freeze",
+        "/mob here",
+        "/mob name",
+        "/mob health",
+        "/mob mark",
+        "~40"
+      ],
+      "setup": [],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT mob health: health \\(10\\.0, 10\\.0\\) -> \\(40\\.0, 40\\.0\\)$"
+      ],
+      "rejoin": [
+        {
+          "restart": true,
+          "say": [
+            "~40",
+            "/mob marked",
+            "!see"
+          ],
+          "output": [
+            "^CLIENT CHAT mob marked: marked 1: EntityType::Cow mark=Some\\(7\\) tagged=true name=Some\\(\"Bessie\"\\) ai_disabled=Some\\(true\\) health=Some\\(40\\.0\\)$",
+            "^CLIENT SEES Cow at 2\\.5 200\\.0 0\\.5 .*name=Bessie$"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "probe-mob-goals-return-after-restart",
+      "skills": [
+        "pumpkin-mobs-ai"
+      ],
+      "plugins": [
+        {
+          "fixture": "mob-probe"
+        }
+      ],
+      "client": "mobs",
+      "say": [
+        "/mob floor",
+        "/mob aside",
+        "/mob husk",
+        "/mob clear",
+        "/mob halt",
+        "/mob name",
+        "/mob shield",
+        "/mob mark",
+        "~20",
+        "/mob who"
+      ],
+      "setup": [],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT mob who: target nobody$"
+      ],
+      "rejoin": [
+        {
+          "restart": true,
+          "say": [
+            "~20",
+            "/mob marked",
+            "/mob who"
+          ],
+          "output": [
+            "^CLIENT CHAT mob marked: marked 1: .*$",
+            "^CLIENT CHAT mob who: target EntityType::Player$"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "probe-mob-data-shown-late",
+      "skills": [
+        "pumpkin-mobs-ai"
+      ],
+      "plugins": [
+        {
+          "fixture": "mob-probe"
+        }
+      ],
+      "client": "mobs",
+      "say": [
+        "/mob floor",
+        "/mob aside",
+        "/mob cow",
+        "/mob baby",
+        "/mob freeze",
+        "/mob villager",
+        "/mob smith",
+        "/mob freeze",
+        "~10",
+        "!see"
+      ],
+      "setup": [],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT mob baby: animal baby=true age=-24000$",
+        "^CLIENT CHAT mob smith: villager VillagerProfession::Weaponsmith level 3$",
+        "^CLIENT SEES Villager .* None level 1$"
+      ],
+      "absent": [
+        "^CLIENT SEES Cow .* baby"
+      ],
+      "rejoin": [
+        {
+          "say": [
+            "~20",
+            "!see"
+          ],
+          "output": [
+            "^CLIENT SEES Cow .* baby$",
+            "^CLIENT SEES Villager .* Weaponsmith level 3$"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "probe-mob-data-shown-at-once",
+      "skills": [
+        "pumpkin-mobs-ai"
+      ],
+      "plugins": [
+        {
+          "fixture": "mob-probe"
+        }
+      ],
+      "client": "mobs",
+      "say": [
+        "/mob floor",
+        "/mob aside",
+        "/mob sheep",
+        "/mob freeze",
+        "/mob pink",
+        "~5",
+        "/mob creeper",
+        "/mob freeze",
+        "/mob charge",
+        "~5",
+        "/mob slime",
+        "/mob freeze",
+        "/mob big",
+        "~5",
+        "!see"
+      ],
+      "setup": [],
+      "expect": "pass",
+      "output": [
+        "^CLIENT SEES Sheep .* sheared$",
+        "^CLIENT SEES Creeper .* powered$",
+        "^CLIENT SEES Slime .* size=4$"
+      ]
+    },
+    {
+      "id": "probe-mob-one-click-two-events",
+      "skills": [
+        "pumpkin-mobs-ai"
+      ],
+      "plugins": [
+        {
+          "fixture": "mob-probe"
+        }
+      ],
+      "client": "mobs",
+      "say": [
+        "/mob floor",
+        "/mob villager",
+        "/mob clear",
+        "/mob halt",
+        "/mob freeze",
+        "/mob here",
+        "~10",
+        "/mob clicks",
+        "!click",
+        "/mob clicks",
+        "!hit",
+        "/mob clicks"
+      ],
+      "setup": [],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT mob clicks: 0$",
+        "^CLIENT CHAT mob clicks: 2$",
+        "^CLIENT CHAT mob clicks: 3$"
+      ]
+    },
+    {
+      "id": "probe-mob-cancel-damage",
+      "skills": [
+        "pumpkin-mobs-ai"
+      ],
+      "plugins": [
+        {
+          "fixture": "mob-probe"
+        }
+      ],
+      "client": "mobs",
+      "say": [
+        "/mob floor",
+        "/mob cow",
+        "/mob clear",
+        "/mob halt",
+        "/mob freeze",
+        "/mob here",
+        "/mob nodamage",
+        "/mob hurt",
+        "!hit",
+        "~10"
+      ],
+      "setup": [],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT mob hurt: health 10 -> 10 dead=false$"
+      ],
+      "log": [
+        "event damage 1 DamageType::PlayerAttack",
+        "event damage cancelled: true"
+      ]
+    },
+    {
+      "id": "probe-mob-cancel-spawn",
+      "skills": [
+        "pumpkin-mobs-ai"
+      ],
+      "plugins": [
+        {
+          "fixture": "mob-probe"
+        }
+      ],
+      "client": "mobs",
+      "say": [
+        "/mob floor",
+        "/mob nospawn",
+        "/mob cow",
+        "~10",
+        "/mob where"
+      ],
+      "setup": [],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT mob cow: spawned EntityType::Cow valid=true living=true mob=true$",
+        "^CLIENT CHAT mob where: error get_entity_by_uuid: None$"
+      ],
+      "log": [
+        "event spawn \"\\d+\""
+      ]
+    },
+    {
+      "id": "probe-mob-spawn-in-unloaded-chunk",
+      "skills": [
+        "pumpkin-mobs-ai"
+      ],
+      "plugins": [
+        {
+          "fixture": "mob-probe"
+        }
+      ],
+      "client": "mobs",
+      "say": [
+        "/mob floor",
+        "/mob far",
+        "~10",
+        "/mob where"
+      ],
+      "setup": [],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT mob far: spawned far valid=true$",
+        "^CLIENT CHAT mob where: error get_entity_by_uuid: None$"
+      ]
+    },
+    {
+      "id": "probe-mob-kill-and-remove",
+      "skills": [
+        "pumpkin-mobs-ai"
+      ],
+      "plugins": [
+        {
+          "fixture": "mob-probe"
+        }
+      ],
+      "client": "mobs",
+      "say": [
+        "/mob floor",
+        "/mob cow",
+        "/mob clear",
+        "/mob halt",
+        "/mob kill",
+        "~40",
+        "/mob where",
+        "/mob cow",
+        "/mob remove",
+        "~20",
+        "/mob where"
+      ],
+      "setup": [],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT mob kill: health 0 dead=true$",
+        "^CLIENT CHAT mob where: error get_entity_by_uuid: None$"
+      ],
+      "log": [
+        "event death Some\\(\"EntityType::Cow\"\\) exp 0"
+      ],
+      "absent": [
+        "event remove"
+      ]
     }
   ]
 }

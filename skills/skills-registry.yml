@@ -1,4 +1,4 @@
-version: "0.10.0"
+version: "0.11.0"
 updated: "2026-12-29"
 description: "Pumpkin Plugin Skills 技能索引：Pumpkin（Rust 寫的 Minecraft 伺服器）WebAssembly 插件開發 / Skill index for WebAssembly plugins of Pumpkin, the Minecraft server written in Rust"
 
@@ -432,3 +432,40 @@ skills:
       - "ShapelessRecipeBuilder"
       - "smelting recipe"
       - "CraftItemEvent"
+
+  - id: pumpkin-mobs-ai
+    version: "1.0.0"
+    status: active
+    category: mobs
+    description: "生成生物並控制行為：跟隨、等待、導航、鎖定目標，在生物身上存資料讓它重啟後還認得；自訂 AI goal 在目前的伺服器上不會執行 / Spawn mobs and control them: follow, wait, navigate, target, and data on the mob that survives a restart; custom AI goals never run on the current server"
+    skill_file: pumpkin-mobs-ai/SKILL.md
+    examples_file: pumpkin-mobs-ai/examples.md
+    templates: [pumpkin-mobs-ai/assets/template]
+    inputs:
+      - name: mob
+        description: "哪一種生物、在哪裡出現、屬於誰"
+        required: true
+      - name: behaviour
+        description: "它該做什麼、什麼時候停、重啟後是否還在"
+        required: true
+    outputs:
+      - name: "src/pet.rs"
+        description: "範例：生成生物、在牠身上記錄主人、找回與移除"
+      - name: "src/follow.rs"
+        description: "範例：用重複任務操控生物跟隨主人"
+      - name: "src/events.rs"
+        description: "範例：右鍵讓寵物等待，主人離線時也等待"
+      - name: "src/lib.rs"
+        description: "註冊指令、權限、事件與重複任務"
+    tags: [pumpkin, rust, wasm, mobs, entities, ai]
+    trigger_keywords:
+      - "生成生物"
+      - "生物 AI"
+      - "寵物"
+      - "怪物目標"
+      - "生物尋路"
+      - "spawn mob"
+      - "spawn_entity"
+      - "AiGoal"
+      - "mob pathfinding"
+      - "pet follows player"

@@ -592,6 +592,52 @@
           "named output before registering: Some\\(\"Forged Blade\"\\)"
         ]
       }
+    },
+    {
+      "id": "mobs-load",
+      "skills": [
+        "pumpkin-mobs-ai"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-mobs-ai/assets/template"
+        }
+      ],
+      "commands": [
+        "plugins"
+      ],
+      "expect": {
+        "verdict": "pass",
+        "plugins": [
+          "my-mobs"
+        ],
+        "log": [
+          "my-mobs 0\\.1\\.0 loaded"
+        ]
+      }
+    },
+    {
+      "id": "mob-probe-loads",
+      "skills": [
+        "pumpkin-mobs-ai"
+      ],
+      "plugins": [
+        {
+          "fixture": "mob-probe"
+        }
+      ],
+      "commands": [
+        "plugins"
+      ],
+      "expect": {
+        "verdict": "pass",
+        "plugins": [
+          "mob-probe"
+        ],
+        "log": [
+          "mob-probe 0\\.1\\.0 loaded"
+        ]
+      }
     }
   ]
 }

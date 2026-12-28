@@ -175,6 +175,9 @@ description: "中文說明。English description with trigger phrases."
   （由左到右、由上到下，`-` 是空格，`gravel*2` 表示放兩個），它前後的行照 `chat` 說出；第一行可寫 `take left|number|drop` 換掉預設的 shift 點擊。
   印出 `CLIENT CRAFT offers <物品>|nothing`、`CLIENT CRAFT then offers ...`（拿完之後的產物格）與 `CLIENT OWNS ...`。
   `smelt` 的三行是熔爐種類、材料、燃料，印出 `CLIENT SMELT result ...`；斷言「沒有作用」時一定要有原版配方的對照情境。要開工作台或熔爐的情境設 `spawn_protection = 0`。
+- 生物情境 `mobs`（`verify/client/src/mobs.rs`）：同 `chat`，另外 `!see` 印出 20 格內看得到的生物（`CLIENT SEES <n> mob(s)`，再每隻一行：種類、座標、`name=`、`baby`、`sheared` 等），
+  `!click` 右鍵、`!hit` 攻擊最近的一隻（伺服器只接受約 4 格內）。玩家剛從很遠處傳送回來時客戶端的位置還沒更新，`!see` 會是 0 隻：先再傳送一次（`/mob aside`）再看。
+  `health` 只有伺服器送過才準，沒送過時一律是 1.0，不要拿來斷言。生物會自己走動：要比對座標就先 `clear`、`halt`（或 `freeze`）。
 - 客戶端從加入那一刻起，把伺服器送來的畫面內容印成 `CLIENT SHOW ...`（計分板目標、顯示欄位、分數、標題、副標題、動作列、Tab 列表、Boss 條），以及狀態效果（`CLIENT SHOW effect <效果> amplifier <n> for <ticks> ticks`、`... removed`）、
   飛行能力（`CLIENT SHOW abilities flying=<bool> can_fly=<bool>`）、隊伍（`CLIENT SHOW team <名稱> added|changed|removed|joined by|left by ...`）、
   所在世界（`CLIENT SHOW world <dimension>`，加入與每次換世界）與 Tab 列表名稱（`CLIENT SHOW listname <玩家> = <名稱>`；
@@ -196,6 +199,7 @@ description: "中文說明。English description with trigger phrases."
   （效果、飛行、隊伍、Tab 列表、地獄往返、生命值與經驗、計分板邊界情況、`fx` 群組的音效與粒子）。傳送前要先 `load_chunk` 再鋪平台：
   在未載入的區塊放方塊不會有任何效果。
 - `verify/fixtures/recipe-probe/` 同樣是探測插件：載入時為每個疑問註冊一個配方並記錄回傳值，`/recipes late|names|deny|count` 是遊戲中的操作。
+- `verify/fixtures/mob-probe/` 同樣是探測插件：`/mob floor` 在 y=199 鋪一塊平台並把玩家傳過去，其餘 `/mob <動作>` 對最後生成的生物做一件 API 呼叫；也用來把寵物範本的玩家帶到各個位置。
 
 ## Bedrock 檢查（bedrock-check）
 
