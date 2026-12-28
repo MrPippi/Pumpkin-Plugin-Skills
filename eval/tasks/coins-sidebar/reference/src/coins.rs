@@ -1,4 +1,4 @@
-//! A score on the sidebar. The scoreboard only shows it; the value lives on the player.
+//! A score on the sidebar. The server keeps the scoreboard across restarts: it is the only copy.
 
 use pumpkin_plugin_api::{
     Player, Server, TextComponent,
@@ -6,7 +6,6 @@ use pumpkin_plugin_api::{
     command_wit::Number,
     commands::CommandHandler,
     host::scoreboard::{DisplaySlot, RenderType, Scoreboard},
-    persistent_data::PersistentDataHolder,
 };
 
 pub const AMOUNT: &str = "amount";
@@ -16,9 +15,6 @@ pub const MAX_AMOUNT: i32 = 100;
 const OBJECTIVE: &str = "coins";
 const OBJECTIVE_TITLE: &str = "Coins";
 const OVERWORLD: &str = "minecraft:overworld";
-// Namespace and key of the saved value. The namespace keeps plugins apart; use the plugin name.
-const NAMESPACE: &str = env!("CARGO_PKG_NAME");
-const SAVED: &str = "coins";
 
 fn failed(message: &str) -> CommandError {
     CommandError::CommandFailed(TextComponent::text(message))
@@ -41,11 +37,16 @@ pub fn prepare(server: &Server) -> Result<(), String> {
     Ok(())
 }
 
-/// Puts the value saved on the player back on the scoreboard. Called when the player joins.
-pub async fn restore(server: &Server, player: &Player) -> Result<i32, String> {
-    let coins = player.get_int(NAMESPACE, SAVED).await.unwrap_or(0);
-    scoreboard(server)?.update_score(&player.get_name(), OBJECTIVE, coins, None);
-    Ok(coins)
+/// Gives a new player a line and returns the coins of the joiner. Called when a player joins.
+pub fn welcome(server: &Server, player: &Player) -> Result<i32, String> {
+    let scoreboard = scoreboard(server)?;
+    let name = player.get_name();
+    // Scores are kept across restarts: only a player without a score gets the starting value.
+    if let Some(coins) = scoreboard.get_score(&name, OBJECTIVE) {
+        return Ok(coins);
+    }
+    scoreboard.update_score(&name, OBJECTIVE, 0, None);
+    Ok(0)
 }
 
 pub struct Add;
@@ -65,7 +66,6 @@ impl CommandHandler for Add {
         let Some(coins) = scoreboard.get_score(&player.get_name(), OBJECTIVE) else {
             return Err(failed("The coins could not be counted; see the server log."));
         };
-        player.set_int(NAMESPACE, SAVED, coins).await;
         sender.send_message(TextComponent::text(&format!("Coins: {coins}")));
         Ok(coins)
     }

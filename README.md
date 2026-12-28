@@ -4,7 +4,7 @@
 
 **Agent Skills for [Pumpkin](https://github.com/Pumpkin-MC/Pumpkin) plugins, where every template was compiled, loaded and played before you got it**
 
-[![Pumpkin 0.3.0](https://img.shields.io/badge/Pumpkin-0.3.0-e67e22)](https://github.com/Pumpkin-MC/Pumpkin)
+[![Pumpkin 0.3.1](https://img.shields.io/badge/Pumpkin-0.3.1-e67e22)](https://github.com/Pumpkin-MC/Pumpkin)
 [![Rust 1.97+](https://img.shields.io/badge/Rust-1.97%2B-orange)](https://www.rust-lang.org)
 [![Skills](https://img.shields.io/badge/skills-10-blue)](#skill-catalog)
 [![Agent Skills](https://img.shields.io/badge/format-Agent%20Skills-8a63d2)](https://agentskills.io)
@@ -31,7 +31,7 @@ npx skills add MrPippi/Pumpkin-Plugin-Skills
 Then ask your AI coding tool in plain words: *"Add a /shop command that opens a chest menu where nothing can be taken out."*
 
 > [!NOTE]
-> **Unofficial.** Not affiliated with or endorsed by the Pumpkin project, Mojang or Microsoft. Pumpkin is in early development and its plugin API changes between releases, so the skills pin one release: Pumpkin 0.3.0. Scenario counts are those of v0.7.0.
+> **Unofficial.** Not affiliated with or endorsed by the Pumpkin project, Mojang or Microsoft. Pumpkin is in early development and its plugin API changes between releases, so the skills pin one release: Pumpkin 0.3.1. Scenario counts are those of v0.8.0.
 
 ## What the numbers mean
 
@@ -43,7 +43,7 @@ Pumpkin is the Minecraft server written in Rust; its plugins are WebAssembly com
 
 ## Skill catalog
 
-10 skills, all compiled for `wasm32-wasip3` and run on Pumpkin 0.3.0. The machine-readable index is [`skills/skills-registry.yml`](skills/skills-registry.yml).
+10 skills, all compiled for `wasm32-wasip3` and run on Pumpkin 0.3.1. The machine-readable index is [`skills/skills-registry.yml`](skills/skills-registry.yml).
 
 | Category | Skill | What it does |
 |----------|-------|--------------|
@@ -55,7 +55,7 @@ Pumpkin is the Minecraft server written in Rust; its plugins are WebAssembly com
 | Storage | [`pumpkin-data-storage`](skills/pumpkin-data-storage/SKILL.md) | Data that survives a restart: files in the plugin's data folder, the file permission and its approval, values kept on players |
 | Items | [`pumpkin-items`](skills/pumpkin-items/SKILL.md) | Building, giving, recognising and taking back items: marked custom items, counting and removing, a full inventory |
 | World | [`pumpkin-world-blocks`](skills/pumpkin-world-blocks/SKILL.md) | Reading, placing and removing blocks so that server and players agree: positions, update flags, reading back |
-| Display | [`pumpkin-scoreboard-display`](skills/pumpkin-scoreboard-display/SKILL.md) | Sidebar scoreboard that is restored after restarts, title, action bar, and a boss bar that stays and reaches later joiners |
+| Display | [`pumpkin-scoreboard-display`](skills/pumpkin-scoreboard-display/SKILL.md) | Sidebar scoreboard whose scores are not reset by a rejoin or a restart, title, action bar, and a boss bar that stays and reaches later joiners |
 | Player | [`pumpkin-player-state`](skills/pumpkin-player-state/SKILL.md) | Teleporting (a saved position keeps its world), health and hunger, game mode, experience and effects |
 
 Each skill is one `SKILL.md` with a table of what the server really does, excerpts of its template, a checklist, and a record of what was and was not verified. It installs on its own and needs nothing outside its folder.
@@ -160,7 +160,7 @@ Requests that match a skill:
 
 | Item | Supported |
 |------|-----------|
-| Pumpkin server | Pumpkin 0.3.0 (release `0.3.0+26.4-26.70`) |
+| Pumpkin server | Pumpkin 0.3.1 (release `0.3.1+26.4.1-26.70`) |
 | Plugin API crate | `pumpkin-plugin-api = "=0.3.0"` (MIT OR Apache-2.0) |
 | Compilation target | `wasm32-wasip3` |
 | Toolchain | Rust 1.97 or newer (stable) |

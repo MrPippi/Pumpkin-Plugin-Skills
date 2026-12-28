@@ -8,6 +8,7 @@
       ],
       "plugins": [],
       "client": "chest",
+      "rootToml": "spawn_protection = 0",
       "setup": [
         {
           "command": "execute at probe run setblock ~1 ~ ~ minecraft:chest",
@@ -133,6 +134,7 @@
         }
       ],
       "client": "chest-after-menu",
+      "rootToml": "spawn_protection = 0",
       "setup": [
         {
           "command": "execute at probe run setblock ~1 ~ ~ minecraft:chest",
@@ -979,6 +981,7 @@
         }
       ],
       "client": "leave",
+      "rootToml": "spawn_protection = 0",
       "setup": [
         {
           "command": "execute at probe run setblock ~1 ~ ~ minecraft:chest",
@@ -2294,7 +2297,7 @@
       ]
     },
     {
-      "id": "probe-team-survives-rejoin-not-restart",
+      "id": "probe-team-survives-rejoin-and-restart",
       "skills": [
         "pumpkin-scoreboard-display"
       ],
@@ -2330,16 +2333,14 @@
             "/probe team show"
           ],
           "output": [
-            "^CLIENT CHAT probe: teams=\\[\\] exists=false members=\\[\\] of player=None$"
-          ],
-          "absent": [
-            "^CLIENT SHOW team "
+            "^CLIENT SHOW team probe_team added with prefix \"\\[P\\] \" colour Some\\(Red\\) members \\[\"probe\"\\]$",
+            "^CLIENT CHAT probe: teams=\\[\"probe_team\"\\] exists=true members=\\[\"probe\"\\] of player=Some\\(\"probe_team\"\\)$"
           ]
         }
       ]
     },
     {
-      "id": "probe-team-update-drops-members",
+      "id": "probe-team-update-keeps-members",
       "skills": [
         "pumpkin-scoreboard-display"
       ],
@@ -2368,8 +2369,8 @@
             "/probe team show"
           ],
           "output": [
-            "^CLIENT SHOW team probe_team added with prefix \"\\[Q\\] \" colour Some\\(Blue\\) members \\[\\]$",
-            "^CLIENT CHAT probe: teams=\\[\"probe_team\"\\] exists=true members=\\[\\] of player=None$"
+            "^CLIENT SHOW team probe_team added with prefix \"\\[Q\\] \" colour Some\\(Blue\\) members \\[\"probe\"\\]$",
+            "^CLIENT CHAT probe: teams=\\[\"probe_team\"\\] exists=true members=\\[\"probe\"\\] of player=Some\\(\"probe_team\"\\)$"
           ]
         }
       ]
@@ -2432,7 +2433,7 @@
         "^CLIENT SHOW slot List shows \"probe_board\"$",
         "^CLIENT SHOW slot BelowName shows \"probe_board\"$",
         "^CLIENT CHAT probe: count static=2 thread_local=1$",
-        "^CLIENT CHAT probe has 3 First$"
+        "^CLIENT CHAT probe has 3 \\[First\\]$"
       ],
       "absent": [
         "added as Second",
@@ -2449,10 +2450,11 @@
             "/probe board show"
           ],
           "output": [
-            "^CLIENT CHAT probe: board has=false score=None$"
-          ],
-          "absent": [
-            "^CLIENT SHOW objective probe_board "
+            "^CLIENT SHOW objective probe_board added as First$",
+            "^CLIENT SHOW slot List shows \"probe_board\"$",
+            "^CLIENT SHOW slot BelowName shows \"probe_board\"$",
+            "^CLIENT SHOW score probe_board probe = 3$",
+            "^CLIENT CHAT probe: board has=true score=Some\\(3\\)$"
           ]
         }
       ]

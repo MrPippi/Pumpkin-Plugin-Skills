@@ -4,7 +4,7 @@
 
 **面向 [Pumpkin](https://github.com/Pumpkin-MC/Pumpkin) 插件的 Agent Skills：每个模板在交到你手上之前，都编译过、加载过、由测试玩家玩过**
 
-[![Pumpkin 0.3.0](https://img.shields.io/badge/Pumpkin-0.3.0-e67e22)](https://github.com/Pumpkin-MC/Pumpkin)
+[![Pumpkin 0.3.1](https://img.shields.io/badge/Pumpkin-0.3.1-e67e22)](https://github.com/Pumpkin-MC/Pumpkin)
 [![Rust 1.97+](https://img.shields.io/badge/Rust-1.97%2B-orange)](https://www.rust-lang.org)
 [![Skills](https://img.shields.io/badge/skills-10-blue)](#技能目录)
 [![Agent Skills](https://img.shields.io/badge/format-Agent%20Skills-8a63d2)](https://agentskills.io)
@@ -31,7 +31,7 @@ npx skills add MrPippi/Pumpkin-Plugin-Skills
 然后用大白话告诉你的 AI 编程工具：“加一个 /shop 命令，打开一个拿不走东西的箱子菜单”。
 
 > [!NOTE]
-> **非官方项目。** 本项目与 Pumpkin 项目、Mojang、Microsoft 无关，也未获得其认可。Pumpkin 仍处于早期开发阶段，插件 API 在每个版本之间都可能变动，所以技能固定对应一个版本：Pumpkin 0.3.0。场景数量是 v0.7.0 的数据。
+> **非官方项目。** 本项目与 Pumpkin 项目、Mojang、Microsoft 无关，也未获得其认可。Pumpkin 仍处于早期开发阶段，插件 API 在每个版本之间都可能变动，所以技能固定对应一个版本：Pumpkin 0.3.1。场景数量是 v0.8.0 的数据。
 
 ## 这些数字代表什么
 
@@ -43,7 +43,7 @@ Pumpkin 是用 Rust 编写的 Minecraft 服务器，插件是 WebAssembly 组件
 
 ## 技能目录
 
-共 10 个技能，均已以 `wasm32-wasip3` 编译并在 Pumpkin 0.3.0 上运行。机器可读的索引为 [`skills/skills-registry.yml`](skills/skills-registry.yml)。
+共 10 个技能，均已以 `wasm32-wasip3` 编译并在 Pumpkin 0.3.1 上运行。机器可读的索引为 [`skills/skills-registry.yml`](skills/skills-registry.yml)。
 
 | 类别 | 技能 | 功能 |
 |------|------|------|
@@ -55,7 +55,7 @@ Pumpkin 是用 Rust 编写的 Minecraft 服务器，插件是 WebAssembly 组件
 | 数据 | [`pumpkin-data-storage`](skills/pumpkin-data-storage/SKILL.md) | 重启后仍然保留的数据：插件文件夹中的文件、文件权限的声明与批准、保存在玩家身上的数值 |
 | 物品 | [`pumpkin-items`](skills/pumpkin-items/SKILL.md) | 创建、发放、识别与收回物品：带标记的自定义物品、计数与移除、背包已满 |
 | 世界 | [`pumpkin-world-blocks`](skills/pumpkin-world-blocks/SKILL.md) | 读取、放置与移除方块，让服务器与玩家看到的一致：坐标、更新标志、放置后回读确认 |
-| 显示 | [`pumpkin-scoreboard-display`](skills/pumpkin-scoreboard-display/SKILL.md) | 重启后会恢复的侧边栏记分板、标题、动作栏，以及能持续保留、后加入的玩家也能看到的 Boss 栏 |
+| 显示 | [`pumpkin-scoreboard-display`](skills/pumpkin-scoreboard-display/SKILL.md) | 重新加入或重启后分数不归零的侧边栏记分板、标题、动作栏，以及能持续保留、后加入的玩家也能看到的 Boss 栏 |
 | 玩家 | [`pumpkin-player-state`](skills/pumpkin-player-state/SKILL.md) | 传送（保存位置时要连同世界一起保存）、生命值与饥饿值、游戏模式、经验与状态效果 |
 
 每个技能都是一份 `SKILL.md`，包含“服务器实际怎么做”的对照表、模板节选、检查清单，以及哪些内容验证过、哪些没有的记录。技能可以单独安装，不需要其文件夹以外的任何东西。
@@ -160,7 +160,7 @@ cargo build --release
 
 | 项目 | 支持范围 |
 |------|----------|
-| Pumpkin 服务器 | Pumpkin 0.3.0（release `0.3.0+26.4-26.70`） |
+| Pumpkin 服务器 | Pumpkin 0.3.1（release `0.3.1+26.4.1-26.70`） |
 | 插件 API crate | `pumpkin-plugin-api = "=0.3.0"`（MIT OR Apache-2.0） |
 | 编译目标 | `wasm32-wasip3` |
 | 工具链 | Rust 1.97 或更高版本（stable） |

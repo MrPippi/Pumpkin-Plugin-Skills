@@ -300,7 +300,7 @@
       ]
     },
     {
-      "id": "sidebar-made-while-online",
+      "id": "sidebar-needs-display-slot",
       "skills": [
         "pumpkin-scoreboard-display"
       ],
@@ -314,9 +314,9 @@
         "?^CLIENT CHAT probe: board has="
       ],
       "expect": "pass",
-      "output": [
-        "^CLIENT SHOW slot sidebar shows \"probe_board\" titled First$",
-        "^CLIENT SHOW score probe_board probe = 3$"
+      "absent": [
+        "^CLIENT SHOW slot ",
+        "^CLIENT SHOW score probe_board "
       ],
       "rejoin": [
         {
@@ -335,10 +335,8 @@
             "?^CLIENT CHAT probe: sidebar set$"
           ],
           "output": [
-            "^CLIENT SHOW slot sidebar shows \"probe_board\" titled First$"
-          ],
-          "absent": [
-            "^CLIENT SHOW score probe_board "
+            "^CLIENT SHOW slot sidebar shows \"probe_board\" titled First$",
+            "^CLIENT SHOW score probe_board probe = 3$"
           ]
         }
       ]

@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2024"
 rust-version = "1.97"
 authors = ["Your Name"]
-description = "A sidebar score that survives restarts, a welcome title and a boss bar for a running event."
+description = "A sidebar score, a welcome title and a boss bar for a running event."
 publish = false
 
 [lib]

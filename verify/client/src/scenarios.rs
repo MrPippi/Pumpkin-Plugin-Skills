@@ -81,7 +81,7 @@ pub async fn run(bot: &Client, scenario: &str, lines: &[String]) -> Outcome<()> 
         "chest" => chest(bot).await,
         "chest-after-menu" => {
             let shop = run_command(bot, "shop", 0).await?;
-            shop.close();
+            shop.send_close();
             wait_closed(bot).await?;
             chest(bot).await
         }
@@ -147,7 +147,7 @@ async fn chest(bot: &Client) -> Outcome<()> {
     bot.wait_ticks(5).await;
     opened.left_click(5usize);
     bot.wait_ticks(10).await;
-    opened.close();
+    opened.send_close();
     wait_closed(bot).await?;
     bot.wait_ticks(10).await;
     // What the server sends on reopening is what it stored, not what this client predicted
@@ -232,7 +232,7 @@ async fn steal(bot: &Client) -> Outcome<()> {
     }
     expect_item(&confirm, SUBJECT, Some(ItemKind::Bread))?;
     expect_item(&confirm, 0, None)?;
-    confirm.close();
+    confirm.send_close();
     wait_closed(bot).await?;
     bot.wait_ticks(20).await;
     expect_owned(bot, ItemKind::Bread, 0)?;
@@ -276,7 +276,7 @@ async fn take_unsafe(bot: &Client) -> Outcome<()> {
     bot.wait_ticks(3).await;
     menu.left_click(MENU_SLOTS + 1);
     bot.wait_ticks(10).await;
-    menu.close();
+    menu.send_close();
     wait_closed(bot).await?;
     bot.wait_ticks(20).await;
     let taken = crate::steps::owned(bot, ItemKind::Diamond)?;

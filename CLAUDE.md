@@ -54,7 +54,7 @@ Pumpkin-Plugin-Skills/
 
 | 項目 | 值 |
 |---|---|
-| Pumpkin release | `0.3.0+26.4-26.70` |
+| Pumpkin release | `0.3.1+26.4.1-26.70` |
 | Bedrock 協定（只有 Bedrock 測試客戶端用） | `1.26.70`（`bedrock.version`） |
 | 插件 API | `pumpkin-plugin-api = "=0.3.0"` |
 | 編譯目標 | `wasm32-wasip3` |
@@ -153,6 +153,9 @@ description: "中文說明。English description with trigger phrases."
 - 客戶端需要 nightly（`verify/client/rust-toolchain.toml` 固定日期）。nightly 自己的 `cargo` 在開發機上會卡住不動
   （試過兩個日期），所以 `--build` 用 stable 的 `cargo` 搭配 nightly 的 `rustc`，並移除 `RUSTUP_TOOLCHAIN`
   （azalea 的 build script 靠它判斷是否 nightly）。不要直接在 `verify/client` 下 `cargo build`。
+- azalea 是 git 相依，固定到 `main` 的一個 commit（`verify/client/Cargo.toml` 的 `rev`）：crates.io 上的版本只會講 Minecraft 26.4 的協定（778），
+  目前的 Pumpkin release 是 26.4.1（779），協定不合時伺服器直接斷線、每個情境都逾時。crates.io 出了支援該協定的版本就換回固定版本號。
+  升級 Pumpkin 時先比對伺服器啟動記錄的 `Protocol <n>` 與 azalea 的 `PROTOCOL_VERSION`。
 - 在 Windows x64 與 Linux x64（WSL Ubuntu）跑過。CI 是獨立的 `skills-client.yml`：每週一次、手動觸發、測試客戶端或其執行腳本變更時才跑，
   不掛在每次技能變更上（玩家情境偶爾會自己失敗）。Linux 上把 repo 複製到 Linux 檔案系統再跑，不要直接用 `/mnt/` 下的工作目錄：
   `.cache/` 的編譯輸出不能讓兩個平台共用。技能文件的「Verification status」表要如實區分
@@ -176,7 +179,7 @@ description: "中文說明。English description with trigger phrases."
 - 玩家情境的世界種子固定（`scripts/lib/client-run.mjs` 的 `WORLD_SEED`）：隨機種子下玩家有時重生在海裡（一直漂動，永遠等不到靜止）
   或樹旁（預期是空氣的格子有樹葉），同一個種子必定重現。要重現某次執行用環境變數 `PUMPKIN_TEST_SEED`。
   需要空曠位置的情境仍先 `setblock` 一塊平台再 `tp` 過去。
-- 重生點保護（預設半徑 16）會在事件之前擋下非 OP 的破壞；測方塊事件的情境要設 `spawn_protection = 0`。
+- 重生點保護（預設半徑 16）會在事件之前擋下非 OP 的破壞，也擋下非 OP 開箱子（伺服器回 `<玩家> is under spawn protection`）；測方塊事件或要開箱子的情境要設 `spawn_protection = 0`。
 - 跑整套時把輸出存檔再篩選：失敗情境的完整記錄只印一次，被 `grep` 濾掉就沒了。
 - 物品 id 一律不寫 `minecraft:` 前綴：伺服器回報的 key 沒有前綴，`Inventory::count_item` 遇到有前綴的 id 會找不到。
 

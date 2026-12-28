@@ -3,7 +3,7 @@ use std::error::Error;
 
 use azalea::{
     BlockPos,
-    container::ContainerHandleRef,
+    container::{handle::ContainerHandleRef, slot_ref::SlotRef},
     prelude::*,
     registry::{
         builtin::{BlockKind, ItemKind},
@@ -40,18 +40,21 @@ pub async fn wait_until_still(bot: &Client) -> Outcome<()> {
 
 /// The screen the client has open now; id 0 is the player's own inventory.
 pub fn screen(bot: &Client) -> Outcome<ContainerHandleRef> {
-    Ok(bot.get_inventory()?)
+    Ok(bot.get_container()?)
 }
 
-fn kind_of(stack: &ItemStack) -> Option<(ItemKind, i32)> {
-    match stack {
+/// Kind and count of the stack in a slot; `None` for an empty slot and for a slot of a closed screen.
+fn kind_of(slot: &SlotRef) -> Option<(ItemKind, i32)> {
+    slot.map_item(|stack| match stack {
         ItemStack::Present(item) => Some((item.kind, item.count)),
         ItemStack::Empty => None,
-    }
+    })
+    .ok()
+    .flatten()
 }
 
 pub fn item_at(screen: &ContainerHandleRef, slot: usize) -> Outcome<Option<ItemKind>> {
-    let slots = screen.slots().ok_or("the screen is not open any more")?;
+    let slots = screen.slots().map_err(|_| "the screen is not open any more")?;
     Ok(slots.get(slot).and_then(kind_of).map(|(kind, _)| kind))
 }
 
@@ -63,8 +66,8 @@ pub fn expect_item(screen: &ContainerHandleRef, slot: usize, expected: Option<It
 /// Slots of the open screen that belong to the player, as (slot index, kind, count).
 pub fn own_slots(bot: &Client) -> Outcome<Vec<(usize, ItemKind, i32)>> {
     let screen = screen(bot)?;
-    let slots = screen.slots().ok_or("no screen")?;
-    let skip = if screen.id() == 0 { 0 } else { screen.contents().ok_or("no screen")?.len() };
+    let slots = screen.slots().map_err(|_| "no screen")?;
+    let skip = if screen.id() == 0 { 0 } else { screen.contents().map_err(|_| "no screen")?.len() };
     Ok(slots
         .iter()
         .enumerate()
@@ -103,7 +106,7 @@ pub async fn wait_owned(bot: &Client, kind: ItemKind, expected: i32) -> Outcome<
 pub async fn wait_for_screen(bot: &Client, previous: i32) -> Outcome<ContainerHandleRef> {
     for _ in 0..PATIENCE_TICKS {
         let screen = screen(bot)?;
-        let filled = screen.contents().is_some_and(|slots| slots.iter().any(|slot| kind_of(slot).is_some()));
+        let filled = screen.contents().is_ok_and(|slots| slots.iter().any(|slot| kind_of(slot).is_some()));
         if screen.id() != 0 && screen.id() != previous && filled {
             return Ok(screen);
         }

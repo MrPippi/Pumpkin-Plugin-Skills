@@ -1,4 +1,4 @@
-//! What a player sees on joining: the restored score, a title, and the running event.
+//! What a player sees on joining: their score, a title, and the running event.
 
 use pumpkin_plugin_api::{
     Server, TextComponent,
@@ -19,9 +19,9 @@ impl EventHandler<PlayerJoinEvent> for Welcome {
         let player = &join.player;
         let name = player.get_name();
 
-        match coins::restore(&server, player).await {
+        match coins::welcome(&server, player) {
             Ok(coins) => tracing::info!("{name} joined with {coins} coin(s)"),
-            Err(error) => tracing::error!("the coins of {name} were not restored: {error}"),
+            Err(error) => tracing::error!("the coins of {name} are not shown: {error}"),
         }
 
         // Times first: they apply to the title that follows.

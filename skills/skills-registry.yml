@@ -1,5 +1,5 @@
-version: "0.7.0"
-updated: "2026-12-27"
+version: "0.8.0"
+updated: "2026-12-29"
 description: "Pumpkin Plugin Skills 技能索引：Pumpkin（Rust 寫的 Minecraft 伺服器）WebAssembly 插件開發 / Skill index for WebAssembly plugins of Pumpkin, the Minecraft server written in Rust"
 
 # The only list of skills. Layout rules: scripts/lib/registry.mjs. Checked by scripts/check-skills.mjs.
@@ -44,7 +44,7 @@ skills:
       - "unsupported version of the API"
 
   - id: pumpkin-menu-gui
-    version: "1.0.3"
+    version: "1.0.4"
     status: active
     category: gui
     description: "用箱子介面做按鈕選單（分頁、確認對話框），只處理自己的選單、按鈕拿不走、不會重複扣款 / Build chest menus with buttons (pages, confirmation dialog) that handle only their own clicks, cannot be robbed and never charge twice"
@@ -116,7 +116,7 @@ skills:
       - "CommandNode"
 
   - id: pumpkin-events
-    version: "1.0.1"
+    version: "1.0.2"
     status: active
     category: events
     description: "註冊事件處理器來修改、取消或觀察事件（聊天、加入、破壞方塊），了解 blocking 的意義與實際執行順序 / Register event handlers that edit, cancel or observe events (chat, join, block break), with what blocking means and the order handlers really run in"
@@ -294,10 +294,10 @@ skills:
       - "set_block_by_name"
 
   - id: pumpkin-scoreboard-display
-    version: "1.0.2"
+    version: "1.1.0"
     status: active
     category: display
-    description: "把資訊顯示在玩家畫面上並讓它留得住：側邊欄計分板（重啟後還原）、標題、動作列、Boss 條（後加入的玩家也看得到） / Put information on a player's screen and keep it there: sidebar scoreboard (restored after restarts), title, action bar, boss bar (also for later joiners)"
+    description: "把資訊顯示在玩家畫面上並讓它留得住：側邊欄計分板（重新加入與重啟後分數不歸零）、標題、動作列、Boss 條（後加入的玩家也看得到） / Put information on a player's screen and keep it there: sidebar scoreboard (scores not reset by a rejoin or a restart), title, action bar, boss bar (also for later joiners)"
     skill_file: pumpkin-scoreboard-display/SKILL.md
     examples_file: pumpkin-scoreboard-display/examples.md
     templates: [pumpkin-scoreboard-display/assets/template]
@@ -306,17 +306,17 @@ skills:
         description: "要顯示哪些數值或文字、顯示在哪裡、給誰看"
         required: true
       - name: lifetime
-        description: "數值是否要跨重啟保留、Boss 條何時結束"
+        description: "數值是否要跨重啟保留（計分板由伺服器保留）、Boss 條何時結束"
         required: false
     outputs:
       - name: "src/coins.rs"
-        description: "範例：側邊欄分數，數值存在玩家身上並在加入時寫回"
+        description: "範例：側邊欄分數，只有還沒有分數的玩家才寫入起始值"
       - name: "src/welcome.rs"
         description: "範例：加入時的標題，並把玩家加進進行中的 Boss 條"
       - name: "src/event.rs"
         description: "範例：存放在 static 裡、可開始與結束的 Boss 條"
       - name: "src/lib.rs"
-        description: "載入時建立計分板、指令與事件註冊"
+        description: "載入時在計分板目標不存在時建立它，並註冊指令與事件"
     tags: [pumpkin, rust, wasm, scoreboard, bossbar, title, display]
     trigger_keywords:
       - "計分板"

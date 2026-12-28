@@ -32,7 +32,7 @@ by a test client that chats and mines.
 
 | Item | Value |
 |---|---|
-| Server | Pumpkin 0.3.0 (release `0.3.0+26.4-26.70`) |
+| Server | Pumpkin 0.3.1 (release `0.3.1+26.4.1-26.70`) |
 | API crate | `pumpkin-plugin-api = "=0.3.0"` (MIT OR Apache-2.0) |
 | Compilation target | `wasm32-wasip3` |
 | Toolchain | Rust 1.97 or newer, stable channel |
@@ -57,7 +57,7 @@ by a test client that chats and mines.
 | The server can start another dispatch while a handler is suspended at an `.await` | Handlers take `&self`. Never hold a lock guard across `.await` | crate documentation |
 | `BlockBreakEvent.block` is namespaced (`minecraft:gold_block`) | Item registry keys from `get_registry_key` are bare (`gold_block`). Normalise before comparing | run |
 | `BlockBreakEvent.player` is an `Option` | Handle `None`: a decision that needs a permission has no one to ask | source only |
-| Spawn protection is applied before `BlockBreakEvent` | Near spawn (default radius 16) a non-operator's break is refused and the event never fires. Test elsewhere or set `spawn_protection = 0` | run |
+| Spawn protection is applied before `BlockBreakEvent` | Near spawn (default radius 16) a non-operator's break is refused and the event never fires. Opening a chest there is refused the same way. Test elsewhere or set `spawn_protection = 0` | run |
 | Editing `join_message` of `PlayerJoinEvent` replaces the message | The server log shows the new text instead of `<name> joined the game` | run |
 | The crate declares 285 event records | Declared does not mean fired. Only `PlayerChatEvent`, `PlayerJoinEvent` and `BlockBreakEvent` were run here; test any other event before building on it | run (those three) |
 

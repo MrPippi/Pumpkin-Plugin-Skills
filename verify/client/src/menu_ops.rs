@@ -6,7 +6,7 @@
 //! read from a menu opened afterwards, whose content the server sends, never from what the client
 //! predicted when it clicked.
 use azalea::{
-    container::ContainerHandleRef,
+    container::handle::ContainerHandleRef,
     ecs::query::With,
     entity::metadata::ItemItem,
     inventory::operations::{
@@ -53,7 +53,7 @@ async fn open_menu(bot: &Client, menu: &str) -> Outcome<ContainerHandleRef> {
 }
 
 async fn close(bot: &Client) -> Outcome<()> {
-    screen(bot)?.close();
+    screen(bot)?.send_close();
     wait_closed(bot).await?;
     bot.wait_ticks(SETTLE_TICKS).await;
     Ok(())
@@ -229,7 +229,7 @@ pub async fn buy_and_count(bot: &Client, lines: &[String]) -> Outcome<()> {
         }
     }
     if screen(bot)?.id() != 0 {
-        screen(bot)?.close();
+        screen(bot)?.send_close();
         wait_closed(bot).await?;
     }
     bot.wait_ticks(SETTLE_TICKS).await;

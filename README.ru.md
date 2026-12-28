@@ -4,7 +4,7 @@
 
 **Agent Skills для плагинов [Pumpkin](https://github.com/Pumpkin-MC/Pumpkin): каждый шаблон скомпилирован, загружен и проверен в игре до того, как попал к вам**
 
-[![Pumpkin 0.3.0](https://img.shields.io/badge/Pumpkin-0.3.0-e67e22)](https://github.com/Pumpkin-MC/Pumpkin)
+[![Pumpkin 0.3.1](https://img.shields.io/badge/Pumpkin-0.3.1-e67e22)](https://github.com/Pumpkin-MC/Pumpkin)
 [![Rust 1.97+](https://img.shields.io/badge/Rust-1.97%2B-orange)](https://www.rust-lang.org)
 [![Skills](https://img.shields.io/badge/skills-10-blue)](#каталог-навыков)
 [![Agent Skills](https://img.shields.io/badge/format-Agent%20Skills-8a63d2)](https://agentskills.io)
@@ -31,7 +31,7 @@ npx skills add MrPippi/Pumpkin-Plugin-Skills
 Затем попросите свой ИИ-инструмент для программирования обычными словами: *«Добавь команду /shop, открывающую меню-сундук, из которого ничего нельзя забрать».*
 
 > [!NOTE]
-> **Неофициальный проект.** Не связан с проектом Pumpkin, Mojang или Microsoft и не одобрен ими. Pumpkin находится на ранней стадии разработки, и API плагинов меняется от релиза к релизу, поэтому навыки закреплены за одним релизом: Pumpkin 0.3.0. Количество сценариев указано для v0.7.0.
+> **Неофициальный проект.** Не связан с проектом Pumpkin, Mojang или Microsoft и не одобрен ими. Pumpkin находится на ранней стадии разработки, и API плагинов меняется от релиза к релизу, поэтому навыки закреплены за одним релизом: Pumpkin 0.3.1. Количество сценариев указано для v0.8.0.
 
 ## Что означают эти цифры
 
@@ -43,7 +43,7 @@ Pumpkin — это сервер Minecraft, написанный на Rust; ег�
 
 ## Каталог навыков
 
-10 навыков, все скомпилированы под `wasm32-wasip3` и запущены на Pumpkin 0.3.0. Машиночитаемый указатель — [`skills/skills-registry.yml`](skills/skills-registry.yml).
+10 навыков, все скомпилированы под `wasm32-wasip3` и запущены на Pumpkin 0.3.1. Машиночитаемый указатель — [`skills/skills-registry.yml`](skills/skills-registry.yml).
 
 | Категория | Навык | Что делает |
 |----------|-------|--------------|
@@ -55,7 +55,7 @@ Pumpkin — это сервер Minecraft, написанный на Rust; ег�
 | Хранение | [`pumpkin-data-storage`](skills/pumpkin-data-storage/SKILL.md) | Данные, переживающие перезапуск: файлы в папке данных плагина, разрешение на файлы и его одобрение, значения, хранящиеся на игроках |
 | Предметы | [`pumpkin-items`](skills/pumpkin-items/SKILL.md) | Создание, выдача, распознавание и изъятие предметов: помеченные пользовательские предметы, подсчёт и удаление, полный инвентарь |
 | Мир | [`pumpkin-world-blocks`](skills/pumpkin-world-blocks/SKILL.md) | Чтение, установка и удаление блоков так, чтобы сервер и игроки видели одно и то же: позиции, флаги обновления, обратное чтение |
-| Отображение | [`pumpkin-scoreboard-display`](skills/pumpkin-scoreboard-display/SKILL.md) | Боковой скорборд, восстанавливаемый после перезапусков, заголовок, action bar и боссбар, который не исчезает и появляется у вошедших позже |
+| Отображение | [`pumpkin-scoreboard-display`](skills/pumpkin-scoreboard-display/SKILL.md) | Боковой скорборд, очки которого не обнуляются при повторном входе и после перезапуска, заголовок, action bar и боссбар, который не исчезает и появляется у вошедших позже |
 | Игрок | [`pumpkin-player-state`](skills/pumpkin-player-state/SKILL.md) | Телепортация (сохранённая позиция помнит свой мир), здоровье и голод, игровой режим, опыт и эффекты |
 
 Каждый навык — это один `SKILL.md` с таблицей того, что сервер делает на самом деле, фрагментами его шаблона, чек-листом и записью о том, что было и что не было проверено. Он устанавливается отдельно и не требует ничего за пределами своей папки.
@@ -160,7 +160,7 @@ cargo build --release
 
 | Компонент | Поддерживается |
 |------|-----------|
-| Сервер Pumpkin | Pumpkin 0.3.0 (релиз `0.3.0+26.4-26.70`) |
+| Сервер Pumpkin | Pumpkin 0.3.1 (релиз `0.3.1+26.4.1-26.70`) |
 | Крейт API плагинов | `pumpkin-plugin-api = "=0.3.0"` (MIT OR Apache-2.0) |
 | Цель компиляции | `wasm32-wasip3` |
 | Тулчейн | Rust 1.97 или новее (stable) |

@@ -3,10 +3,27 @@
 Notable changes to the skills and their verification. Versions of the skill collection are the
 `version` of `skills/skills-registry.yml`.
 
-## Unreleased
+## 0.8.0 - 2026-12-29
 
 ### Changed
 
+- Pinned server release: Pumpkin `0.3.1+26.4.1-26.70` (Minecraft 26.4.1). The plugin API crate is
+  unchanged: no newer `pumpkin-plugin-api` is published, so the templates still build against
+  `=0.3.0`. All templates were compiled, loaded and played again on the new release (Windows x64;
+  Linux not run).
+- `pumpkin-scoreboard-display`: the server now keeps the scoreboard across restarts (objectives,
+  display slots, scores, teams with their members), and `update_team` keeps the members. The
+  template no longer saves a second copy of the score on the player; it gives a starting score only
+  to a player who has none, because a score written on every join replaces the kept one. The
+  pitfalls and the example about an empty scoreboard after a restart are replaced accordingly.
+- `pumpkin-scoreboard-display`: a Bedrock player who is online is no longer sent a sidebar by
+  `add_objective`; `set_display_slot` sends it together with the score.
+- `pumpkin-menu-gui`, `pumpkin-events`: inside spawn protection the server now refuses a
+  non-operator who opens a chest.
+- The Java test client uses azalea from one commit of its main branch: no crates.io release speaks
+  the protocol of Minecraft 26.4.1.
+- Evaluation: the reference solution of `coins-sidebar` follows the new template. The published
+  results were measured on the previous release and were not repeated.
 - The READMEs lead with the evidence: skill count, scenarios run on a real server and the
   evaluation result, then the one-line install and what the numbers do and do not show. The
   verification layers are drawn as a diagram; the agent workflow, repository structure and

@@ -4,7 +4,7 @@
 
 **[Pumpkin](https://github.com/Pumpkin-MC/Pumpkin) 플러그인용 Agent Skills. 모든 템플릿은 제공되기 전에 컴파일하고, 서버에 로드하고, 직접 플레이해 보았습니다**
 
-[![Pumpkin 0.3.0](https://img.shields.io/badge/Pumpkin-0.3.0-e67e22)](https://github.com/Pumpkin-MC/Pumpkin)
+[![Pumpkin 0.3.1](https://img.shields.io/badge/Pumpkin-0.3.1-e67e22)](https://github.com/Pumpkin-MC/Pumpkin)
 [![Rust 1.97+](https://img.shields.io/badge/Rust-1.97%2B-orange)](https://www.rust-lang.org)
 [![Skills](https://img.shields.io/badge/skills-10-blue)](#스킬-목록)
 [![Agent Skills](https://img.shields.io/badge/format-Agent%20Skills-8a63d2)](https://agentskills.io)
@@ -31,7 +31,7 @@ npx skills add MrPippi/Pumpkin-Plugin-Skills
 그런 다음 AI 코딩 도구에 평소 말로 요청하면 됩니다. *"아무것도 꺼낼 수 없는 상자 메뉴를 여는 /shop 명령어를 추가해 줘."*
 
 > [!NOTE]
-> **비공식 프로젝트입니다.** Pumpkin 프로젝트, Mojang, Microsoft와 제휴 관계가 없으며 이들의 보증을 받지 않았습니다. Pumpkin은 초기 개발 단계이고 플러그인 API가 릴리스마다 바뀌므로, 스킬은 하나의 릴리스인 Pumpkin 0.3.0에 고정되어 있습니다. 시나리오 수는 v0.7.0 기준입니다.
+> **비공식 프로젝트입니다.** Pumpkin 프로젝트, Mojang, Microsoft와 제휴 관계가 없으며 이들의 보증을 받지 않았습니다. Pumpkin은 초기 개발 단계이고 플러그인 API가 릴리스마다 바뀌므로, 스킬은 하나의 릴리스인 Pumpkin 0.3.1에 고정되어 있습니다. 시나리오 수는 v0.8.0 기준입니다.
 
 ## 수치의 의미
 
@@ -43,7 +43,7 @@ Pumpkin은 Rust로 작성된 Minecraft 서버이며, 플러그인은 WebAssembly
 
 ## 스킬 목록
 
-10개의 스킬은 모두 `wasm32-wasip3`용으로 컴파일하고 Pumpkin 0.3.0에서 실행했습니다. 기계가 읽을 수 있는 색인은 [`skills/skills-registry.yml`](skills/skills-registry.yml)입니다.
+10개의 스킬은 모두 `wasm32-wasip3`용으로 컴파일하고 Pumpkin 0.3.1에서 실행했습니다. 기계가 읽을 수 있는 색인은 [`skills/skills-registry.yml`](skills/skills-registry.yml)입니다.
 
 | 분류 | 스킬 | 기능 |
 |----------|-------|--------------|
@@ -55,7 +55,7 @@ Pumpkin은 Rust로 작성된 Minecraft 서버이며, 플러그인은 WebAssembly
 | 저장소 | [`pumpkin-data-storage`](skills/pumpkin-data-storage/SKILL.md) | 재시작 후에도 유지되는 데이터: 플러그인 데이터 폴더의 파일, 파일 권한과 그 승인, 플레이어에 보관하는 값 |
 | 아이템 | [`pumpkin-items`](skills/pumpkin-items/SKILL.md) | 아이템 생성, 지급, 식별, 회수: 표식을 붙인 커스텀 아이템, 개수 세기와 제거, 가득 찬 인벤토리 |
 | 월드 | [`pumpkin-world-blocks`](skills/pumpkin-world-blocks/SKILL.md) | 서버와 플레이어가 일치하도록 블록 읽기, 배치, 제거: 좌표, 업데이트 플래그, 다시 읽어 확인하기 |
-| 화면 표시 | [`pumpkin-scoreboard-display`](skills/pumpkin-scoreboard-display/SKILL.md) | 재시작 후 복원되는 사이드바 스코어보드, 타이틀, 액션 바, 계속 유지되고 나중에 접속한 플레이어에게도 보이는 보스 바 |
+| 화면 표시 | [`pumpkin-scoreboard-display`](skills/pumpkin-scoreboard-display/SKILL.md) | 재접속이나 재시작 후에도 점수가 초기화되지 않는 사이드바 스코어보드, 타이틀, 액션 바, 계속 유지되고 나중에 접속한 플레이어에게도 보이는 보스 바 |
 | 플레이어 | [`pumpkin-player-state`](skills/pumpkin-player-state/SKILL.md) | 텔레포트(저장한 위치는 월드를 함께 보존), 체력과 허기, 게임 모드, 경험치와 효과 |
 
 각 스킬은 하나의 `SKILL.md`로, 서버의 실제 동작을 정리한 표, 템플릿 발췌, 체크리스트, 검증한 것과 검증하지 않은 것의 기록을 담고 있습니다. 단독으로 설치할 수 있으며 자기 폴더 밖의 것은 필요하지 않습니다.
@@ -160,7 +160,7 @@ cargo build --release
 
 | 항목 | 지원 범위 |
 |------|-----------|
-| Pumpkin 서버 | Pumpkin 0.3.0 (릴리스 `0.3.0+26.4-26.70`) |
+| Pumpkin 서버 | Pumpkin 0.3.1 (릴리스 `0.3.1+26.4.1-26.70`) |
 | 플러그인 API 크레이트 | `pumpkin-plugin-api = "=0.3.0"` (MIT OR Apache-2.0) |
 | 컴파일 타깃 | `wasm32-wasip3` |
 | 툴체인 | Rust 1.97 이상(stable) |
