@@ -10,14 +10,14 @@ Pumpkin 是用 Rust 寫的 Minecraft 伺服器，插件編譯成 WebAssembly 元
 價值是**範本都經過編譯和實機驗證**。不重寫官方文件，不寫語言教學。非官方專案。
 
 參考專案是 [MJP Skills](https://github.com/MrPippi/MJP-Skills)（Paper 插件）。沿用它的三層驗證與「技能可單獨安裝」；
-刻意不沿用：雙份技能資料夾同步、從 Markdown 抽程式碼編譯、網站、多語 README。
+刻意不沿用：雙份技能資料夾同步、從 Markdown 抽程式碼編譯、網站。
 
 ## 目錄
 
 ```
 Pumpkin-Plugin-Skills/
 ├── CLAUDE.md                     ← 本檔（繁體中文）
-├── README.md / README.zh-TW.md   ← 只有英文與繁體中文兩份，內容同步
+├── README.md / README.<語言>.md  ← 英文是原文；zh-TW、zh-CN、ja、ko、es、pt-BR、ru 是翻譯，結構逐段相同
 ├── CHANGELOG.md
 ├── LICENSE                       ← MIT
 ├── targets.json                  ← 版本的唯一來源
@@ -34,7 +34,7 @@ Pumpkin-Plugin-Skills/
 │   └── fixtures/<name>/          ← 測試用插件（故意寫壞或用舊版 API），是獨立 Cargo 專案，不屬於任何技能
 ├── eval/                         ← 技能評測：tasks/<id>/task.json、README.md、RESULTS.md
 ├── scripts/                      ← Node.js .mjs，不加 npm 套件
-│   ├── check-skills.mjs          ← 靜態檢查（含兩份 README 的技能表、技能數量與 registry 一致）
+│   ├── check-skills.mjs          ← 靜態檢查（含每份 README 的技能表、技能數量與 registry 一致）
 │   ├── compile-templates.mjs     ← 編譯範本
 │   ├── runtime-check.mjs         ← 實機檢查
 │   ├── client-check.mjs          ← 玩家情境檢查（CI 只在每週與手動觸發時跑）
@@ -95,6 +95,13 @@ node scripts/bedrock-check.mjs --install  # Bedrock 玩家情境；Node 24；--i
    在文件中標明（`not run`、`source only`、`unverified`）。
 9. **測試失敗要找原因**：不可放寬檢查、刪掉情境或改預期值來讓它通過。
 
+## README
+
+- `README.md`（英文）是原文，其他語言是它的翻譯：章節、表格、程式碼區塊、連結逐段相同，只翻譯文字。改 README 時先改英文，再同步每一份翻譯，不可只改其中幾份。
+- zh-TW 以外的翻譯由 AI 產生，沒有母語者校對過。
+- 開頭的情境數量（伺服器／Java 玩家／Bedrock 玩家）是寫死的，`verify/` 的情境數變動時要一起改，並更新旁邊註明的版本。
+- `check-skills.mjs` 對每份 README 檢查技能表、技能數量徽章與版本號；翻譯文字本身不檢查。
+
 ## SKILL.md 結構
 
 ```markdown
@@ -124,7 +131,7 @@ description: "中文說明。English description with trigger phrases."
    版面規則見 `scripts/lib/registry.mjs` 開頭；觸發關鍵字不可與其他技能重複。
 4. 在 `verify/runtime/scenarios.json` 加至少一個情境，驗證範本在真的伺服器上的行為。
    需要「故意失敗」的插件時放 `verify/fixtures/<name>/`，不可放技能的 `assets/`（那會跟著技能安裝到使用者的專案）。
-5. 三個腳本都通過後，更新兩份 README 的技能表、`CHANGELOG.md`，並把 registry 的 `version`、`updated` 往上調。
+5. 三個腳本都通過後，更新每份 README 的技能表、`CHANGELOG.md`，並把 registry 的 `version`、`updated` 往上調。
 
 ## 實機檢查的設計
 

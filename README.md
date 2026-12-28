@@ -12,7 +12,7 @@
 [![Skills runtime](https://github.com/MrPippi/Pumpkin-Plugin-Skills/actions/workflows/skills-runtime.yml/badge.svg)](https://github.com/MrPippi/Pumpkin-Plugin-Skills/actions/workflows/skills-runtime.yml)
 [![License: MIT](https://img.shields.io/github/license/MrPippi/Pumpkin-Plugin-Skills)](LICENSE)
 
-English · [繁體中文](README.zh-TW.md)
+English · [繁體中文](README.zh-TW.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Português (BR)](README.pt-BR.md) · [Русский](README.ru.md)
 
 <table>
 <tr>
@@ -226,7 +226,7 @@ Contributions are welcome. To add a skill:
    node scripts/bedrock-check.mjs --install  # Bedrock player scenarios; Node.js 24
    ```
 
-6. Add the row to the skill table of both READMEs, update the skill count, and describe the change in `CHANGELOG.md`.
+6. Add the row to the skill table of every README, update the skill count, and describe the change in `CHANGELOG.md`.
 
 API facts come from the source of the pinned `pumpkin-plugin-api` crate or from a run, never from memory. A failing check gets a cause, not a looser check. The full rules are in [`CLAUDE.md`](CLAUDE.md).
 

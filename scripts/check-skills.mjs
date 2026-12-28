@@ -37,9 +37,11 @@ const RUST_MISTAKE = 'rust,bad';
 /** Repository paths a skill must not mention: they do not exist once the skill is installed alone. */
 const REPO_ONLY = /(?:^|[\s`"'(])((?:scripts|verify|\.github|\.cache)\/[\w./-]*|targets\.json|skills-registry\.yml)/;
 /** Files outside skills/ whose versions are checked against targets.json. */
-const VERSIONED_DOCS = ['README.md', 'README.zh-TW.md', 'CLAUDE.md', 'verify/runtime/scenarios.json'];
+/** Every README; README.md is the original, the others are translations of it. */
+const READMES = ['README.md', 'README.zh-TW.md', 'README.zh-CN.md', 'README.ja.md', 'README.ko.md', 'README.es.md', 'README.pt-BR.md', 'README.ru.md'];
+const VERSIONED_DOCS = [...READMES, 'CLAUDE.md', 'verify/runtime/scenarios.json'];
 /** READMEs whose skill table and skill counts must agree with the registry. */
-const CATALOG_DOCS = ['README.md', 'README.zh-TW.md'];
+const CATALOG_DOCS = READMES;
 const VERSIONED_EXTENSIONS = ['.md', '.toml', '.json', '.yml', '.yaml', '.rs'];
 
 const problems = [];

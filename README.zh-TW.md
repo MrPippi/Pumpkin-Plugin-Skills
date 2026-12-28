@@ -12,7 +12,7 @@
 [![Skills runtime](https://github.com/MrPippi/Pumpkin-Plugin-Skills/actions/workflows/skills-runtime.yml/badge.svg)](https://github.com/MrPippi/Pumpkin-Plugin-Skills/actions/workflows/skills-runtime.yml)
 [![License: MIT](https://img.shields.io/github/license/MrPippi/Pumpkin-Plugin-Skills)](LICENSE)
 
-[English](README.md) · 繁體中文
+[English](README.md) · 繁體中文 · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Português (BR)](README.pt-BR.md) · [Русский](README.ru.md)
 
 <table>
 <tr>
@@ -226,7 +226,7 @@ Pumpkin-Plugin-Skills/
    node scripts/bedrock-check.mjs --install  # Bedrock player scenarios; Node.js 24
    ```
 
-6. 在兩份 README 的技能表各加一列、更新技能數量，並在 `CHANGELOG.md` 說明變更。
+6. 在每份 README 的技能表各加一列、更新技能數量，並在 `CHANGELOG.md` 說明變更。
 
 API 的事實一律來自固定版本 `pumpkin-plugin-api` 的 crate 原始碼或實際執行，不憑記憶。測試失敗要找原因，不可放寬檢查。完整規則記載於 [`CLAUDE.md`](CLAUDE.md)。
 

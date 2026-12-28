@@ -3,6 +3,21 @@
 Notable changes to the skills and their verification. Versions of the skill collection are the
 `version` of `skills/skills-registry.yml`.
 
+## Unreleased
+
+### Changed
+
+- The READMEs lead with the evidence: skill count, scenarios run on a real server and the
+  evaluation result, then the one-line install and what the numbers do and do not show. The
+  verification layers are drawn as a diagram; the agent workflow, repository structure and
+  contributing guide are folded away.
+
+### Added
+
+- README translations: Simplified Chinese, Japanese, Korean, Spanish, Brazilian Portuguese and
+  Russian. They were machine-translated from the English original and not reviewed by native
+  speakers. `check-skills.mjs` checks the skill table, skill count and versions of each.
+
 ## 0.7.0 - 2026-12-27
 
 ### Added
