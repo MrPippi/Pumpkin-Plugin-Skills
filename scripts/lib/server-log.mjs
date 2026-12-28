@@ -15,7 +15,7 @@ export const NO_PLUGINS = /No plugins are loaded on the server/;
 const PLUGIN_FAILURES = [
   /Failed to load plugin/,
   // A reserved plugin name: no "Failed to load plugin" is logged for it
-  /Loader error/,
+  /ERROR\s+Loader error/,
   /Failed to initialize plugin/,
   /Skipping plugin/,
   /Permission denied for plugin/,
