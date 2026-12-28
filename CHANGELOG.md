@@ -3,6 +3,17 @@
 Notable changes to the skills and their verification. Versions of the skill collection are the
 `version` of `skills/skills-registry.yml`.
 
+## 0.9.0 - 2026-12-29
+
+### Added
+
+- `pumpkin-particles-sounds`: sounds for one player or everyone nearby, stopping sounds, particles,
+  and coloured dust, which the plain particle call silently drops and the raw call needs 8 bytes of
+  extra data for. A Bedrock player is sent none of it. Template `my-effects` with `/fx`.
+- The Java test client prints the sound and particle packets it is sent; the Bedrock client would
+  print them, and the server never sent one. `state-probe` has an `fx` group.
+- Scenarios: 21 server, 89 Java player, 15 Bedrock player.
+
 ## 0.8.0 - 2026-12-29
 
 ### Changed

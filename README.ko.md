@@ -6,7 +6,7 @@
 
 [![Pumpkin 0.3.1](https://img.shields.io/badge/Pumpkin-0.3.1-e67e22)](https://github.com/Pumpkin-MC/Pumpkin)
 [![Rust 1.97+](https://img.shields.io/badge/Rust-1.97%2B-orange)](https://www.rust-lang.org)
-[![Skills](https://img.shields.io/badge/skills-10-blue)](#스킬-목록)
+[![Skills](https://img.shields.io/badge/skills-11-blue)](#스킬-목록)
 [![Agent Skills](https://img.shields.io/badge/format-Agent%20Skills-8a63d2)](https://agentskills.io)
 [![Skills compile](https://github.com/MrPippi/Pumpkin-Plugin-Skills/actions/workflows/skills-compile.yml/badge.svg)](https://github.com/MrPippi/Pumpkin-Plugin-Skills/actions/workflows/skills-compile.yml)
 [![Skills runtime](https://github.com/MrPippi/Pumpkin-Plugin-Skills/actions/workflows/skills-runtime.yml/badge.svg)](https://github.com/MrPippi/Pumpkin-Plugin-Skills/actions/workflows/skills-runtime.yml)
@@ -16,8 +16,8 @@
 
 <table>
 <tr>
-<td align="center"><h3>10</h3>개의 스킬, 각각<br>완전한 Cargo 프로젝트 포함</td>
-<td align="center"><h3>119</h3>개의 실제 서버 시나리오<br>서버 20 · Java 플레이어 85 · Bedrock 플레이어 14</td>
+<td align="center"><h3>11</h3>개의 스킬, 각각<br>완전한 Cargo 프로젝트 포함</td>
+<td align="center"><h3>125</h3>개의 실제 서버 시나리오<br>서버 21 · Java 플레이어 89 · Bedrock 플레이어 15</td>
 <td align="center"><h3>21/21 대 12/21</h3>서버가 로드한 프로젝트,<br>스킬을 쓴 경우와 쓰지 않은 경우</td>
 </tr>
 </table>
@@ -31,7 +31,7 @@ npx skills add MrPippi/Pumpkin-Plugin-Skills
 그런 다음 AI 코딩 도구에 평소 말로 요청하면 됩니다. *"아무것도 꺼낼 수 없는 상자 메뉴를 여는 /shop 명령어를 추가해 줘."*
 
 > [!NOTE]
-> **비공식 프로젝트입니다.** Pumpkin 프로젝트, Mojang, Microsoft와 제휴 관계가 없으며 이들의 보증을 받지 않았습니다. Pumpkin은 초기 개발 단계이고 플러그인 API가 릴리스마다 바뀌므로, 스킬은 하나의 릴리스인 Pumpkin 0.3.1에 고정되어 있습니다. 시나리오 수는 v0.8.0 기준입니다.
+> **비공식 프로젝트입니다.** Pumpkin 프로젝트, Mojang, Microsoft와 제휴 관계가 없으며 이들의 보증을 받지 않았습니다. Pumpkin은 초기 개발 단계이고 플러그인 API가 릴리스마다 바뀌므로, 스킬은 하나의 릴리스인 Pumpkin 0.3.1에 고정되어 있습니다. 시나리오 수는 v0.9.0 기준입니다.
 
 ## 수치의 의미
 
@@ -43,7 +43,7 @@ Pumpkin은 Rust로 작성된 Minecraft 서버이며, 플러그인은 WebAssembly
 
 ## 스킬 목록
 
-10개의 스킬은 모두 `wasm32-wasip3`용으로 컴파일하고 Pumpkin 0.3.1에서 실행했습니다. 기계가 읽을 수 있는 색인은 [`skills/skills-registry.yml`](skills/skills-registry.yml)입니다.
+11개의 스킬은 모두 `wasm32-wasip3`용으로 컴파일하고 Pumpkin 0.3.1에서 실행했습니다. 기계가 읽을 수 있는 색인은 [`skills/skills-registry.yml`](skills/skills-registry.yml)입니다.
 
 | 분류 | 스킬 | 기능 |
 |----------|-------|--------------|
@@ -57,6 +57,7 @@ Pumpkin은 Rust로 작성된 Minecraft 서버이며, 플러그인은 WebAssembly
 | 월드 | [`pumpkin-world-blocks`](skills/pumpkin-world-blocks/SKILL.md) | 서버와 플레이어가 일치하도록 블록 읽기, 배치, 제거: 좌표, 업데이트 플래그, 다시 읽어 확인하기 |
 | 화면 표시 | [`pumpkin-scoreboard-display`](skills/pumpkin-scoreboard-display/SKILL.md) | 재접속이나 재시작 후에도 점수가 초기화되지 않는 사이드바 스코어보드, 타이틀, 액션 바, 계속 유지되고 나중에 접속한 플레이어에게도 보이는 보스 바 |
 | 플레이어 | [`pumpkin-player-state`](skills/pumpkin-player-state/SKILL.md) | 텔레포트(저장한 위치는 월드를 함께 보존), 체력과 허기, 게임 모드, 경험치와 효과 |
+| 이펙트 | [`pumpkin-particles-sounds`](skills/pumpkin-particles-sounds/SKILL.md) | 한 플레이어 또는 주변 모두를 위한 사운드와 파티클, 사운드 중지, 추가 데이터를 직접 만들어야 하는 색이 있는 더스트 |
 
 각 스킬은 하나의 `SKILL.md`로, 서버의 실제 동작을 정리한 표, 템플릿 발췌, 체크리스트, 검증한 것과 검증하지 않은 것의 기록을 담고 있습니다. 단독으로 설치할 수 있으며 자기 폴더 밖의 것은 필요하지 않습니다.
 
@@ -187,7 +188,7 @@ cargo build --release
 ```text
 Pumpkin-Plugin-Skills/
 ├── skills/                       # 스킬, 유일한 사본
-│   ├── skills-registry.yml       # 전체 10개 스킬의 색인
+│   ├── skills-registry.yml       # 전체 11개 스킬의 색인
 │   └── <skill-id>/
 │       ├── SKILL.md
 │       ├── examples.md           # 최소 두 가지 상황

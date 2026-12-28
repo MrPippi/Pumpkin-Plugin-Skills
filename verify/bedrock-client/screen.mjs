@@ -95,6 +95,15 @@ export function readPacket(name, p, screen) {
       return only({ ...screen, containers: screen.containers.filter((id) => id !== p.window_id) }, ['CLIENT SHOW container closed']);
     case 'inventory_content':
       return only(screen, contentLines(p, screen));
+    // None of these was ever received from the pinned server; the field names are bedrock-protocol's.
+    case 'play_sound':
+      return only(screen, [`CLIENT SHOW sound ${p.name} volume ${p.volume} pitch ${p.pitch}`]);
+    case 'level_sound_event':
+      return only(screen, [`CLIENT SHOW sound ${p.sound_id}`]);
+    case 'stop_sound':
+      return only(screen, [`CLIENT SHOW sound stopped ${p.stop_all ? 'all' : p.name}`]);
+    case 'spawn_particle_effect':
+      return only(screen, [`CLIENT SHOW particles ${p.particle_name}`]);
     default:
       return only(screen, []);
   }

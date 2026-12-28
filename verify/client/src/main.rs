@@ -137,6 +137,24 @@ fn show(packet: &ClientboundGamePacket) {
         // The world the player is put into: on joining and on every change of world
         ClientboundGamePacket::Login(p) => println!("CLIENT SHOW world {}", p.common.dimension),
         ClientboundGamePacket::Respawn(p) => println!("CLIENT SHOW world {}", p.common.dimension),
+        // Positions of sounds arrive in eighths of a block
+        ClientboundGamePacket::Sound(p) => println!(
+            "CLIENT SHOW sound {:?} in {:?} at {} {} {} volume {} pitch {} seed {}",
+            p.sound,
+            p.source,
+            f64::from(p.x) / 8.0,
+            f64::from(p.y) / 8.0,
+            f64::from(p.z) / 8.0,
+            p.volume,
+            p.pitch,
+            p.seed
+        ),
+        ClientboundGamePacket::SoundEntity(p) => println!("CLIENT SHOW entity sound {:?} in {:?} volume {} pitch {} seed {}", p.sound, p.source, p.volume, p.pitch, p.seed),
+        ClientboundGamePacket::StopSound(p) => println!("CLIENT SHOW sound stopped name {:?} in {:?}", p.name.as_ref().map(ToString::to_string), p.source),
+        ClientboundGamePacket::LevelParticles(p) => println!(
+            "CLIENT SHOW particles {:?} x{} at {} {} {} spread {} {} {} speed {} far={}",
+            p.particle, p.count, p.pos.x, p.pos.y, p.pos.z, p.x_dist, p.y_dist, p.z_dist, p.x_max_speed, p.override_limiter
+        ),
         ClientboundGamePacket::PlayerInfoUpdate(p) => {
             for entry in &p.entries {
                 if let Some(name) = &entry.display_name {

@@ -6,7 +6,7 @@
 
 [![Pumpkin 0.3.1](https://img.shields.io/badge/Pumpkin-0.3.1-e67e22)](https://github.com/Pumpkin-MC/Pumpkin)
 [![Rust 1.97+](https://img.shields.io/badge/Rust-1.97%2B-orange)](https://www.rust-lang.org)
-[![Skills](https://img.shields.io/badge/skills-10-blue)](#catálogo-de-skills)
+[![Skills](https://img.shields.io/badge/skills-11-blue)](#catálogo-de-skills)
 [![Agent Skills](https://img.shields.io/badge/format-Agent%20Skills-8a63d2)](https://agentskills.io)
 [![Skills compile](https://github.com/MrPippi/Pumpkin-Plugin-Skills/actions/workflows/skills-compile.yml/badge.svg)](https://github.com/MrPippi/Pumpkin-Plugin-Skills/actions/workflows/skills-compile.yml)
 [![Skills runtime](https://github.com/MrPippi/Pumpkin-Plugin-Skills/actions/workflows/skills-runtime.yml/badge.svg)](https://github.com/MrPippi/Pumpkin-Plugin-Skills/actions/workflows/skills-runtime.yml)
@@ -16,8 +16,8 @@
 
 <table>
 <tr>
-<td align="center"><h3>10</h3>skills, cada una con un<br>proyecto Cargo completo</td>
-<td align="center"><h3>119</h3>escenarios en un servidor real<br>20 de servidor · 85 con jugador Java · 14 con jugador Bedrock</td>
+<td align="center"><h3>11</h3>skills, cada una con un<br>proyecto Cargo completo</td>
+<td align="center"><h3>125</h3>escenarios en un servidor real<br>21 de servidor · 89 con jugador Java · 15 con jugador Bedrock</td>
 <td align="center"><h3>21/21 vs 12/21</h3>proyectos que el servidor cargó,<br>con y sin las skills</td>
 </tr>
 </table>
@@ -31,7 +31,7 @@ npx skills add MrPippi/Pumpkin-Plugin-Skills
 Después, pídele lo que necesites a tu herramienta de programación con IA con tus propias palabras: *«Añade un comando /shop que abra un menú de cofre del que no se pueda sacar nada».*
 
 > [!NOTE]
-> **No oficial.** Sin afiliación ni respaldo del proyecto Pumpkin, Mojang o Microsoft. Pumpkin está en una fase temprana de desarrollo y su API de plugins cambia entre versiones, así que las skills fijan una sola versión: Pumpkin 0.3.1. Las cifras de escenarios corresponden a v0.8.0.
+> **No oficial.** Sin afiliación ni respaldo del proyecto Pumpkin, Mojang o Microsoft. Pumpkin está en una fase temprana de desarrollo y su API de plugins cambia entre versiones, así que las skills fijan una sola versión: Pumpkin 0.3.1. Las cifras de escenarios corresponden a v0.9.0.
 
 ## Qué significan las cifras
 
@@ -43,7 +43,7 @@ Pumpkin es el servidor de Minecraft escrito en Rust; sus plugins son componentes
 
 ## Catálogo de skills
 
-10 skills, todas compiladas para `wasm32-wasip3` y ejecutadas en Pumpkin 0.3.1. El índice legible por máquina es [`skills/skills-registry.yml`](skills/skills-registry.yml).
+11 skills, todas compiladas para `wasm32-wasip3` y ejecutadas en Pumpkin 0.3.1. El índice legible por máquina es [`skills/skills-registry.yml`](skills/skills-registry.yml).
 
 | Categoría | Skill | Qué hace |
 |----------|-------|--------------|
@@ -57,6 +57,7 @@ Pumpkin es el servidor de Minecraft escrito en Rust; sus plugins son componentes
 | Mundo | [`pumpkin-world-blocks`](skills/pumpkin-world-blocks/SKILL.md) | Leer, colocar y quitar bloques de modo que el servidor y los jugadores coincidan: posiciones, indicadores de actualización, lectura posterior |
 | Visualización | [`pumpkin-scoreboard-display`](skills/pumpkin-scoreboard-display/SKILL.md) | Marcador lateral cuyas puntuaciones no se reinician al volver a conectarse ni tras un reinicio, título, barra de acción y una barra de jefe que permanece y llega a quienes se conectan después |
 | Jugador | [`pumpkin-player-state`](skills/pumpkin-player-state/SKILL.md) | Teletransporte (una posición guardada conserva su mundo), salud y hambre, modo de juego, experiencia y efectos |
+| Efectos | [`pumpkin-particles-sounds`](skills/pumpkin-particles-sounds/SKILL.md) | Sonidos y partículas para un jugador o para todos los que están cerca, detener sonidos y polvo de color, que necesita datos extra construidos a mano |
 
 Cada skill consta de un `SKILL.md` con una tabla de lo que el servidor hace en realidad, extractos de su plantilla, una lista de comprobación y un registro de lo que se verificó y lo que no. Se instala por separado y no necesita nada fuera de su carpeta.
 
@@ -187,7 +188,7 @@ El servidor rechaza un plugin compilado para otra versión de la API, por eso la
 ```text
 Pumpkin-Plugin-Skills/
 ├── skills/                       # Las skills; la única copia
-│   ├── skills-registry.yml       # Índice de las 10 skills
+│   ├── skills-registry.yml       # Índice de las 11 skills
 │   └── <skill-id>/
 │       ├── SKILL.md
 │       ├── examples.md           # Al menos dos situaciones

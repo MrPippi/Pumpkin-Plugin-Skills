@@ -511,6 +511,31 @@
           "state-probe loaded"
         ]
       }
+    },
+    {
+      "id": "effects-load",
+      "skills": [
+        "pumpkin-particles-sounds"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-particles-sounds/assets/template"
+        }
+      ],
+      "commands": [
+        "plugins",
+        "fx ding"
+      ],
+      "expect": {
+        "verdict": "pass",
+        "plugins": [
+          "my-effects"
+        ],
+        "log": [
+          "my-effects 0\\.1\\.0 loaded",
+          "Could not parse command: Only a player can use /fx\\."
+        ]
+      }
     }
   ]
 }

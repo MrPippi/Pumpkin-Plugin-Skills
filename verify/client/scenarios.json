@@ -2701,6 +2701,186 @@
         "^CLIENT CHAT probe: effects \\[\\] health=16$",
         "^CLIENT STATE health 16\\.0 food 7 "
       ]
+    },
+    {
+      "id": "effects-sounds",
+      "skills": [
+        "pumpkin-particles-sounds"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-particles-sounds/assets/template"
+        }
+      ],
+      "client": "chat",
+      "say": [
+        "/fx ding",
+        "~10",
+        "/fx bell",
+        "~10",
+        "/fx quiet",
+        "~10"
+      ],
+      "setup": [
+        {
+          "command": "setblock 11 150 11 minecraft:stone",
+          "ack": "^Changed the block at 11, 150, 11$"
+        },
+        {
+          "command": "tp probe 11.5 151 11.5",
+          "ack": "Teleported probe"
+        }
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT Only you heard that\\.$",
+        "^CLIENT SHOW sound Reference\\(EntityExperienceOrbPickup\\) in Players at 11\\.5 151 11\\.5 volume 1 pitch 1 seed \\d+$",
+        "^CLIENT CHAT Everyone nearby heard that\\.$",
+        "^CLIENT SHOW sound Reference\\(BlockNoteBlockPling\\) in Records at 11\\.5 151 11\\.5 volume 1 pitch 0\\.5 seed \\d+$",
+        "^CLIENT CHAT Stopped your sounds\\.$",
+        "^CLIENT SHOW sound stopped name None in None$"
+      ]
+    },
+    {
+      "id": "effects-particles",
+      "skills": [
+        "pumpkin-particles-sounds"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-particles-sounds/assets/template"
+        }
+      ],
+      "client": "chat",
+      "say": [
+        "/fx sparkle",
+        "~10",
+        "/fx ring",
+        "~10"
+      ],
+      "setup": [
+        {
+          "command": "setblock 11 150 11 minecraft:stone",
+          "ack": "^Changed the block at 11, 150, 11$"
+        },
+        {
+          "command": "tp probe 11.5 151 11.5",
+          "ack": "Teleported probe"
+        }
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT Only you see the sparks\\.$",
+        "^CLIENT SHOW particles HappyVillager x12 at 11\\.5 152\\.8 11\\.5 spread 0\\.4 0\\.3 0\\.4 speed 0\\.02 far=false$",
+        "^CLIENT CHAT A ring for everyone\\.$",
+        "^CLIENT SHOW particles Dust\\(DustParticle \\{ color: RgbColor \\{ value: 16755200 \\}, scale: 1\\.5 \\}\\) x1 at 13 151\\.2 11\\.5 spread 0 0 0 speed 0 far=false$",
+        "^CLIENT SHOW particles Dust\\(DustParticle \\{ color: RgbColor \\{ value: 16755200 \\}, scale: 1\\.5 \\}\\) x1 at 10 151\\.2 11\\.5\\d* spread 0 0 0 speed 0 far=false$"
+      ]
+    },
+    {
+      "id": "probe-fx-sounds",
+      "skills": [
+        "pumpkin-particles-sounds"
+      ],
+      "plugins": [
+        {
+          "fixture": "state-probe"
+        }
+      ],
+      "client": "chat",
+      "say": [
+        "/probe fx dingat",
+        "~10",
+        "/probe fx bellfar",
+        "~10",
+        "/probe fx custom",
+        "~10",
+        "/probe fx worldcustom",
+        "~10",
+        "/probe fx stop",
+        "~10",
+        "/probe fx stopone",
+        "~10",
+        "/probe fx stopcustom",
+        "~10",
+        "/probe fx seed",
+        "~10",
+        "/probe fx entity",
+        "~10",
+        "/probe fx sounds",
+        "~10"
+      ],
+      "setup": [
+        {
+          "command": "setblock 11 150 11 minecraft:stone",
+          "ack": "^Changed the block at 11, 150, 11$"
+        },
+        {
+          "command": "tp probe 11.5 151 11.5",
+          "ack": "Teleported probe"
+        }
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT SHOW sound Reference\\(BlockAnvilLand\\) in Blocks at 11\\.5 153 11\\.5 volume 0\\.5 pitch 2 seed \\d+$",
+        "^CLIENT SHOW sound Direct\\(CustomSound \\{ sound_id: probe:hello, range: None \\}\\) in Master at 11\\.5 151 11\\.5 volume 1 pitch 1 seed \\d+$",
+        "^CLIENT SHOW sound stopped name None in None$",
+        "^CLIENT SHOW sound stopped name Some\\(\"minecraft:block\\.note_block\\.pling\"\\) in Some\\(Records\\)$",
+        "^CLIENT SHOW sound stopped name Some\\(\"probe:hello\"\\) in None$",
+        "^CLIENT SHOW sound Reference\\(EntityPlayerLevelup\\) in Players at 11\\.5 151 11\\.5 volume 1 pitch 1 seed 42$",
+        "^CLIENT SHOW entity sound Reference\\(EntityPlayerLevelup\\) in Players volume 1 pitch 1 seed 7$",
+        "^CLIENT CHAT probe: \\d{4} sounds, pling is Some\\(\"block\\.note_block\\.pling\"\\)$"
+      ],
+      "absent": [
+        "^CLIENT SHOW sound Reference\\(BlockNoteBlockPling\\)"
+      ]
+    },
+    {
+      "id": "probe-fx-particles",
+      "skills": [
+        "pumpkin-particles-sounds"
+      ],
+      "plugins": [
+        {
+          "fixture": "state-probe"
+        }
+      ],
+      "client": "chat",
+      "say": [
+        "/probe fx spark",
+        "~10",
+        "/probe fx ringfar",
+        "~10",
+        "/probe fx ringnone",
+        "~10",
+        "/probe fx dust",
+        "~10",
+        "/probe fx dustraw",
+        "~10",
+        "/probe fx raw",
+        "~10"
+      ],
+      "setup": [
+        {
+          "command": "setblock 11 150 11 minecraft:stone",
+          "ack": "^Changed the block at 11, 150, 11$"
+        },
+        {
+          "command": "tp probe 11.5 151 11.5",
+          "ack": "Teleported probe"
+        }
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT SHOW particles Flame x7 at 11\\.5 153 11\\.5 spread 0\\.25 0\\.5 0\\.75 speed 0\\.1 far=false$",
+        "^CLIENT SHOW particles HappyVillager x9 at 1011\\.5 151 11\\.5 spread 0\\.25 0\\.5 0\\.75 speed 0\\.1 far=false$",
+        "^CLIENT SHOW particles HappyVillager x0 at 11\\.5 153 11\\.5 spread 0 0 0 speed 0 far=false$",
+        "^CLIENT SHOW particles Dust\\(DustParticle \\{ color: RgbColor \\{ value: 16711680 \\}, scale: 1\\.0 \\}\\) x3 at 11\\.5 153 11\\.5 spread 0 0 0 speed 0 far=false$",
+        "^CLIENT SHOW particles Flame x2 at 11\\.5 153 11\\.5 spread 0 0 0 speed 0 far=true$"
+      ],
+      "absent": [
+        "^CLIENT SHOW particles Dust.* x5 at "
+      ]
     }
   ]
 }

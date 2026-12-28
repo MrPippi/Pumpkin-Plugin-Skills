@@ -1,4 +1,4 @@
-version: "0.8.0"
+version: "0.9.0"
 updated: "2026-12-29"
 description: "Pumpkin Plugin Skills 技能索引：Pumpkin（Rust 寫的 Minecraft 伺服器）WebAssembly 插件開發 / Skill index for WebAssembly plugins of Pumpkin, the Minecraft server written in Rust"
 
@@ -364,3 +364,37 @@ skills:
       - "heal player"
       - "set_gamemode"
       - "set_health"
+
+  - id: pumpkin-particles-sounds
+    version: "1.0.0"
+    status: active
+    category: effects
+    description: "播放音效與顯示粒子：只給一位玩家或給附近所有人、停止音效、有顏色的粉塵粒子（要自己組額外資料） / Play sounds and show particles: for one player or everyone nearby, stopping sounds, and coloured dust particles (which need hand-built extra data)"
+    skill_file: pumpkin-particles-sounds/SKILL.md
+    examples_file: pumpkin-particles-sounds/examples.md
+    templates: [pumpkin-particles-sounds/assets/template]
+    inputs:
+      - name: effect
+        description: "要播放哪個音效或顯示哪種粒子、在哪個位置"
+        required: true
+      - name: audience
+        description: "只給一位玩家，還是給世界裡附近的所有人"
+        required: false
+    outputs:
+      - name: "src/sound.rs"
+        description: "範例：給一位玩家的音效、給附近所有人的音效、停止音效"
+      - name: "src/particles.rs"
+        description: "範例：只有自己看得到的粒子，以及用 raw 呼叫畫出的彩色粉塵圓環"
+      - name: "src/lib.rs"
+        description: "權限與 /fx 指令註冊"
+    tags: [pumpkin, rust, wasm, particles, sounds, effects]
+    trigger_keywords:
+      - "播放音效"
+      - "粒子效果"
+      - "彩色粉塵"
+      - "停止音效"
+      - "play_sound"
+      - "spawn_particle"
+      - "dust particle"
+      - "particle ring"
+      - "stop_all_sounds"

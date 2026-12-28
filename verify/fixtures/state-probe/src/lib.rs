@@ -1,8 +1,10 @@
 //! Test fixture: `/probe <group> <action>` makes one API call and answers what the server reports.
 //! It exists for what the skill templates have no command for. It is no negative control: it must load.
 mod actions;
+mod fx;
 
 use actions::Act;
+use fx::Fx;
 use pumpkin_plugin_api::{
     Context, Plugin, PluginMetadata, Result,
     command::{Command, CommandNode},
@@ -31,6 +33,31 @@ const COMMANDS: &[(&str, &[(&str, Act)])] = &[
             ("unstrength", Act::EffectTake(StatusEffectType::Strength)),
             ("unpoison", Act::EffectTake(StatusEffectType::Poison)),
             ("show", Act::EffectShow),
+        ],
+    ),
+    (
+        "fx",
+        &[
+            ("ding", Act::Fx(Fx::Ding)),
+            ("dingat", Act::Fx(Fx::DingAt)),
+            ("bell", Act::Fx(Fx::Bell)),
+            ("bellfar", Act::Fx(Fx::BellFar)),
+            ("custom", Act::Fx(Fx::Custom)),
+            ("worldcustom", Act::Fx(Fx::WorldCustom)),
+            ("stop", Act::Fx(Fx::Stop)),
+            ("stopone", Act::Fx(Fx::StopOne)),
+            ("stopcustom", Act::Fx(Fx::StopCustom)),
+            ("stopall", Act::Fx(Fx::StopAll)),
+            ("spark", Act::Fx(Fx::Spark)),
+            ("ring", Act::Fx(Fx::Ring)),
+            ("ringfar", Act::Fx(Fx::RingFar)),
+            ("ringnone", Act::Fx(Fx::RingNone)),
+            ("dust", Act::Fx(Fx::Dust)),
+            ("raw", Act::Fx(Fx::Raw)),
+            ("dustraw", Act::Fx(Fx::DustRaw)),
+            ("seed", Act::Fx(Fx::Seed)),
+            ("entity", Act::Fx(Fx::EntitySound)),
+            ("sounds", Act::Fx(Fx::Sounds)),
         ],
     ),
     ("menu", &[("deny", Act::DenyShop), ("restore", Act::RestoreShop)]),

@@ -424,6 +424,38 @@
         "^CLIENT SHOW container slot 6 diamond x1$",
         "^CLIENT SHOW container slot 26 arrow x1$"
       ]
+    },
+    {
+      "id": "effects-send-nothing",
+      "skills": [
+        "pumpkin-particles-sounds"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-particles-sounds/assets/template"
+        }
+      ],
+      "say": [
+        "/fx ding",
+        "?^CLIENT CHAT Only you heard that\\.$",
+        "/fx bell",
+        "?^CLIENT CHAT Everyone nearby heard that\\.$",
+        "/fx quiet",
+        "?^CLIENT CHAT Stopped your sounds\\.$",
+        "/fx sparkle",
+        "?^CLIENT CHAT Only you see the sparks\\.$",
+        "/fx ring",
+        "?^CLIENT CHAT A ring for everyone\\.$",
+        "~20"
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT A ring for everyone\\.$"
+      ],
+      "absent": [
+        "^CLIENT SHOW sound ",
+        "^CLIENT SHOW particles "
+      ]
     }
   ]
 }

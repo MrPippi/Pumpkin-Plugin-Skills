@@ -5,6 +5,7 @@ use std::{
     sync::atomic::{AtomicU32, Ordering},
 };
 
+use crate::fx::{self, Fx};
 use pumpkin_plugin_api::{
     DamageType, ItemStack, Player, Server, TeamSettingsBuilder, TextComponent, World,
     command::{CommandError, CommandSender, ConsumedArgs},
@@ -91,6 +92,7 @@ pub enum Act {
     BoardSidebar,
     BoardShow,
     Count,
+    Fx(Fx),
 }
 
 fn failed(message: &str) -> CommandError {
@@ -315,6 +317,7 @@ async fn answer(act: Act, player: Player, server: &Server) -> Result<String, Com
             let board = scoreboard(server)?;
             format!("board has={} score={:?}", board.has_objective(OBJECTIVE), board.get_score(&name, OBJECTIVE))
         }
+        Act::Fx(fx) => fx::run(fx, &player, server),
         Act::Count => {
             let in_static = IN_STATIC.fetch_add(1, Ordering::Relaxed) + 1;
             let in_thread_local = IN_THREAD_LOCAL.with(|count| {
