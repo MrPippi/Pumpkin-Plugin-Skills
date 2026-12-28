@@ -84,7 +84,7 @@ flowchart LR
 
 実機チェックは終了コードを信用しません。プラグインの読み込みに失敗した Pumpkin サーバーも、起動はして終了コード 0 で終了するためです。一部のシナリオは対照群 (意図的に壊した `.wasm` など) で、チェッカーはこれを失敗として報告しなければなりません。
 
-スクリプトには Node.js 22 以降が必要で、npm パッケージは使いません。npm パッケージを持つのは [`verify/bedrock-client/`](verify/bedrock-client) の Bedrock クライアントだけです。コンパイルには、stable ツールチェーンと上記のターゲットを入れた rustup が必要です。実機チェックは、`targets.json` がサーバーバイナリを固定しているプラットフォームである Linux x64 と Windows x64 で動作します。最初の 3 レイヤーは、変更のたびに GitHub Actions で実行されます ([`skills-compile.yml`](.github/workflows/skills-compile.yml)、[`skills-runtime.yml`](.github/workflows/skills-runtime.yml))。プレイヤーのレイヤーには専用のワークフロー ([`skills-client.yml`](.github/workflows/skills-client.yml)) があり、毎週、手動実行時、テストクライアントの変更時に実行します。プレイヤーが参加するシナリオはときどき単独で失敗するため、すべての変更の通過条件にはしていません。Bedrock のレイヤーにも同様に [`skills-bedrock.yml`](.github/workflows/skills-bedrock.yml) があります。
+スクリプトには Node.js 22 以降が必要で、npm パッケージは使いません。npm パッケージを持つのは [`verify/bedrock-client/`](verify/bedrock-client) の Bedrock クライアントだけです。コンパイルには、stable ツールチェーンと上記のターゲットを入れた rustup が必要です。実機チェックは、`targets.json` がサーバーバイナリを固定しているプラットフォームである Linux x64 と Windows x64 で動作します。 Linux では、固定しているサーバーに glibc 2.43 以降が必要です (Ubuntu 26.04。24.04 では起動しません)。最初の 3 レイヤーは、変更のたびに GitHub Actions で実行されます ([`skills-compile.yml`](.github/workflows/skills-compile.yml)、[`skills-runtime.yml`](.github/workflows/skills-runtime.yml))。プレイヤーのレイヤーには専用のワークフロー ([`skills-client.yml`](.github/workflows/skills-client.yml)) があり、毎週、手動実行時、テストクライアントの変更時に実行します。プレイヤーが参加するシナリオはときどき単独で失敗するため、すべての変更の通過条件にはしていません。Bedrock のレイヤーにも同様に [`skills-bedrock.yml`](.github/workflows/skills-bedrock.yml) があります。
 
 **実行していない項目**は各スキルの末尾に、「テストクライアントでプレイ済み」と `not run` を分けた表で記載しています。実際のゲームクライアントで確認した項目はありません。チェックが読み取るのはサーバーが送る内容であり、画面の表示ではありません。
 

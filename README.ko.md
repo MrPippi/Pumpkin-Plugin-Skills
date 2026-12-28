@@ -84,7 +84,7 @@ flowchart LR
 
 런타임 검사는 종료 코드를 신뢰하지 않습니다. Pumpkin 서버는 플러그인 로드에 실패해도 그대로 시작하고 0으로 종료하기 때문입니다. 일부 시나리오는 일부러 손상시킨 `.wasm`과 같은 음성 대조군이며, 검사기는 이를 실패로 보고해야 합니다.
 
-스크립트에는 Node.js 22 이상이 필요하고 npm 패키지는 필요하지 않습니다. [`verify/bedrock-client/`](verify/bedrock-client)의 Bedrock 클라이언트만 패키지를 사용합니다. 컴파일에는 stable 툴체인과 위의 타깃을 갖춘 rustup이 필요합니다. 런타임 검사는 `targets.json`이 서버 바이너리를 고정해 둔 플랫폼인 Linux x64와 Windows x64에서 실행됩니다. 처음 세 단계는 변경이 있을 때마다 GitHub Actions에서 실행됩니다([`skills-compile.yml`](.github/workflows/skills-compile.yml), [`skills-runtime.yml`](.github/workflows/skills-runtime.yml)). 플레이어 단계는 별도의 워크플로([`skills-client.yml`](.github/workflows/skills-client.yml))가 있으며 매주, 요청 시, 테스트 클라이언트가 변경될 때 실행됩니다. 플레이어가 들어가는 시나리오는 가끔 저절로 실패하므로 모든 변경의 통과 조건으로 두지 않습니다. Bedrock 단계에도 마찬가지로 [`skills-bedrock.yml`](.github/workflows/skills-bedrock.yml)이 있습니다.
+스크립트에는 Node.js 22 이상이 필요하고 npm 패키지는 필요하지 않습니다. [`verify/bedrock-client/`](verify/bedrock-client)의 Bedrock 클라이언트만 패키지를 사용합니다. 컴파일에는 stable 툴체인과 위의 타깃을 갖춘 rustup이 필요합니다. 런타임 검사는 `targets.json`이 서버 바이너리를 고정해 둔 플랫폼인 Linux x64와 Windows x64에서 실행됩니다. Linux에서는 고정된 서버에 glibc 2.43 이상이 필요합니다(Ubuntu 26.04, 24.04에서는 시작되지 않음). 처음 세 단계는 변경이 있을 때마다 GitHub Actions에서 실행됩니다([`skills-compile.yml`](.github/workflows/skills-compile.yml), [`skills-runtime.yml`](.github/workflows/skills-runtime.yml)). 플레이어 단계는 별도의 워크플로([`skills-client.yml`](.github/workflows/skills-client.yml))가 있으며 매주, 요청 시, 테스트 클라이언트가 변경될 때 실행됩니다. 플레이어가 들어가는 시나리오는 가끔 저절로 실패하므로 모든 변경의 통과 조건으로 두지 않습니다. Bedrock 단계에도 마찬가지로 [`skills-bedrock.yml`](.github/workflows/skills-bedrock.yml)이 있습니다.
 
 **실행하지 않은 것**은 모든 스킬의 끝에, "테스트 클라이언트로 플레이함"과 `not run`을 구분한 표로 적혀 있습니다. 여기의 어떤 것도 실제 게임 클라이언트에서 눈으로 확인하지 않았습니다. 검사는 화면에 보이는 것이 아니라 서버가 보내는 것을 읽습니다.
 

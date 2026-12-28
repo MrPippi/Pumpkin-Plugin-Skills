@@ -14,6 +14,13 @@ Notable changes to the skills and their verification. Versions of the skill coll
 - The Java test client can print the mobs it sees, click and hit them. Fixture `mob-probe`.
 - Scenarios: 25 server, 141 Java player, 16 Bedrock player.
 
+### Changed
+
+- The Linux binary of the pinned server needs glibc 2.43 (Ubuntu 26.04) and does not start on
+  Ubuntu 24.04. The READMEs and `pumpkin-project-setup` say so.
+- All server and Java player scenarios also pass on Linux x64 (Ubuntu 26.04 in WSL). The Bedrock
+  scenarios were run on Windows x64 only.
+
 ## 0.10.0 - 2026-12-29
 
 ### Added

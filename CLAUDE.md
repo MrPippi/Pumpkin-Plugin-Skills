@@ -72,7 +72,7 @@ Pumpkin-Plugin-Skills/
 node --test "scripts/tests/*.test.mjs"   # 腳本的單元測試
 node scripts/check-skills.mjs            # 靜態檢查，不需要 Rust
 node scripts/compile-templates.mjs       # 需要 rustup stable 與 targets.json 的編譯目標
-node scripts/runtime-check.mjs           # Linux x64 或 Windows x64；先跑過 compile-templates
+node scripts/runtime-check.mjs           # Linux x64（glibc 2.43 以上）或 Windows x64；先跑過 compile-templates
 node scripts/client-check.mjs --build    # 玩家情境；--build 會編譯 verify/client（需要它的 nightly 工具鏈）
 node scripts/bedrock-check.mjs --install  # Bedrock 玩家情境；Node 24；--install 在 verify/bedrock-client 跑 npm ci
 ```
@@ -156,7 +156,7 @@ description: "中文說明。English description with trigger phrases."
 - azalea 是 git 相依，固定到 `main` 的一個 commit（`verify/client/Cargo.toml` 的 `rev`）：crates.io 上的版本只會講 Minecraft 26.4 的協定（778），
   目前的 Pumpkin release 是 26.4.1（779），協定不合時伺服器直接斷線、每個情境都逾時。crates.io 出了支援該協定的版本就換回固定版本號。
   升級 Pumpkin 時先比對伺服器啟動記錄的 `Protocol <n>` 與 azalea 的 `PROTOCOL_VERSION`。
-- 在 Windows x64 與 Linux x64（WSL Ubuntu）跑過。CI 是獨立的 `skills-client.yml`：每週一次、手動觸發、測試客戶端或其執行腳本變更時才跑，
+- 在 Windows x64 與 Linux x64（WSL）跑過。0.3.1 的 Linux 執行檔需要 glibc 2.43：Ubuntu 24.04 上每個情境都是「伺服器沒啟動」，要用 26.04。CI 是獨立的 `skills-client.yml`：每週一次、手動觸發、測試客戶端或其執行腳本變更時才跑，
   不掛在每次技能變更上（玩家情境偶爾會自己失敗）。Linux 上把 repo 複製到 Linux 檔案系統再跑，不要直接用 `/mnt/` 下的工作目錄：
   `.cache/` 的編譯輸出不能讓兩個平台共用。技能文件的「Verification status」表要如實區分
   「測試客戶端跑過」與 `not run`。

@@ -84,7 +84,7 @@ flowchart LR
 
 实机检查不依赖退出码：插件加载失败时 Pumpkin 服务器照常启动，退出码仍是 0。部分场景是对照组（例如故意放入损坏的 `.wasm`），检查器必须将其判定为失败。
 
-脚本需要 Node.js 22 或更高版本，不需要任何 npm 包；只有 [`verify/bedrock-client/`](verify/bedrock-client) 中的 Bedrock 客户端用到 npm 包。编译需要 rustup 的 stable 工具链和上述编译目标。实机检查可在 Linux x64 与 Windows x64 上运行（即 `targets.json` 固定了服务器二进制文件的平台）。前三层在每次变更时都会由 GitHub Actions 运行（[`skills-compile.yml`](.github/workflows/skills-compile.yml)、[`skills-runtime.yml`](.github/workflows/skills-runtime.yml)）。玩家这一层有自己的 workflow（[`skills-client.yml`](.github/workflows/skills-client.yml)），每周运行一次、可手动触发、并在测试客户端变更时运行：有玩家参与的场景偶尔会自行失败，所以它不阻拦每一次变更。Bedrock 这一层同样有自己的 [`skills-bedrock.yml`](.github/workflows/skills-bedrock.yml)。
+脚本需要 Node.js 22 或更高版本，不需要任何 npm 包；只有 [`verify/bedrock-client/`](verify/bedrock-client) 中的 Bedrock 客户端用到 npm 包。编译需要 rustup 的 stable 工具链和上述编译目标。实机检查可在 Linux x64 与 Windows x64 上运行（即 `targets.json` 固定了服务器二进制文件的平台）。在 Linux 上，此版本的服务器需要 glibc 2.43 或更高版本（Ubuntu 26.04；在 24.04 上无法启动）。前三层在每次变更时都会由 GitHub Actions 运行（[`skills-compile.yml`](.github/workflows/skills-compile.yml)、[`skills-runtime.yml`](.github/workflows/skills-runtime.yml)）。玩家这一层有自己的 workflow（[`skills-client.yml`](.github/workflows/skills-client.yml)），每周运行一次、可手动触发、并在测试客户端变更时运行：有玩家参与的场景偶尔会自行失败，所以它不阻拦每一次变更。Bedrock 这一层同样有自己的 [`skills-bedrock.yml`](.github/workflows/skills-bedrock.yml)。
 
 **没有运行过的部分**写在每个技能末尾的表格里，区分“测试客户端运行过”与 `not run`。这里没有任何内容是在真正的游戏客户端上看过的：检查读取的是服务器发送的内容，而不是屏幕上实际显示的样子。
 
