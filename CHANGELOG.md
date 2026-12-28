@@ -21,6 +21,13 @@ Notable changes to the skills and their verification. Versions of the skill coll
 - All server and Java player scenarios also pass on Linux x64 (Ubuntu 26.04 in WSL). The Bedrock
   scenarios were run on Windows x64 only.
 
+### Fixed
+
+- `pumpkin-player-state` said that a player is still in the old world right after a teleport into
+  another one. The server runs that teleport next to the handler, so the old world, the new world,
+  and the new world with the old position can all be read there. The advice is unchanged: do not
+  read it back. The two scenarios that expected the old world accept both.
+
 ## 0.10.0 - 2026-12-29
 
 ### Added

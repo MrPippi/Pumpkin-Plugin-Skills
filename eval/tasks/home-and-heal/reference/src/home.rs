@@ -66,8 +66,8 @@ impl CommandHandler for Go {
         };
         // `None` keeps the direction the player looks in.
         player.teleport(home.position, None, None, world).await;
-        // After a teleport into another world this handle still reports the old world and
-        // position for a moment: say where the player was sent, do not read it back.
+        // A teleport into another world may not be finished here: this handle can report the
+        // old or the new world. Say where the player was sent, do not read it back.
         sender.send_message(TextComponent::text("Welcome home."));
         Ok(1)
     }

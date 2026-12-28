@@ -52,7 +52,7 @@ has no command for (effects, flight, the nether) was checked the same way with s
 |---|---|---|
 | `player.teleport(position, yaw, pitch, world)` takes the world by value and a position tuple `(x, y, z)`; `None` for yaw and pitch keeps the view | Get the world handle for each call (`player.get_world()` or a lookup) | run (client position) |
 | A teleport inside the same world is done when the call returns | `get_position()` right after it gives the new place | run |
-| A teleport into another world is not: right after the call `get_world()` and `get_position()` still give the old world and place | Report the destination you asked for; do not read it back in the same handler | run (client world and position) |
+| A teleport into another world runs on its own, next to your handler: right after the call `get_world()` and `get_position()` usually still give the old world and place, but can also give the new world with the old position | Report the destination you asked for; do not read it back in the same handler | run (client world and position; both outcomes were seen) |
 | The server does not check the destination | A position inside stone is accepted and the player takes damage there; a fixed position in the nether put the test player into lava. Teleport to places a player stood on, or check the blocks first | run (client position and health) |
 | A position is `(f64, f64, f64)` without a world | Save the dimension name with it and look the world up again when it is used | run (overworld and nether, also after a restart) |
 | `set_health` reaches the client without `send_health()`; a value above the maximum is cut down to it | No extra call; no need to clamp | run (client health) |
@@ -109,8 +109,8 @@ async fn saved(player: &Player) -> Option<Place> {
         };
         // `None` keeps the direction the player looks in.
         player.teleport(home.position, None, None, world).await;
-        // After a teleport into another world this handle still reports the old world and
-        // position for a moment: say where the player was sent, do not read it back.
+        // A teleport into another world may not be finished here: this handle can report the
+        // old or the new world. Say where the player was sent, do not read it back.
         sender.send_message(TextComponent::text("Welcome home."));
 ```
 
@@ -161,7 +161,7 @@ be solid. Otherwise the player suffocates, falls or burns, and the server will n
 | `/home` without a saved home is refused | played by the test client |
 | After being damaged, `/heal` brings the client's health to 20 | played by the test client |
 | `/gm creative` changes the client's game mode; a second call and an unknown mode are refused | played by the test client |
-| Teleport into the nether and back: old world right after the call, arrival later, still there after a rejoin and a restart | played by the test client, which is told its world and position |
+| Teleport into the nether and back: old or new world right after the call, arrival later, still there after a rejoin and a restart | played by the test client, which is told its world and position |
 | A teleport into stone is carried out and the player takes damage | played by the test client |
 | `damage`, `heal`, food, experience level, health above the maximum | played by the test client |
 | A status effect (Speed) added and removed; sent again on rejoin and after a restart | played by the test client, which prints what it was sent |

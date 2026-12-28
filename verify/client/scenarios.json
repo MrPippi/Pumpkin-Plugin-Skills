@@ -2091,7 +2091,7 @@
       ],
       "expect": "pass",
       "output": [
-        "^CLIENT CHAT probe: built floor=stone feet=air; right after the call world=minecraft:overworld at ",
+        "^CLIENT CHAT probe: built floor=stone feet=air; right after the call world=minecraft:(overworld|the_nether) at ",
         "^CLIENT SHOW world minecraft:the_nether$",
         "^CLIENT CHAT probe: now world=minecraft:the_nether at 8\\.5 71\\.0 8\\.5$",
         "^CLIENT STATE at 8\\.5 71\\.0 8\\.5$"
@@ -2114,7 +2114,7 @@
           ],
           "output": [
             "^CLIENT SHOW world minecraft:the_nether$",
-            "^CLIENT CHAT probe: built floor=stone feet=air; right after the call world=minecraft:the_nether at ",
+            "^CLIENT CHAT probe: built floor=stone feet=air; right after the call world=minecraft:(overworld|the_nether) at ",
             "^CLIENT SHOW world minecraft:overworld$",
             "^CLIENT CHAT probe: now world=minecraft:overworld at 8\\.5 151\\.0 8\\.5$",
             "^CLIENT STATE at 8\\.5 151\\.0 8\\.5$"
@@ -2477,7 +2477,7 @@
       ],
       "expect": "pass",
       "output": [
-        "^CLIENT CHAT probe: built floor=stone feet=air; right after the call world=minecraft:overworld at ",
+        "^CLIENT CHAT probe: built floor=stone feet=air; right after the call world=minecraft:(overworld|the_end) at ",
         "^CLIENT SHOW world minecraft:the_end$",
         "^CLIENT CHAT probe: now world=minecraft:the_end at 1608\\.5 101\\.0 8\\.5$",
         "^CLIENT STATE at 1608\\.5 101\\.0 8\\.5$"
@@ -2501,7 +2501,7 @@
           ],
           "output": [
             "^CLIENT SHOW world minecraft:the_end$",
-            "^CLIENT CHAT probe: built floor=stone feet=air; right after the call world=minecraft:the_end at ",
+            "^CLIENT CHAT probe: built floor=stone feet=air; right after the call world=minecraft:(overworld|the_end) at ",
             "^CLIENT SHOW world minecraft:overworld$",
             "^CLIENT CHAT probe: now world=minecraft:overworld at 8\\.5 151\\.0 8\\.5$"
           ]
