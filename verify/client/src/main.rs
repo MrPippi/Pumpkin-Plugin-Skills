@@ -5,6 +5,7 @@
 //! After the scenario started, every chat message the client receives is printed as `CLIENT CHAT ...`.
 //!
 //! Prints lines starting with `CLIENT`; exit code 0 means every step of the scenario held.
+mod craft;
 mod menu_ops;
 mod scenarios;
 mod steps;
@@ -30,6 +31,8 @@ static STARTED: AtomicBool = AtomicBool::new(false);
 static SCENARIO: OnceLock<String> = OnceLock::new();
 /// What the `chat` scenario sends, one line at a time.
 static LINES: OnceLock<Vec<String>> = OnceLock::new();
+/// How many entries at the end of the recipe book are printed: the recipes of plugins come last.
+const RECIPES_SHOWN: usize = 4;
 /// The test script says this in chat once its setup commands were answered.
 const READY_WORD: &str = "probe-ready";
 static READY: AtomicBool = AtomicBool::new(false);
@@ -137,6 +140,12 @@ fn show(packet: &ClientboundGamePacket) {
         // The world the player is put into: on joining and on every change of world
         ClientboundGamePacket::Login(p) => println!("CLIENT SHOW world {}", p.common.dimension),
         ClientboundGamePacket::Respawn(p) => println!("CLIENT SHOW world {}", p.common.dimension),
+        ClientboundGamePacket::RecipeBookAdd(p) => println!(
+            "CLIENT SHOW recipe book {} entries replace={} ending with {}",
+            p.entries.len(),
+            p.replace,
+            craft::describe_last(&p.entries, RECIPES_SHOWN)
+        ),
         // Positions of sounds arrive in eighths of a block
         ClientboundGamePacket::Sound(p) => println!(
             "CLIENT SHOW sound {:?} in {:?} at {} {} {} volume {} pitch {} seed {}",

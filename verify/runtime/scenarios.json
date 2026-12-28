@@ -536,6 +536,62 @@
           "Could not parse command: Only a player can use /fx\\."
         ]
       }
+    },
+    {
+      "id": "recipes-load",
+      "skills": [
+        "pumpkin-recipes"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-recipes/assets/template"
+        }
+      ],
+      "commands": [
+        "plugins"
+      ],
+      "expect": {
+        "verdict": "pass",
+        "plugins": [
+          "my-recipes"
+        ],
+        "log": [
+          "my-recipes 0\\.1\\.0 loaded"
+        ]
+      }
+    },
+    {
+      "id": "recipe-probe-results",
+      "skills": [
+        "pumpkin-recipes"
+      ],
+      "plugins": [
+        {
+          "fixture": "recipe-probe"
+        }
+      ],
+      "commands": [
+        "plugins"
+      ],
+      "expect": {
+        "verdict": "pass",
+        "plugins": [
+          "recipe-probe"
+        ],
+        "log": [
+          "recipe unknown output: ok",
+          "recipe unknown input: ok",
+          "recipe id without namespace: ok",
+          "recipe same id again: ok",
+          "recipe vanilla id: ok",
+          "recipe smelting: ok",
+          "recipe blasting: ok",
+          "recipe smoking: ok",
+          "recipe missing key: error pattern contains character 'B' with no corresponding ingredient key",
+          "recipe ten inputs: error shapeless recipe has too many ingredients \\(10, max 9\\)",
+          "named output before registering: Some\\(\"Forged Blade\"\\)"
+        ]
+      }
     }
   ]
 }

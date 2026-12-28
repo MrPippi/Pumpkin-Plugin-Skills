@@ -3,6 +3,24 @@
 Notable changes to the skills and their verification. Versions of the skill collection are the
 `version` of `skills/skills-registry.yml`.
 
+## 0.10.0 - 2026-12-29
+
+### Added
+
+- `pumpkin-recipes`: shaped and shapeless crafting recipes, tags as ingredients, and a recipe for
+  permitted players only. It says what the server accepts and then ignores: cooking recipes of
+  plugins have no effect, the result loses its custom name, a pattern is not matched mirrored, and
+  `CraftItemEvent.recipe_id` names the item made, not the recipe. Template `my-recipes`.
+- The Java test client can craft in the player's grid and at a table and use a furnace, and prints
+  the recipe book it is sent. Fixture `recipe-probe`.
+- Scenarios: 23 server, 113 Java player, 15 Bedrock player.
+
+### Changed
+
+- `pumpkin-project-setup`: every message in the table of load failures was reproduced on the server.
+  A plugin name with a colon is refused with another text than the table said.
+- The checks report a plugin that the server refuses with `Loader error` (a reserved name).
+
 ## 0.9.0 - 2026-12-29
 
 ### Added

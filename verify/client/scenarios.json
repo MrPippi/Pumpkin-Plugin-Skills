@@ -2881,6 +2881,784 @@
       "absent": [
         "^CLIENT SHOW particles Dust.* x5 at "
       ]
+    },
+    {
+      "id": "recipes-string",
+      "skills": [
+        "pumpkin-recipes"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-recipes/assets/template"
+        }
+      ],
+      "client": "craft",
+      "say": [
+        "red_wool,-,-,-"
+      ],
+      "setup": [
+        {
+          "command": "give probe minecraft:red_wool 1",
+          "ack": "Gave 1"
+        }
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CRAFT offers String$",
+        "^CLIENT OWNS String x4$",
+        "^CLIENT SHOW recipe book \\d+ entries replace=true ending with .*shaped ExperienceBottle x1, shaped ExperienceBottle x1, shapeless String x4$"
+      ],
+      "absent": [
+        "^CLIENT OWNS RedWool "
+      ]
+    },
+    {
+      "id": "recipes-bottle-denied",
+      "skills": [
+        "pumpkin-recipes"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-recipes/assets/template"
+        }
+      ],
+      "client": "craft",
+      "say": [
+        "lapis_lazuli,-,-,glass_bottle"
+      ],
+      "setup": [
+        {
+          "command": "give probe minecraft:lapis_lazuli 1",
+          "ack": "Gave 1"
+        },
+        {
+          "command": "give probe minecraft:glass_bottle 1",
+          "ack": "Gave 1"
+        }
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CRAFT offers ExperienceBottle$",
+        "^CLIENT CRAFT then offers Some\\(ExperienceBottle\\)$",
+        "^CLIENT CHAT You may not craft that\\.$"
+      ],
+      "absent": [
+        "^CLIENT OWNS "
+      ]
+    },
+    {
+      "id": "recipes-bottle-as-operator",
+      "skills": [
+        "pumpkin-recipes"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-recipes/assets/template"
+        }
+      ],
+      "client": "craft",
+      "say": [
+        "lapis_lazuli,-,-,glass_bottle"
+      ],
+      "setup": [
+        {
+          "command": "op probe",
+          "ack": "probe"
+        },
+        {
+          "command": "give probe minecraft:lapis_lazuli 1",
+          "ack": "Gave 1"
+        },
+        {
+          "command": "give probe minecraft:glass_bottle 1",
+          "ack": "Gave 1"
+        }
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CRAFT offers ExperienceBottle$",
+        "^CLIENT OWNS ExperienceBottle x1$"
+      ],
+      "absent": [
+        "You may not craft that"
+      ]
+    },
+    {
+      "id": "recipes-bottle-mirrored-table",
+      "skills": [
+        "pumpkin-recipes"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-recipes/assets/template"
+        }
+      ],
+      "client": "craft-table",
+      "say": [
+        "-,-,-,-,-,lapis_lazuli,-,glass_bottle,-"
+      ],
+      "setup": [
+        {
+          "command": "op probe",
+          "ack": "probe"
+        },
+        {
+          "command": "execute at probe run setblock ~1 ~ ~ minecraft:crafting_table",
+          "ack": "^Changed the block at "
+        },
+        {
+          "command": "give probe minecraft:lapis_lazuli 1",
+          "ack": "Gave 1"
+        },
+        {
+          "command": "give probe minecraft:glass_bottle 1",
+          "ack": "Gave 1"
+        }
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CRAFT offers ExperienceBottle$",
+        "^CLIENT OWNS ExperienceBottle x1$"
+      ],
+      "rootToml": "spawn_protection = 0"
+    },
+    {
+      "id": "probe-recipe-same-input",
+      "skills": [
+        "pumpkin-recipes"
+      ],
+      "plugins": [
+        {
+          "fixture": "recipe-probe"
+        }
+      ],
+      "client": "craft",
+      "say": [
+        "gravel,gravel,gravel,-"
+      ],
+      "setup": [
+        {
+          "command": "give probe minecraft:gravel 4",
+          "ack": "Gave 4"
+        }
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CRAFT offers Flint$",
+        "^CLIENT OWNS Flint x1$",
+        "^CLIENT OWNS Gravel x1$"
+      ],
+      "log": [
+        "event craft \"flint\" by probe"
+      ]
+    },
+    {
+      "id": "probe-recipe-bare-names",
+      "skills": [
+        "pumpkin-recipes"
+      ],
+      "plugins": [
+        {
+          "fixture": "recipe-probe"
+        }
+      ],
+      "client": "craft",
+      "say": [
+        "dirt,dirt,-,-"
+      ],
+      "setup": [
+        {
+          "command": "give probe minecraft:dirt 2",
+          "ack": "Gave 2"
+        }
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CRAFT offers Emerald$",
+        "^CLIENT OWNS Emerald x2$"
+      ]
+    },
+    {
+      "id": "probe-recipe-one-of",
+      "skills": [
+        "pumpkin-recipes"
+      ],
+      "plugins": [
+        {
+          "fixture": "recipe-probe"
+        }
+      ],
+      "client": "craft",
+      "say": [
+        "-,feather,stick,-"
+      ],
+      "setup": [
+        {
+          "command": "give probe minecraft:feather 1",
+          "ack": "Gave 1"
+        },
+        {
+          "command": "give probe minecraft:stick 1",
+          "ack": "Gave 1"
+        }
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CRAFT offers Arrow$",
+        "^CLIENT OWNS Arrow x1$"
+      ]
+    },
+    {
+      "id": "probe-recipe-lopsided",
+      "skills": [
+        "pumpkin-recipes"
+      ],
+      "plugins": [
+        {
+          "fixture": "recipe-probe"
+        }
+      ],
+      "client": "craft",
+      "say": [
+        "glass,bone,-,bone"
+      ],
+      "setup": [
+        {
+          "command": "give probe minecraft:glass 1",
+          "ack": "Gave 1"
+        },
+        {
+          "command": "give probe minecraft:bone 2",
+          "ack": "Gave 2"
+        }
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CRAFT offers Clock$",
+        "^CLIENT OWNS Clock x1$"
+      ]
+    },
+    {
+      "id": "probe-recipe-not-mirrored",
+      "skills": [
+        "pumpkin-recipes"
+      ],
+      "plugins": [
+        {
+          "fixture": "recipe-probe"
+        }
+      ],
+      "client": "craft",
+      "say": [
+        "bone,glass,bone,-"
+      ],
+      "setup": [
+        {
+          "command": "give probe minecraft:glass 1",
+          "ack": "Gave 1"
+        },
+        {
+          "command": "give probe minecraft:bone 2",
+          "ack": "Gave 2"
+        }
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CRAFT offers nothing$"
+      ]
+    },
+    {
+      "id": "probe-recipe-output-loses-name",
+      "skills": [
+        "pumpkin-recipes"
+      ],
+      "plugins": [
+        {
+          "fixture": "recipe-probe"
+        }
+      ],
+      "client": "craft",
+      "say": [
+        "netherrack,netherrack,-,-",
+        "/recipes names"
+      ],
+      "setup": [
+        {
+          "command": "give probe minecraft:netherrack 2",
+          "ack": "Gave 2"
+        }
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CRAFT offers IronSword$",
+        "^CLIENT CHAT recipes: iron_sword named None$"
+      ],
+      "log": [
+        "named output before registering: Some\\(\"Forged Blade\"\\)"
+      ]
+    },
+    {
+      "id": "probe-recipe-unknown-output",
+      "skills": [
+        "pumpkin-recipes"
+      ],
+      "plugins": [
+        {
+          "fixture": "recipe-probe"
+        }
+      ],
+      "client": "craft",
+      "say": [
+        "red_sand,red_sand,-,-"
+      ],
+      "setup": [
+        {
+          "command": "give probe minecraft:red_sand 2",
+          "ack": "Gave 2"
+        }
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CRAFT offers nothing$"
+      ]
+    },
+    {
+      "id": "probe-recipe-same-id",
+      "skills": [
+        "pumpkin-recipes"
+      ],
+      "plugins": [
+        {
+          "fixture": "recipe-probe"
+        }
+      ],
+      "client": "craft",
+      "say": [
+        "clay_ball,clay_ball,-,-"
+      ],
+      "setup": [
+        {
+          "command": "give probe minecraft:clay_ball 2",
+          "ack": "Gave 2"
+        }
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CRAFT offers Brick$",
+        "^CLIENT OWNS Brick x1$"
+      ]
+    },
+    {
+      "id": "probe-recipe-vanilla-id",
+      "skills": [
+        "pumpkin-recipes"
+      ],
+      "plugins": [
+        {
+          "fixture": "recipe-probe"
+        }
+      ],
+      "client": "craft",
+      "say": [
+        "snowball,snowball,-,-"
+      ],
+      "setup": [
+        {
+          "command": "give probe minecraft:snowball 2",
+          "ack": "Gave 2"
+        }
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CRAFT offers String$",
+        "^CLIENT OWNS String x1$"
+      ]
+    },
+    {
+      "id": "probe-recipe-vanilla-wins",
+      "skills": [
+        "pumpkin-recipes"
+      ],
+      "plugins": [
+        {
+          "fixture": "recipe-probe"
+        }
+      ],
+      "client": "craft",
+      "say": [
+        "oak_planks,-,oak_planks,-"
+      ],
+      "setup": [
+        {
+          "command": "give probe minecraft:oak_planks 2",
+          "ack": "Gave 2"
+        }
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CRAFT offers Stick$",
+        "^CLIENT OWNS Stick x4$"
+      ]
+    },
+    {
+      "id": "probe-recipe-late",
+      "skills": [
+        "pumpkin-recipes"
+      ],
+      "plugins": [
+        {
+          "fixture": "recipe-probe"
+        }
+      ],
+      "client": "craft",
+      "say": [
+        "/recipes late",
+        "flint,flint,-,-"
+      ],
+      "setup": [
+        {
+          "command": "give probe minecraft:flint 2",
+          "ack": "Gave 2"
+        }
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CRAFT offers Gunpowder$",
+        "^CLIENT OWNS Gunpowder x1$"
+      ],
+      "rejoin": [
+        {
+          "say": [
+            "-,-,-,-"
+          ],
+          "output": [
+            "^CLIENT SHOW recipe book \\d+ entries replace=true ending with .*shapeless Gunpowder x1$"
+          ]
+        }
+      ],
+      "absent": [
+        "^CLIENT SHOW recipe book .*Gunpowder"
+      ]
+    },
+    {
+      "id": "probe-recipe-one-event-per-shift",
+      "skills": [
+        "pumpkin-recipes"
+      ],
+      "plugins": [
+        {
+          "fixture": "recipe-probe"
+        }
+      ],
+      "client": "craft",
+      "say": [
+        "gravel*3,gravel*3,gravel*3,-",
+        "/recipes count"
+      ],
+      "setup": [
+        {
+          "command": "give probe minecraft:gravel 9",
+          "ack": "Gave 9"
+        }
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CRAFT offers Flint$",
+        "^CLIENT OWNS Flint x3$",
+        "^CLIENT CHAT recipes: 1 craft event\\(s\\)$"
+      ],
+      "log": [
+        "event craft \"flint\" by probe"
+      ]
+    },
+    {
+      "id": "probe-recipe-cancel-left",
+      "skills": [
+        "pumpkin-recipes"
+      ],
+      "plugins": [
+        {
+          "fixture": "recipe-probe"
+        }
+      ],
+      "client": "craft",
+      "say": [
+        "take left",
+        "/recipes deny",
+        "gravel,gravel,gravel,-"
+      ],
+      "setup": [
+        {
+          "command": "give probe minecraft:gravel 3",
+          "ack": "Gave 3"
+        }
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CRAFT offers Flint$",
+        "^CLIENT CRAFT then offers Some\\(Flint\\)$"
+      ],
+      "absent": [
+        "^CLIENT OWNS "
+      ],
+      "log": [
+        "event craft cancelled: true"
+      ]
+    },
+    {
+      "id": "probe-recipe-cancel-number",
+      "skills": [
+        "pumpkin-recipes"
+      ],
+      "plugins": [
+        {
+          "fixture": "recipe-probe"
+        }
+      ],
+      "client": "craft",
+      "say": [
+        "take number",
+        "/recipes deny",
+        "gravel,gravel,gravel,-"
+      ],
+      "setup": [
+        {
+          "command": "give probe minecraft:gravel 3",
+          "ack": "Gave 3"
+        }
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CRAFT offers Flint$",
+        "^CLIENT CRAFT then offers Some\\(Flint\\)$"
+      ],
+      "absent": [
+        "^CLIENT OWNS "
+      ],
+      "log": [
+        "event craft cancelled: true"
+      ]
+    },
+    {
+      "id": "probe-recipe-cancel-drop",
+      "skills": [
+        "pumpkin-recipes"
+      ],
+      "plugins": [
+        {
+          "fixture": "recipe-probe"
+        }
+      ],
+      "client": "craft",
+      "say": [
+        "take drop",
+        "/recipes deny",
+        "gravel,gravel,gravel,-"
+      ],
+      "setup": [
+        {
+          "command": "give probe minecraft:gravel 3",
+          "ack": "Gave 3"
+        }
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CRAFT offers Flint$",
+        "^CLIENT CRAFT then offers Some\\(Flint\\)$"
+      ],
+      "absent": [
+        "^CLIENT OWNS "
+      ],
+      "log": [
+        "event craft cancelled: true"
+      ]
+    },
+    {
+      "id": "probe-recipe-cancel-vanilla",
+      "skills": [
+        "pumpkin-recipes"
+      ],
+      "plugins": [
+        {
+          "fixture": "recipe-probe"
+        }
+      ],
+      "client": "craft",
+      "say": [
+        "/recipes deny",
+        "oak_planks,-,oak_planks,-"
+      ],
+      "setup": [
+        {
+          "command": "give probe minecraft:oak_planks 2",
+          "ack": "Gave 2"
+        }
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CRAFT offers Stick$",
+        "^CLIENT CRAFT then offers Some\\(Stick\\)$"
+      ],
+      "absent": [
+        "^CLIENT OWNS "
+      ],
+      "log": [
+        "event craft \"stick\" by probe",
+        "event craft cancelled: true"
+      ]
+    },
+    {
+      "id": "probe-recipe-furnace-ignored",
+      "skills": [
+        "pumpkin-recipes"
+      ],
+      "plugins": [
+        {
+          "fixture": "recipe-probe"
+        }
+      ],
+      "client": "smelt",
+      "rootToml": "spawn_protection = 0",
+      "say": [
+        "furnace",
+        "dirt",
+        "coal"
+      ],
+      "setup": [
+        {
+          "command": "execute at probe run setblock ~1 ~ ~ minecraft:furnace",
+          "ack": "^Changed the block at "
+        },
+        {
+          "command": "give probe minecraft:dirt 1",
+          "ack": "Gave 1"
+        },
+        {
+          "command": "give probe minecraft:coal 1",
+          "ack": "Gave 1"
+        }
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT SMELT result nothing, input Some\\(Dirt\\), fuel Some\\(Coal\\)$"
+      ],
+      "absent": [
+        "^CLIENT SMELT result Emerald"
+      ]
+    },
+    {
+      "id": "probe-recipe-blast-furnace-ignored",
+      "skills": [
+        "pumpkin-recipes"
+      ],
+      "plugins": [
+        {
+          "fixture": "recipe-probe"
+        }
+      ],
+      "client": "smelt",
+      "rootToml": "spawn_protection = 0",
+      "say": [
+        "blast_furnace",
+        "dirt",
+        "coal"
+      ],
+      "setup": [
+        {
+          "command": "execute at probe run setblock ~1 ~ ~ minecraft:blast_furnace",
+          "ack": "^Changed the block at "
+        },
+        {
+          "command": "give probe minecraft:dirt 1",
+          "ack": "Gave 1"
+        },
+        {
+          "command": "give probe minecraft:coal 1",
+          "ack": "Gave 1"
+        }
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT SMELT result nothing, input Some\\(Dirt\\), fuel Some\\(Coal\\)$"
+      ],
+      "absent": [
+        "^CLIENT SMELT result Emerald"
+      ]
+    },
+    {
+      "id": "probe-recipe-smoker-ignored",
+      "skills": [
+        "pumpkin-recipes"
+      ],
+      "plugins": [
+        {
+          "fixture": "recipe-probe"
+        }
+      ],
+      "client": "smelt",
+      "rootToml": "spawn_protection = 0",
+      "say": [
+        "smoker",
+        "dirt",
+        "coal"
+      ],
+      "setup": [
+        {
+          "command": "execute at probe run setblock ~1 ~ ~ minecraft:smoker",
+          "ack": "^Changed the block at "
+        },
+        {
+          "command": "give probe minecraft:dirt 1",
+          "ack": "Gave 1"
+        },
+        {
+          "command": "give probe minecraft:coal 1",
+          "ack": "Gave 1"
+        }
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT SMELT result nothing, input Some\\(Dirt\\), fuel Some\\(Coal\\)$"
+      ],
+      "absent": [
+        "^CLIENT SMELT result Emerald"
+      ]
+    },
+    {
+      "id": "probe-recipe-furnace-vanilla",
+      "skills": [
+        "pumpkin-recipes"
+      ],
+      "plugins": [
+        {
+          "fixture": "recipe-probe"
+        }
+      ],
+      "client": "smelt",
+      "rootToml": "spawn_protection = 0",
+      "say": [
+        "furnace",
+        "raw_iron",
+        "coal"
+      ],
+      "setup": [
+        {
+          "command": "execute at probe run setblock ~1 ~ ~ minecraft:furnace",
+          "ack": "^Changed the block at "
+        },
+        {
+          "command": "give probe minecraft:raw_iron 1",
+          "ack": "Gave 1"
+        },
+        {
+          "command": "give probe minecraft:coal 1",
+          "ack": "Gave 1"
+        }
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT SMELT result IronIngot after \\d+ ticks$"
+      ]
     }
   ]
 }

@@ -1,4 +1,4 @@
-version: "0.9.0"
+version: "0.10.0"
 updated: "2026-12-29"
 description: "Pumpkin Plugin Skills 技能索引：Pumpkin（Rust 寫的 Minecraft 伺服器）WebAssembly 插件開發 / Skill index for WebAssembly plugins of Pumpkin, the Minecraft server written in Rust"
 
@@ -6,7 +6,7 @@ description: "Pumpkin Plugin Skills 技能索引：Pumpkin（Rust 寫的 Minecra
 # A skill is listed here only once its folder, template and checks exist.
 skills:
   - id: pumpkin-project-setup
-    version: "1.1.0"
+    version: "1.1.1"
     status: active
     category: project
     description: "建立能編譯、能被 Pumpkin 載入的最小 Rust 插件專案（wasm 元件），並排查載入失敗與舊版升級 / Scaffold a minimal Rust plugin that compiles to a WebAssembly component and loads on Pumpkin; diagnose load failures and upgrade from the previous API"
@@ -398,3 +398,37 @@ skills:
       - "dust particle"
       - "particle ring"
       - "stop_all_sounds"
+
+  - id: pumpkin-recipes
+    version: "1.0.0"
+    status: active
+    category: recipes
+    description: "新增合成配方：有序、無序、用標籤當材料，並限制誰可以合成；熔煉類配方在目前的伺服器上沒有作用 / Add crafting recipes: shaped, shapeless, with tags as ingredients, and limit who may craft one; cooking recipes have no effect on the current server"
+    skill_file: pumpkin-recipes/SKILL.md
+    examples_file: pumpkin-recipes/examples.md
+    templates: [pumpkin-recipes/assets/template]
+    inputs:
+      - name: recipe
+        description: "用哪些材料、怎麼擺、做出什麼、幾個"
+        required: true
+      - name: who
+        description: "是否只有特定玩家可以合成"
+        required: false
+    outputs:
+      - name: "src/recipes.rs"
+        description: "範例：左右兩種擺法都能合的有序配方，以及用標籤當材料的無序配方"
+      - name: "src/restrict.rs"
+        description: "範例：沒有權限的玩家合成時取消事件"
+      - name: "src/lib.rs"
+        description: "載入時註冊配方、權限與 blocking 事件處理器"
+    tags: [pumpkin, rust, wasm, recipes, crafting]
+    trigger_keywords:
+      - "合成配方"
+      - "自訂配方"
+      - "限制合成"
+      - "熔煉配方"
+      - "crafting recipe"
+      - "ShapedRecipeBuilder"
+      - "ShapelessRecipeBuilder"
+      - "smelting recipe"
+      - "CraftItemEvent"

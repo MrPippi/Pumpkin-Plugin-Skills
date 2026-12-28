@@ -6,6 +6,7 @@ use azalea::{
 };
 
 use crate::{
+    craft,
     menu_ops,
     steps::{
         Outcome, block_at, expect_item, expect_owned, fail, open_block, own_slot_with, own_slots, run_command, screen, wait_closed,
@@ -13,7 +14,7 @@ use crate::{
     },
 };
 
-pub const NAMES: &[&str] = &["join", "chat", "inventory", "column", "state", "mine", "chest", "chest-after-menu", "buy", "poor", "pages", "steal", "stale", "take-unsafe", "menu-op", "drag-carried", "buy-and-count", "probe-drag", "offhand", "leave"];
+pub const NAMES: &[&str] = &["join", "chat", "inventory", "column", "state", "mine", "chest", "chest-after-menu", "buy", "poor", "pages", "steal", "stale", "take-unsafe", "menu-op", "drag-carried", "buy-and-count", "probe-drag", "offhand", "leave", "craft", "craft-table", "smelt"];
 
 const MENU_SLOTS: usize = 27;
 const FIRST_OFFER: usize = 0;
@@ -96,6 +97,9 @@ pub async fn run(bot: &Client, scenario: &str, lines: &[String]) -> Outcome<()> 
         "buy-and-count" => menu_ops::buy_and_count(bot, lines).await,
         "probe-drag" => menu_ops::probe_drag(bot, lines).await,
         "offhand" => menu_ops::offhand(bot, lines).await,
+        "craft" => craft::craft(bot, lines).await,
+        "craft-table" => craft::craft_table(bot, lines).await,
+        "smelt" => craft::smelt(bot, lines).await,
         // `leave open`: disconnect with the menu open. `leave chest`: the same player uses a chest.
         "leave" => match lines.first().map(String::as_str) {
             Some("open") => {
@@ -109,7 +113,7 @@ pub async fn run(bot: &Client, scenario: &str, lines: &[String]) -> Outcome<()> 
     }
 }
 
-async fn say(bot: &Client, lines: &[String]) -> Outcome<()> {
+pub async fn say(bot: &Client, lines: &[String]) -> Outcome<()> {
     for line in lines {
         // `~40` waits 40 ticks without saying anything
         match line.strip_prefix('~').map(str::parse::<usize>) {

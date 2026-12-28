@@ -15,7 +15,7 @@ pub type Outcome<T> = Result<T, Box<dyn Error + Send + Sync>>;
 
 /// The test script places blocks one block from the client; a generated chest further away is not ours.
 const REACH: i32 = 2;
-const PATIENCE_TICKS: usize = 100;
+pub const PATIENCE_TICKS: usize = 100;
 
 pub fn fail<T>(message: impl Into<String>) -> Outcome<T> {
     Err(message.into().into())
