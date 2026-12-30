@@ -4597,6 +4597,360 @@
       "absent": [
         "event remove"
       ]
+    },
+    {
+      "id": "worlds-arena-and-back",
+      "skills": [
+        "pumpkin-worlds"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-worlds/assets/template"
+        },
+        {
+          "fixture": "world-probe"
+        }
+      ],
+      "client": "state",
+      "say": [
+        "/arena join",
+        "/arena leave",
+        "/tp @s 5 80 5",
+        "~60",
+        "/world where",
+        "/arena-admin open",
+        "/arena join",
+        "/world where",
+        "/arena join",
+        "/arena leave",
+        "/world where",
+        "/arena leave"
+      ],
+      "setup": [
+        {
+          "command": "op probe",
+          "ack": "probe"
+        }
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT Could not parse command: The arena is not open\\.$",
+        "^CLIENT CHAT Could not parse command: You are not in the arena\\.$",
+        "^CLIENT CHAT Welcome to the arena\\.$",
+        "^CLIENT SHOW border \\d+ -> 24 around 0 0$",
+        "^CLIENT CHAT world where: my-worlds_arena minecraft:overworld at 0\\.5 200\\.0 0\\.5$",
+        "^CLIENT CHAT Could not parse command: You are already in the arena\\.$",
+        "^CLIENT CHAT You left the arena\\.$",
+        "^CLIENT CHAT world where: world minecraft:overworld at 5\\.5 70\\.0 5\\.5$",
+        "^CLIENT STATE at 5\\.5 70\\.0 5\\.5$",
+        "^CLIENT STATE health 20\\.0 "
+      ]
+    },
+    {
+      "id": "worlds-close-moves-players-out",
+      "skills": [
+        "pumpkin-worlds"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-worlds/assets/template"
+        },
+        {
+          "fixture": "world-probe"
+        }
+      ],
+      "client": "state",
+      "say": [
+        "/arena-admin open",
+        "/arena join",
+        "~20",
+        "/world where",
+        "/arena-admin close",
+        "/world where",
+        "/world list",
+        "/arena join"
+      ],
+      "setup": [
+        {
+          "command": "op probe",
+          "ack": "probe"
+        }
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT world where: my-worlds_arena ",
+        "^CLIENT CHAT The arena is closed\\.$",
+        "^CLIENT CHAT world where: world minecraft:overworld at 0\\.5 70\\.0 0\\.5$",
+        "^CLIENT CHAT world list: world minecraft:overworld ",
+        "^CLIENT CHAT Could not parse command: The arena is not open\\.$",
+        "^CLIENT STATE at 0\\.5 70\\.0 0\\.5$"
+      ]
+    },
+    {
+      "id": "worlds-left-the-server-inside",
+      "skills": [
+        "pumpkin-worlds"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-worlds/assets/template"
+        },
+        {
+          "fixture": "world-probe"
+        }
+      ],
+      "client": "state",
+      "say": [
+        "/tp @s 5 80 5",
+        "~60",
+        "/arena-admin open",
+        "/arena join",
+        "/world where"
+      ],
+      "setup": [
+        {
+          "command": "op probe",
+          "ack": "probe"
+        }
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT world where: my-worlds_arena minecraft:overworld at 0\\.5 200\\.0 0\\.5$",
+        "^CLIENT STATE at 0\\.5 200\\.0 0\\.5$"
+      ],
+      "rejoin": [
+        {
+          "say": [
+            "/world where",
+            "/arena join",
+            "/world where"
+          ],
+          "output": [
+            "^CLIENT CHAT world where: world minecraft:overworld at 5\\.5 70\\.0 5\\.5$",
+            "^CLIENT CHAT world where: my-worlds_arena minecraft:overworld at 0\\.5 200\\.0 0\\.5$",
+            "^CLIENT STATE health 20\\.0 "
+          ]
+        },
+        {
+          "restart": true,
+          "say": [
+            "/world where",
+            "/arena leave",
+            "/arena join",
+            "/arena-admin open",
+            "/arena join",
+            "/world where"
+          ],
+          "output": [
+            "^CLIENT CHAT world where: world minecraft:overworld at 5\\.5 70\\.0 5\\.5$",
+            "^CLIENT CHAT Could not parse command: You are not in the arena\\.$",
+            "^CLIENT CHAT Could not parse command: The arena is not open\\.$",
+            "^CLIENT CHAT world where: my-worlds_arena minecraft:overworld at 0\\.5 200\\.0 0\\.5$"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "worlds-back-to-the-nether",
+      "skills": [
+        "pumpkin-worlds"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-worlds/assets/template"
+        },
+        {
+          "fixture": "world-probe"
+        },
+        {
+          "fixture": "state-probe"
+        }
+      ],
+      "client": "state",
+      "say": [
+        "/arena-admin open",
+        "/probe go nether",
+        "~60",
+        "/arena join",
+        "/world where",
+        "/arena leave",
+        "/world where"
+      ],
+      "setup": [
+        {
+          "command": "op probe",
+          "ack": "probe"
+        }
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT world where: my-worlds_arena ",
+        "^CLIENT CHAT world where: world minecraft:the_nether at 8\\.5 71\\.0 8\\.5$",
+        "^CLIENT STATE at 8\\.5 71\\.0 8\\.5$"
+      ]
+    },
+    {
+      "id": "worlds-back-when-the-world-is-gone",
+      "skills": [
+        "pumpkin-worlds"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-worlds/assets/template"
+        },
+        {
+          "fixture": "world-probe"
+        }
+      ],
+      "client": "state",
+      "say": [
+        "/world ground",
+        "/world remember",
+        "/arena leave",
+        "~20",
+        "/world where"
+      ],
+      "setup": [],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT world ground: spawn y 200 top block 69$",
+        "^CLIENT CHAT You left the arena\\.$",
+        "^CLIENT CHAT world where: world minecraft:overworld at 0\\.5 70\\.0 0\\.5$",
+        "^CLIENT STATE health 20\\.0 "
+      ]
+    },
+    {
+      "id": "worlds-without-permission",
+      "skills": [
+        "pumpkin-worlds"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-worlds/assets/template"
+        }
+      ],
+      "client": "chat",
+      "say": [
+        "/arena-admin open",
+        "/arena join"
+      ],
+      "setup": [],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT Could not parse command: The arena is not open\\.$"
+      ],
+      "absent": [
+        "The arena is open"
+      ]
+    },
+    {
+      "id": "probe-world-teleport-and-unload",
+      "skills": [
+        "pumpkin-worlds"
+      ],
+      "plugins": [
+        {
+          "fixture": "world-probe"
+        }
+      ],
+      "client": "state",
+      "say": [
+        "/world make",
+        "/world floor",
+        "/world border",
+        "/world enter",
+        "~40",
+        "/world where",
+        "/world drop",
+        "/world rain",
+        "~20",
+        "/world leave",
+        "/world drop",
+        "/world list"
+      ],
+      "setup": [],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT world enter: after the call world minecraft:overworld ",
+        "^CLIENT CHAT world where: room minecraft:overworld at 0\\.5 200\\.0 0\\.5$",
+        "^CLIENT CHAT world drop: Err\\(\"Cannot unload world 'room': 1 players are still in this world\"\\) loaded=true$",
+        "^CLIENT CHAT world rain: room true main false$",
+        "^CLIENT SHOW weather StartRaining$",
+        "^CLIENT CHAT world leave: after the call world minecraft:overworld ",
+        "^CLIENT CHAT world drop: Ok\\(\\(\\)\\) loaded=false$",
+        "^CLIENT CHAT world list: world minecraft:overworld "
+      ],
+      "log": [
+        "event change world world -> room",
+        "event change world room -> world",
+        "event world unload"
+      ]
+    },
+    {
+      "id": "probe-world-border-does-no-harm",
+      "skills": [
+        "pumpkin-worlds"
+      ],
+      "plugins": [
+        {
+          "fixture": "world-probe"
+        }
+      ],
+      "client": "state",
+      "say": [
+        "/world make",
+        "/world floor",
+        "/world enterslow",
+        "/world border",
+        "/world outside",
+        "~100",
+        "/world where",
+        "/world health"
+      ],
+      "setup": [],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT world enterslow: after the call room minecraft:overworld at 0\\.5 200\\.0 0\\.5$",
+        "^CLIENT SHOW border set to 20$",
+        "^CLIENT CHAT world outside: contains false$",
+        "^CLIENT CHAT world where: room minecraft:overworld at 11\\.8 200\\.0 0\\.5$",
+        "^CLIENT CHAT world health: 20\\.0$"
+      ]
+    },
+    {
+      "id": "probe-world-rejoin-lands-in-the-main-world",
+      "skills": [
+        "pumpkin-worlds"
+      ],
+      "plugins": [
+        {
+          "fixture": "world-probe"
+        }
+      ],
+      "client": "state",
+      "say": [
+        "/world make",
+        "/world floor",
+        "/world enterslow",
+        "/world where"
+      ],
+      "setup": [],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT world where: room minecraft:overworld at 0\\.5 200\\.0 0\\.5$"
+      ],
+      "rejoin": [
+        {
+          "say": [
+            "/world where",
+            "/world list"
+          ],
+          "output": [
+            "^CLIENT CHAT world where: world minecraft:overworld ",
+            "^CLIENT CHAT world list: room minecraft:overworld "
+          ]
+        }
+      ]
     }
   ]
 }

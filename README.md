@@ -6,7 +6,7 @@
 
 [![Pumpkin 0.3.1](https://img.shields.io/badge/Pumpkin-0.3.1-e67e22)](https://github.com/Pumpkin-MC/Pumpkin)
 [![Rust 1.97+](https://img.shields.io/badge/Rust-1.97%2B-orange)](https://www.rust-lang.org)
-[![Skills](https://img.shields.io/badge/skills-13-blue)](#skill-catalog)
+[![Skills](https://img.shields.io/badge/skills-14-blue)](#skill-catalog)
 [![Agent Skills](https://img.shields.io/badge/format-Agent%20Skills-8a63d2)](https://agentskills.io)
 [![Skills compile](https://github.com/MrPippi/Pumpkin-Plugin-Skills/actions/workflows/skills-compile.yml/badge.svg)](https://github.com/MrPippi/Pumpkin-Plugin-Skills/actions/workflows/skills-compile.yml)
 [![Skills runtime](https://github.com/MrPippi/Pumpkin-Plugin-Skills/actions/workflows/skills-runtime.yml/badge.svg)](https://github.com/MrPippi/Pumpkin-Plugin-Skills/actions/workflows/skills-runtime.yml)
@@ -16,8 +16,8 @@ English · [繁體中文](README.zh-TW.md) · [简体中文](README.zh-CN.md) ·
 
 <table>
 <tr>
-<td align="center"><h3>13</h3>skills, each with a<br>complete Cargo project</td>
-<td align="center"><h3>182</h3>scenarios on a real server<br>25 server · 141 Java player · 16 Bedrock player</td>
+<td align="center"><h3>14</h3>skills, each with a<br>complete Cargo project</td>
+<td align="center"><h3>195</h3>scenarios on a real server<br>28 server · 150 Java player · 17 Bedrock player</td>
 <td align="center"><h3>21/21 vs 12/21</h3>projects the server loaded,<br>with and without the skills</td>
 </tr>
 </table>
@@ -31,7 +31,7 @@ npx skills add MrPippi/Pumpkin-Plugin-Skills
 Then ask your AI coding tool in plain words: *"Add a /shop command that opens a chest menu where nothing can be taken out."*
 
 > [!NOTE]
-> **Unofficial.** Not affiliated with or endorsed by the Pumpkin project, Mojang or Microsoft. Pumpkin is in early development and its plugin API changes between releases, so the skills pin one release: Pumpkin 0.3.1. Scenario counts are those of v0.11.0.
+> **Unofficial.** Not affiliated with or endorsed by the Pumpkin project, Mojang or Microsoft. Pumpkin is in early development and its plugin API changes between releases, so the skills pin one release: Pumpkin 0.3.1. Scenario counts are those of v0.12.0.
 
 ## What the numbers mean
 
@@ -43,7 +43,7 @@ Pumpkin is the Minecraft server written in Rust; its plugins are WebAssembly com
 
 ## Skill catalog
 
-13 skills, all compiled for `wasm32-wasip3` and run on Pumpkin 0.3.1. The machine-readable index is [`skills/skills-registry.yml`](skills/skills-registry.yml).
+14 skills, all compiled for `wasm32-wasip3` and run on Pumpkin 0.3.1. The machine-readable index is [`skills/skills-registry.yml`](skills/skills-registry.yml).
 
 | Category | Skill | What it does |
 |----------|-------|--------------|
@@ -60,6 +60,7 @@ Pumpkin is the Minecraft server written in Rust; its plugins are WebAssembly com
 | Effects | [`pumpkin-particles-sounds`](skills/pumpkin-particles-sounds/SKILL.md) | Sounds and particles for one player or everyone nearby, stopping sounds, and coloured dust, which needs hand-built extra data |
 | Recipes | [`pumpkin-recipes`](skills/pumpkin-recipes/SKILL.md) | Shaped and shapeless crafting recipes, tags as ingredients, a recipe for permitted players only, and what the server accepts but ignores |
 | Mobs & AI | [`pumpkin-mobs-ai`](skills/pumpkin-mobs-ai/SKILL.md) | Spawning mobs and steering them, a pet that is still there after a restart, and which AI goals the server really runs |
+| Worlds | [`pumpkin-worlds`](skills/pumpkin-worlds/SKILL.md) | A world of the plugin's own (arena, instance): opening and unloading it, border, game rules and time, sending players in and back to where they came from, also after they left the server inside |
 
 Each skill is one `SKILL.md` with a table of what the server really does, excerpts of its template, a checklist, and a record of what was and was not verified. It installs on its own and needs nothing outside its folder.
 
@@ -190,7 +191,7 @@ A plugin built for another API version is refused by the server, so the skills p
 ```text
 Pumpkin-Plugin-Skills/
 ├── skills/                       # The skills; the only copy
-│   ├── skills-registry.yml       # Index of all 13 skills
+│   ├── skills-registry.yml       # Index of all 14 skills
 │   └── <skill-id>/
 │       ├── SKILL.md
 │       ├── examples.md           # At least two situations

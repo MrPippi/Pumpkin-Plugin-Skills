@@ -185,6 +185,7 @@ description: "中文說明。English description with trigger phrases."
   音效與粒子也一樣：`CLIENT SHOW sound <音效> in <分類> at <x> <y> <z> volume <v> pitch <p> seed <n>`、`CLIENT SHOW entity sound ...`、
   `CLIENT SHOW sound stopped name <名稱> in <分類>`、`CLIENT SHOW particles <粒子> x<數量> at <x> <y> <z> spread ... speed <s> far=<bool>`。
   配方書是 `CLIENT SHOW recipe book <n> entries replace=<bool> ending with <最後四筆>`（插件的配方排在最後；總數每個版本不同，不要拿來斷言）。
+  世界邊界是 `CLIENT SHOW border <原直徑> -> <新直徑> around <x> <z>`（加入與每次換世界）、`... border set to <直徑>`、`... border moves <從> -> <到> in <時間>`，天氣是 `CLIENT SHOW weather StartRaining|StopRaining`。
   世界裡的生物也會發出音效，斷言要指名音效與座標（先 `tp` 到固定位置）。
   這是讀取收到的封包，不是手寫封包；它不代表畫面實際長相。
 - 玩家情境的世界種子固定（`scripts/lib/client-run.mjs` 的 `WORLD_SEED`）：隨機種子下玩家有時重生在海裡（一直漂動，永遠等不到靜止）
@@ -200,6 +201,8 @@ description: "中文說明。English description with trigger phrases."
   在未載入的區塊放方塊不會有任何效果。
 - `verify/fixtures/recipe-probe/` 同樣是探測插件：載入時為每個疑問註冊一個配方並記錄回傳值，`/recipes late|names|deny|count` 是遊戲中的操作。
 - `verify/fixtures/mob-probe/` 同樣是探測插件：`/mob floor` 在 y=199 鋪一塊平台並把玩家傳過去，其餘 `/mob <動作>` 對最後生成的生物做一件 API 呼叫；也用來把寵物範本的玩家帶到各個位置。
+- `verify/fixtures/world-probe/` 同樣是探測插件：`/world <動作>` 對 `room` 這個世界或主世界做一件 API 呼叫；`holes` 數世界範本的地板缺了幾格。
+  在沒有玩家的世界放方塊之前要先 `set_chunk_force_loaded`，只 `load_chunk` 的話伺服器有時會先把區塊卸載，方塊就消失了。
 
 ## Bedrock 檢查（bedrock-check）
 

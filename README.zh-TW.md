@@ -6,7 +6,7 @@
 
 [![Pumpkin 0.3.1](https://img.shields.io/badge/Pumpkin-0.3.1-e67e22)](https://github.com/Pumpkin-MC/Pumpkin)
 [![Rust 1.97+](https://img.shields.io/badge/Rust-1.97%2B-orange)](https://www.rust-lang.org)
-[![Skills](https://img.shields.io/badge/skills-13-blue)](#技能目錄)
+[![Skills](https://img.shields.io/badge/skills-14-blue)](#技能目錄)
 [![Agent Skills](https://img.shields.io/badge/format-Agent%20Skills-8a63d2)](https://agentskills.io)
 [![Skills compile](https://github.com/MrPippi/Pumpkin-Plugin-Skills/actions/workflows/skills-compile.yml/badge.svg)](https://github.com/MrPippi/Pumpkin-Plugin-Skills/actions/workflows/skills-compile.yml)
 [![Skills runtime](https://github.com/MrPippi/Pumpkin-Plugin-Skills/actions/workflows/skills-runtime.yml/badge.svg)](https://github.com/MrPippi/Pumpkin-Plugin-Skills/actions/workflows/skills-runtime.yml)
@@ -16,8 +16,8 @@
 
 <table>
 <tr>
-<td align="center"><h3>13</h3>個技能，各附一個<br>完整的 Cargo 專案</td>
-<td align="center"><h3>182</h3>個在真實伺服器上跑的情境<br>25 伺服器 · 141 Java 玩家 · 16 Bedrock 玩家</td>
+<td align="center"><h3>14</h3>個技能，各附一個<br>完整的 Cargo 專案</td>
+<td align="center"><h3>195</h3>個在真實伺服器上跑的情境<br>28 伺服器 · 150 Java 玩家 · 17 Bedrock 玩家</td>
 <td align="center"><h3>21/21 對 12/21</h3>伺服器載入得了的專案，<br>有技能與沒有技能</td>
 </tr>
 </table>
@@ -31,7 +31,7 @@ npx skills add MrPippi/Pumpkin-Plugin-Skills
 接著用白話告訴你的 AI 程式設計工具：「加一個 /shop 指令，打開拿不走東西的箱子選單」。
 
 > [!NOTE]
-> **非官方專案。** 本專案與 Pumpkin 專案、Mojang、Microsoft 無關，也未獲其背書。Pumpkin 仍在早期開發，插件 API 每個版本都可能變動，所以技能固定對應一個版本：Pumpkin 0.3.1。情境數量是 v0.11.0 的數字。
+> **非官方專案。** 本專案與 Pumpkin 專案、Mojang、Microsoft 無關，也未獲其背書。Pumpkin 仍在早期開發，插件 API 每個版本都可能變動，所以技能固定對應一個版本：Pumpkin 0.3.1。情境數量是 v0.12.0 的數字。
 
 ## 這些數字代表什麼
 
@@ -43,7 +43,7 @@ Pumpkin 是用 Rust 寫的 Minecraft 伺服器，插件是 WebAssembly 元件。
 
 ## 技能目錄
 
-共 13 個技能，皆已以 `wasm32-wasip3` 編譯並在 Pumpkin 0.3.1 上執行。機器可讀的索引為 [`skills/skills-registry.yml`](skills/skills-registry.yml)。
+共 14 個技能，皆已以 `wasm32-wasip3` 編譯並在 Pumpkin 0.3.1 上執行。機器可讀的索引為 [`skills/skills-registry.yml`](skills/skills-registry.yml)。
 
 | 類別 | 技能 | 功能 |
 |------|------|------|
@@ -60,6 +60,7 @@ Pumpkin 是用 Rust 寫的 Minecraft 伺服器，插件是 WebAssembly 元件。
 | 特效 | [`pumpkin-particles-sounds`](skills/pumpkin-particles-sounds/SKILL.md) | 給一位玩家或附近所有人的音效與粒子、停止音效，以及要自己組額外資料的彩色粉塵 |
 | 配方 | [`pumpkin-recipes`](skills/pumpkin-recipes/SKILL.md) | 有序與無序合成配方、用標籤當材料、只有特定玩家能用的配方，以及伺服器收下卻不理會的情況 |
 | 生物與 AI | [`pumpkin-mobs-ai`](skills/pumpkin-mobs-ai/SKILL.md) | 生成並操控生物、重啟後還在的寵物，以及伺服器真正會執行哪些 AI goal |
+| 多世界 | [`pumpkin-worlds`](skills/pumpkin-worlds/SKILL.md) | 插件自己的世界（競技場、副本）：開啟與卸載、邊界、遊戲規則與時間，把玩家送進去再送回原處，在裡面離線的玩家也一樣 |
 
 每個技能都是一份 `SKILL.md`，內含「伺服器實際怎麼做」的對照表、範本節錄、檢查清單，以及哪些驗證過、哪些沒有的紀錄。技能可以單獨安裝，不需要資料夾以外的任何東西。
 
@@ -190,7 +191,7 @@ cargo build --release
 ```text
 Pumpkin-Plugin-Skills/
 ├── skills/                       # 技能只有這一份
-│   ├── skills-registry.yml       # 全部 13 個技能的索引
+│   ├── skills-registry.yml       # 全部 14 個技能的索引
 │   └── <skill-id>/
 │       ├── SKILL.md
 │       ├── examples.md           # 至少兩個情境

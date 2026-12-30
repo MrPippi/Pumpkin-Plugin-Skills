@@ -3,6 +3,18 @@
 Notable changes to the skills and their verification. Versions of the skill collection are the
 `version` of `skills/skills-registry.yml`.
 
+## 0.12.0 - 2026-12-30
+
+### Added
+
+- `pumpkin-worlds`: a world of the plugin's own, with opening, unloading, border, game rules, time,
+  and the way in and back. It says what goes wrong without an error: blocks placed in an empty world
+  vanish unless their chunk is force-loaded, an empty world name ends the plugin, the border and the
+  time are not saved, the border holds and hurts nobody, and a player who leaves the server inside
+  comes back in the main world. Template `my-worlds`.
+- The Java test client prints the world border and the start and end of rain. Fixture `world-probe`.
+- Scenarios: 28 server, 150 Java player, 17 Bedrock player.
+
 ## 0.11.0 - 2026-12-29
 
 ### Added

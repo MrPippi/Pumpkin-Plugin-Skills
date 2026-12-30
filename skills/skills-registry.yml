@@ -1,5 +1,5 @@
-version: "0.11.0"
-updated: "2026-12-29"
+version: "0.12.0"
+updated: "2026-12-30"
 description: "Pumpkin Plugin Skills 技能索引：Pumpkin（Rust 寫的 Minecraft 伺服器）WebAssembly 插件開發 / Skill index for WebAssembly plugins of Pumpkin, the Minecraft server written in Rust"
 
 # The only list of skills. Layout rules: scripts/lib/registry.mjs. Checked by scripts/check-skills.mjs.
@@ -469,3 +469,40 @@ skills:
       - "AiGoal"
       - "mob pathfinding"
       - "pet follows player"
+
+  - id: pumpkin-worlds
+    version: "1.0.0"
+    status: active
+    category: world
+    description: "建立、載入與卸載額外的世界，把玩家送進去再送回原處，並設定該世界的邊界、遊戲規則與時間 / Create, load and unload extra worlds, send players in and back to where they came from, and set the world's border, game rules and time"
+    skill_file: pumpkin-worlds/SKILL.md
+    examples_file: pumpkin-worlds/examples.md
+    templates: [pumpkin-worlds/assets/template]
+    inputs:
+      - name: world
+        description: "世界名稱、維度與種子，以及何時開啟與關閉"
+        required: true
+      - name: return_place
+        description: "玩家離開時回到哪裡（預設為進入前的位置）"
+        required: false
+    outputs:
+      - name: "src/arena.rs"
+        description: "建立或載入世界、設定邊界與規則、清空後卸載"
+      - name: "src/travel.rs"
+        description: "記住原本的位置、送進去、送回來，以及重新加入伺服器時的處理"
+    tags: [pumpkin, rust, wasm, world, arena, border, game-rule]
+    trigger_keywords:
+      - "多世界"
+      - "建立世界"
+      - "卸載世界"
+      - "競技場世界"
+      - "世界邊界"
+      - "遊戲規則"
+      - "create world"
+      - "unload world"
+      - "multiworld"
+      - "arena world"
+      - "world border"
+      - "game rule"
+      - "create_world_with_seed"
+      - "unload_world"

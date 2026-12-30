@@ -23,7 +23,7 @@ use std::{
 use azalea::{
     NoState,
     prelude::*,
-    protocol::packets::game::{ClientboundGamePacket, c_boss_event::Operation, c_set_objective::Method, c_set_player_team::Method as TeamMethod},
+    protocol::packets::game::{ClientboundGamePacket, c_boss_event::Operation, c_game_event::EventType as WorldEvent, c_set_objective::Method, c_set_player_team::Method as TeamMethod},
 };
 
 const WATCHDOG: Duration = Duration::from_secs(90);
@@ -141,6 +141,11 @@ fn show(packet: &ClientboundGamePacket) {
         // The world the player is put into: on joining and on every change of world
         ClientboundGamePacket::Login(p) => println!("CLIENT SHOW world {}", p.common.dimension),
         ClientboundGamePacket::Respawn(p) => println!("CLIENT SHOW world {}", p.common.dimension),
+        // The border is sent whole on joining and on every change of world, then only what changes
+        ClientboundGamePacket::InitializeBorder(p) => println!("CLIENT SHOW border {} -> {} around {} {}", p.old_size, p.new_size, p.new_center_x, p.new_center_z),
+        ClientboundGamePacket::SetBorderSize(p) => println!("CLIENT SHOW border set to {}", p.size),
+        ClientboundGamePacket::SetBorderLerpSize(p) => println!("CLIENT SHOW border moves {} -> {} in {}", p.old_size, p.new_size, p.lerp_time),
+        ClientboundGamePacket::GameEvent(p) if matches!(p.event, WorldEvent::StartRaining | WorldEvent::StopRaining) => println!("CLIENT SHOW weather {:?}", p.event),
         ClientboundGamePacket::RecipeBookAdd(p) => println!(
             "CLIENT SHOW recipe book {} entries replace={} ending with {}",
             p.entries.len(),

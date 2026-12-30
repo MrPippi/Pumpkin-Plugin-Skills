@@ -479,6 +479,47 @@
       "output": [
         "^CLIENT CHAT Your pet is gone\\.$"
       ]
+    },
+    {
+      "id": "arena-round-trip",
+      "skills": [
+        "pumpkin-worlds"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-worlds/assets/template"
+        },
+        {
+          "fixture": "world-probe"
+        }
+      ],
+      "say": [
+        "/arena join",
+        "?The arena is not open",
+        "/arena-admin open",
+        "?^CLIENT CHAT The arena is open\\.$",
+        "/arena join",
+        "?^CLIENT CHAT Welcome to the arena\\.$",
+        "/world where",
+        "?^CLIENT CHAT world where: my-worlds_arena ",
+        "/arena leave",
+        "?^CLIENT CHAT You left the arena\\.$",
+        "/world where",
+        "?^CLIENT CHAT world where: world minecraft:overworld ",
+        "/arena-admin close",
+        "?^CLIENT CHAT The arena is closed\\.$"
+      ],
+      "setup": [
+        {
+          "command": "op probe",
+          "ack": "probe"
+        }
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT world where: my-worlds_arena minecraft:overworld at 0\\.5 ",
+        "^CLIENT CHAT The arena is closed\\.$"
+      ]
     }
   ]
 }
