@@ -5909,6 +5909,172 @@
       "log": [
         "event attack by probe"
       ]
+    },
+    {
+      "id": "bank-shop-buys-with-coins",
+      "skills": [
+        "pumpkin-plugin-messaging"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-plugin-messaging/assets/shop-template"
+        },
+        {
+          "template": "pumpkin-plugin-messaging/assets/template"
+        }
+      ],
+      "client": "inventory",
+      "say": [
+        "/coins",
+        "/buy",
+        "/coins-give probe 15",
+        "/buy",
+        "/buy",
+        "/coins"
+      ],
+      "setup": [
+        {
+          "command": "op probe",
+          "ack": "probe"
+        }
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT You have 0 coins\\.$",
+        "^CLIENT CHAT Could not parse command: The bank says: not enough coins\\.$",
+        "^CLIENT CHAT probe has 15 coins now\\.$",
+        "^CLIENT CHAT Enjoy your bread\\. 5 coins left\\.$",
+        "^CLIENT CHAT You have 5 coins\\.$",
+        "^CLIENT OWNS Bread x8$"
+      ],
+      "absent": [
+        "Bread x16"
+      ],
+      "rejoin": [
+        {
+          "restart": true,
+          "say": [
+            "/coins"
+          ],
+          "output": [
+            "^CLIENT CHAT You have 5 coins\\.$"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bank-answers-other-plugins",
+      "skills": [
+        "pumpkin-plugin-messaging"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-plugin-messaging/assets/template"
+        },
+        {
+          "fixture": "ipc-probe"
+        }
+      ],
+      "client": "chat",
+      "say": [
+        "/coins-give probe 15",
+        "/say-to my-bank 1 balance probe",
+        "/say-to my-bank 1 take 5 probe",
+        "/say-to my-bank 1 balance nobody",
+        "/say-to my-bank 1 take -5 probe",
+        "/say-to my-bank 2 balance probe",
+        "/say-to my-bank hello",
+        "/coins"
+      ],
+      "setup": [
+        {
+          "command": "op probe",
+          "ack": "probe"
+        }
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT my-bank to \"1 balance probe\": answer \"ok 15\"$",
+        "^CLIENT CHAT my-bank to \"1 take 5 probe\": answer \"no this plugin may not change balances\"$",
+        "^CLIENT CHAT my-bank to \"1 balance nobody\": answer \"no player is not online\"$",
+        "^CLIENT CHAT my-bank to \"1 take -5 probe\": refused \"expected: ",
+        "^CLIENT CHAT my-bank to \"2 balance probe\": refused \"expected: ",
+        "^CLIENT CHAT my-bank to \"hello\": refused \"expected: ",
+        "^CLIENT CHAT You have 15 coins\\.$"
+      ]
+    },
+    {
+      "id": "probe-ipc-answers",
+      "skills": [
+        "pumpkin-plugin-messaging"
+      ],
+      "plugins": [
+        {
+          "fixture": "ipc-probe"
+        },
+        {
+          "fixture": "ipc-peer"
+        }
+      ],
+      "client": "chat",
+      "say": [
+        "/ipc who",
+        "/ipc no",
+        "/ipc back",
+        "/ipc large",
+        "/ipc self",
+        "/ipc nobody",
+        "/ipc case",
+        "/ipc many",
+        "~20",
+        "/ipc total"
+      ],
+      "setup": [],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT ipc who: answer \"ipc-probe\"$",
+        "^CLIENT CHAT ipc no: refused \"the peer says no\"$",
+        "^CLIENT CHAT ipc back: answer \"back said Ok\\(Ok\\(",
+        "^CLIENT CHAT ipc large: answer \"5000000\"$",
+        "^CLIENT CHAT ipc self: no such plugin$",
+        "^CLIENT CHAT ipc nobody: no such plugin$",
+        "^CLIENT CHAT ipc case: no such plugin$",
+        "^CLIENT CHAT ipc total: answer \"20\"$"
+      ]
+    },
+    {
+      "id": "probe-ipc-crashed-plugin",
+      "skills": [
+        "pumpkin-plugin-messaging"
+      ],
+      "plugins": [
+        {
+          "fixture": "ipc-probe"
+        },
+        {
+          "fixture": "ipc-peer"
+        }
+      ],
+      "client": "chat",
+      "say": [
+        "/ipc who",
+        "/ipc panic",
+        "~20",
+        "/ipc who",
+        "ask",
+        "/ipc self"
+      ],
+      "setup": [],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT ipc who: answer \"ipc-probe\"$",
+        "^CLIENT CHAT ipc panic: refused \"Wasm plugin store driver failed",
+        "^CLIENT CHAT ipc who: refused \"Wasm plugin store driver failed",
+        "^CLIENT CHAT ipc self: no such plugin$"
+      ],
+      "log": [
+        "<chat> probe: asked: refused \"Wasm plugin store driver failed"
+      ]
     }
   ]
 }

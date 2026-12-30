@@ -6,7 +6,7 @@
 
 [![Pumpkin 0.3.1](https://img.shields.io/badge/Pumpkin-0.3.1-e67e22)](https://github.com/Pumpkin-MC/Pumpkin)
 [![Rust 1.97+](https://img.shields.io/badge/Rust-1.97%2B-orange)](https://www.rust-lang.org)
-[![Skills](https://img.shields.io/badge/skills-16-blue)](#技能目录)
+[![Skills](https://img.shields.io/badge/skills-17-blue)](#技能目录)
 [![Agent Skills](https://img.shields.io/badge/format-Agent%20Skills-8a63d2)](https://agentskills.io)
 [![Skills compile](https://github.com/MrPippi/Pumpkin-Plugin-Skills/actions/workflows/skills-compile.yml/badge.svg)](https://github.com/MrPippi/Pumpkin-Plugin-Skills/actions/workflows/skills-compile.yml)
 [![Skills runtime](https://github.com/MrPippi/Pumpkin-Plugin-Skills/actions/workflows/skills-runtime.yml/badge.svg)](https://github.com/MrPippi/Pumpkin-Plugin-Skills/actions/workflows/skills-runtime.yml)
@@ -16,8 +16,8 @@
 
 <table>
 <tr>
-<td align="center"><h3>16</h3>个技能，各附一个<br>完整的 Cargo 项目</td>
-<td align="center"><h3>220</h3>个在真实服务器上运行的场景<br>28 服务器 · 173 Java 玩家 · 19 Bedrock 玩家</td>
+<td align="center"><h3>17</h3>个技能，各附一个<br>完整的 Cargo 项目</td>
+<td align="center"><h3>227</h3>个在真实服务器上运行的场景<br>30 服务器 · 177 Java 玩家 · 20 Bedrock 玩家</td>
 <td align="center"><h3>21/21 对 12/21</h3>服务器能加载的项目，<br>有技能与没有技能</td>
 </tr>
 </table>
@@ -43,7 +43,7 @@ Pumpkin 是用 Rust 编写的 Minecraft 服务器，插件是 WebAssembly 组件
 
 ## 技能目录
 
-共 16 个技能，均已以 `wasm32-wasip3` 编译并在 Pumpkin 0.3.1 上运行。机器可读的索引为 [`skills/skills-registry.yml`](skills/skills-registry.yml)。
+共 17 个技能，均已以 `wasm32-wasip3` 编译并在 Pumpkin 0.3.1 上运行。机器可读的索引为 [`skills/skills-registry.yml`](skills/skills-registry.yml)。
 
 | 类别 | 技能 | 功能 |
 |------|------|------|
@@ -63,6 +63,7 @@ Pumpkin 是用 Rust 编写的 Minecraft 服务器，插件是 WebAssembly 组件
 | 多世界 | [`pumpkin-worlds`](skills/pumpkin-worlds/SKILL.md) | 插件自己的世界（竞技场、副本）：打开与卸载、边界、游戏规则与时间，把玩家送进去再送回原处，在里面离线的玩家也一样 |
 | 悬浮文字 | [`pumpkin-display-entities`](skills/pumpkin-display-entities/SKILL.md) | 会实时更新的悬浮文字、会转动的悬浮物品，以及能接收点击的隐形方框：只放一次，重启后找回来并补好 |
 | 战斗 | [`pumpkin-combat`](skills/pumpkin-combat/SKILL.md) | 取消与改变伤害、双方都同意才能对战的 PvP、找出箭矢背后的玩家、把击杀记给最后动手的人，以及死亡事件做不到的事 |
+| 插件互通 | [`pumpkin-plugin-messaging`](skills/pumpkin-plugin-messaging/SKILL.md) | 让一个插件使用另一个插件，例如商店与银行：双方的约定、谁可以问、加载顺序，以及分辨被拒绝与对方崩溃 |
 
 每个技能都是一份 `SKILL.md`，包含“服务器实际怎么做”的对照表、模板节选、检查清单，以及哪些内容验证过、哪些没有的记录。技能可以单独安装，不需要其文件夹以外的任何东西。
 
@@ -193,7 +194,7 @@ cargo build --release
 ```text
 Pumpkin-Plugin-Skills/
 ├── skills/                       # 技能只有这一份
-│   ├── skills-registry.yml       # 全部 16 个技能的索引
+│   ├── skills-registry.yml       # 全部 17 个技能的索引
 │   └── <skill-id>/
 │       ├── SKILL.md
 │       ├── examples.md           # 至少两个场景

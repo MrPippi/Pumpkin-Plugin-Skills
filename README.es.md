@@ -6,7 +6,7 @@
 
 [![Pumpkin 0.3.1](https://img.shields.io/badge/Pumpkin-0.3.1-e67e22)](https://github.com/Pumpkin-MC/Pumpkin)
 [![Rust 1.97+](https://img.shields.io/badge/Rust-1.97%2B-orange)](https://www.rust-lang.org)
-[![Skills](https://img.shields.io/badge/skills-16-blue)](#catálogo-de-skills)
+[![Skills](https://img.shields.io/badge/skills-17-blue)](#catálogo-de-skills)
 [![Agent Skills](https://img.shields.io/badge/format-Agent%20Skills-8a63d2)](https://agentskills.io)
 [![Skills compile](https://github.com/MrPippi/Pumpkin-Plugin-Skills/actions/workflows/skills-compile.yml/badge.svg)](https://github.com/MrPippi/Pumpkin-Plugin-Skills/actions/workflows/skills-compile.yml)
 [![Skills runtime](https://github.com/MrPippi/Pumpkin-Plugin-Skills/actions/workflows/skills-runtime.yml/badge.svg)](https://github.com/MrPippi/Pumpkin-Plugin-Skills/actions/workflows/skills-runtime.yml)
@@ -16,8 +16,8 @@
 
 <table>
 <tr>
-<td align="center"><h3>16</h3>skills, cada una con un<br>proyecto Cargo completo</td>
-<td align="center"><h3>220</h3>escenarios en un servidor real<br>28 de servidor · 173 con jugador Java · 19 con jugador Bedrock</td>
+<td align="center"><h3>17</h3>skills, cada una con un<br>proyecto Cargo completo</td>
+<td align="center"><h3>227</h3>escenarios en un servidor real<br>30 de servidor · 177 con jugador Java · 20 con jugador Bedrock</td>
 <td align="center"><h3>21/21 vs 12/21</h3>proyectos que el servidor cargó,<br>con y sin las skills</td>
 </tr>
 </table>
@@ -43,7 +43,7 @@ Pumpkin es el servidor de Minecraft escrito en Rust; sus plugins son componentes
 
 ## Catálogo de skills
 
-16 skills, todas compiladas para `wasm32-wasip3` y ejecutadas en Pumpkin 0.3.1. El índice legible por máquina es [`skills/skills-registry.yml`](skills/skills-registry.yml).
+17 skills, todas compiladas para `wasm32-wasip3` y ejecutadas en Pumpkin 0.3.1. El índice legible por máquina es [`skills/skills-registry.yml`](skills/skills-registry.yml).
 
 | Categoría | Skill | Qué hace |
 |----------|-------|--------------|
@@ -63,6 +63,7 @@ Pumpkin es el servidor de Minecraft escrito en Rust; sus plugins son componentes
 | Mundos | [`pumpkin-worlds`](skills/pumpkin-worlds/SKILL.md) | Un mundo propio del plugin (arena, instancia): abrirlo y descargarlo, borde, reglas de juego y hora, enviar jugadores y devolverlos a donde estaban, también si salieron del servidor estando dentro |
 | Hologramas | [`pumpkin-display-entities`](skills/pumpkin-display-entities/SKILL.md) | Texto flotante con un valor en vivo, objetos flotantes que giran y cajas invisibles que reciben clics: se colocan una vez, y tras un reinicio se vuelven a encontrar y se reparan |
 | Combate | [`pumpkin-combat`](skills/pumpkin-combat/SKILL.md) | Cancelar y cambiar el daño, PvP que ambos aceptan, el jugador detrás de una flecha, muertes atribuidas al último atacante y lo que un evento de muerte no puede hacer |
+| Mensajes entre plugins | [`pumpkin-plugin-messaging`](skills/pumpkin-plugin-messaging/SKILL.md) | Un plugin que usa otro, como una tienda y un banco: el contrato, quién puede preguntar, el orden de carga y cómo distinguir un rechazo de un fallo |
 
 Cada skill consta de un `SKILL.md` con una tabla de lo que el servidor hace en realidad, extractos de su plantilla, una lista de comprobación y un registro de lo que se verificó y lo que no. Se instala por separado y no necesita nada fuera de su carpeta.
 
@@ -193,7 +194,7 @@ El servidor rechaza un plugin compilado para otra versión de la API, por eso la
 ```text
 Pumpkin-Plugin-Skills/
 ├── skills/                       # Las skills; la única copia
-│   ├── skills-registry.yml       # Índice de las 16 skills
+│   ├── skills-registry.yml       # Índice de las 17 skills
 │   └── <skill-id>/
 │       ├── SKILL.md
 │       ├── examples.md           # Al menos dos situaciones

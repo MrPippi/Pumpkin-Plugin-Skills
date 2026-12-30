@@ -18,11 +18,15 @@ Notable changes to the skills and their verification. Versions of the skill coll
 - `pumpkin-combat`: cancelling and changing damage, PvP by consent, the player behind a projectile,
   kills credited to the last attacker. It says what a death event cannot do: cancelling it saves
   nobody and loses the inventory, and its `keep_inventory` is ignored. Template `my-combat`.
+- `pumpkin-plugin-messaging`: one plugin asking another, with the contract, who may ask, the load
+  order and missing plugins. An error can be a refusal or the backtrace of a crashed plugin, so
+  refusals belong in the answer. Two templates, `my-bank` and `my-shop`.
 - Player scenarios can have a second player: `guest` in `verify/client/scenarios.json`.
-- The Java test client prints its health when the server sends it, the world border, the start and end of rain, and what a display or
-  interaction entity shows; `!click <Kind>`, `!hit <Kind>` and `!throw <Kind>` pick the entity.
-  Fixtures `world-probe`, `display-probe` and `combat-probe`.
-- Scenarios: 28 server, 173 Java player, 19 Bedrock player.
+- The Java test client prints its health when the server sends it, the world border, the start and
+  end of rain, and what a display or interaction entity shows; `!click <Kind>`, `!hit <Kind>` and
+  `!throw <Kind>` pick the entity.
+- Fixtures `world-probe`, `display-probe`, `combat-probe`, `ipc-probe` and `ipc-peer`.
+- Scenarios: 30 server, 177 Java player, 20 Bedrock player.
 
 ## 0.11.0 - 2026-12-29
 

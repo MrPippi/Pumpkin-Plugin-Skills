@@ -6,7 +6,7 @@
 
 [![Pumpkin 0.3.1](https://img.shields.io/badge/Pumpkin-0.3.1-e67e22)](https://github.com/Pumpkin-MC/Pumpkin)
 [![Rust 1.97+](https://img.shields.io/badge/Rust-1.97%2B-orange)](https://www.rust-lang.org)
-[![Skills](https://img.shields.io/badge/skills-16-blue)](#skill-catalog)
+[![Skills](https://img.shields.io/badge/skills-17-blue)](#skill-catalog)
 [![Agent Skills](https://img.shields.io/badge/format-Agent%20Skills-8a63d2)](https://agentskills.io)
 [![Skills compile](https://github.com/MrPippi/Pumpkin-Plugin-Skills/actions/workflows/skills-compile.yml/badge.svg)](https://github.com/MrPippi/Pumpkin-Plugin-Skills/actions/workflows/skills-compile.yml)
 [![Skills runtime](https://github.com/MrPippi/Pumpkin-Plugin-Skills/actions/workflows/skills-runtime.yml/badge.svg)](https://github.com/MrPippi/Pumpkin-Plugin-Skills/actions/workflows/skills-runtime.yml)
@@ -16,8 +16,8 @@ English · [繁體中文](README.zh-TW.md) · [简体中文](README.zh-CN.md) ·
 
 <table>
 <tr>
-<td align="center"><h3>16</h3>skills, each with a<br>complete Cargo project</td>
-<td align="center"><h3>220</h3>scenarios on a real server<br>28 server · 173 Java player · 19 Bedrock player</td>
+<td align="center"><h3>17</h3>skills, each with a<br>complete Cargo project</td>
+<td align="center"><h3>227</h3>scenarios on a real server<br>30 server · 177 Java player · 20 Bedrock player</td>
 <td align="center"><h3>21/21 vs 12/21</h3>projects the server loaded,<br>with and without the skills</td>
 </tr>
 </table>
@@ -43,7 +43,7 @@ Pumpkin is the Minecraft server written in Rust; its plugins are WebAssembly com
 
 ## Skill catalog
 
-16 skills, all compiled for `wasm32-wasip3` and run on Pumpkin 0.3.1. The machine-readable index is [`skills/skills-registry.yml`](skills/skills-registry.yml).
+17 skills, all compiled for `wasm32-wasip3` and run on Pumpkin 0.3.1. The machine-readable index is [`skills/skills-registry.yml`](skills/skills-registry.yml).
 
 | Category | Skill | What it does |
 |----------|-------|--------------|
@@ -63,6 +63,7 @@ Pumpkin is the Minecraft server written in Rust; its plugins are WebAssembly com
 | Worlds | [`pumpkin-worlds`](skills/pumpkin-worlds/SKILL.md) | A world of the plugin's own (arena, instance): opening and unloading it, border, game rules and time, sending players in and back to where they came from, also after they left the server inside |
 | Holograms | [`pumpkin-display-entities`](skills/pumpkin-display-entities/SKILL.md) | Floating text with a live value, floating items that turn, and invisible boxes that take clicks: placed once, found again and repaired after a restart |
 | Combat | [`pumpkin-combat`](skills/pumpkin-combat/SKILL.md) | Cancelling and changing damage, PvP that both sides agree to, the player behind an arrow, kills credited to the last attacker, and what a death event cannot do |
+| Plugin messaging | [`pumpkin-plugin-messaging`](skills/pumpkin-plugin-messaging/SKILL.md) | One plugin using another, such as a shop and a bank: the contract, who may ask, load order, and telling a refusal from a crash |
 
 Each skill is one `SKILL.md` with a table of what the server really does, excerpts of its template, a checklist, and a record of what was and was not verified. It installs on its own and needs nothing outside its folder.
 
@@ -193,7 +194,7 @@ A plugin built for another API version is refused by the server, so the skills p
 ```text
 Pumpkin-Plugin-Skills/
 ├── skills/                       # The skills; the only copy
-│   ├── skills-registry.yml       # Index of all 16 skills
+│   ├── skills-registry.yml       # Index of all 17 skills
 │   └── <skill-id>/
 │       ├── SKILL.md
 │       ├── examples.md           # At least two situations

@@ -210,6 +210,8 @@ description: "中文說明。English description with trigger phrases."
 - 需要兩位玩家的情境用 `guest`（`{ client, say }`）：第二個客戶端叫 `guest`，在 `setup` 之前加入，印出的行以 `GUEST` 開頭。兩邊各跑各的，只能用 `~<tick>` 對時；
   被打的人會被擊退到打不到的地方，要連打時先傳送回來。`!throw <種類>` 朝目標丟出手上的物品，目標要在 4 格以外，太近會變成右鍵點擊它。
 - 客戶端每次收到生命值都會印 `CLIENT SHOW health <生命> food <飢餓>`。
+- `verify/fixtures/ipc-probe/` 與 `ipc-peer/` 是一對：`/ipc <動作>` 向 `ipc-peer` 傳一則訊息並印出回覆，`/say-to <插件> <文字>` 可以對任何插件（例如範本的 `my-bank`）傳文字。
+  `ipc-peer` 的 `panic` 會讓它自己當掉，用來看其他插件收到什麼。
 
 ## Bedrock 檢查（bedrock-check）
 

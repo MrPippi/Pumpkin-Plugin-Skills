@@ -808,6 +808,55 @@
           "Wasm plugin store driver stopped error=invalid world name ''"
         ]
       }
+    },
+    {
+      "id": "bank-loads-before-shop",
+      "skills": [
+        "pumpkin-plugin-messaging"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-plugin-messaging/assets/shop-template"
+        },
+        {
+          "template": "pumpkin-plugin-messaging/assets/template"
+        }
+      ],
+      "commands": [
+        "plugins"
+      ],
+      "expect": {
+        "verdict": "pass",
+        "plugins": [
+          "my-bank",
+          "my-shop"
+        ],
+        "log": [
+          "my-bank 0\\.1\\.0 loaded",
+          "my-shop 0\\.1\\.0 loaded"
+        ]
+      }
+    },
+    {
+      "id": "shop-without-bank-does-not-load",
+      "skills": [
+        "pumpkin-plugin-messaging"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-plugin-messaging/assets/shop-template"
+        }
+      ],
+      "commands": [
+        "plugins"
+      ],
+      "expect": {
+        "verdict": "fail",
+        "plugins": [],
+        "problems": [
+          "Skipping plugin \"my-shop\": dependency my-bank is not active"
+        ]
+      }
     }
   ]
 }
