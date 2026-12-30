@@ -6,7 +6,7 @@
 
 [![Pumpkin 0.3.1](https://img.shields.io/badge/Pumpkin-0.3.1-e67e22)](https://github.com/Pumpkin-MC/Pumpkin)
 [![Rust 1.97+](https://img.shields.io/badge/Rust-1.97%2B-orange)](https://www.rust-lang.org)
-[![Skills](https://img.shields.io/badge/skills-14-blue)](#каталог-навыков)
+[![Skills](https://img.shields.io/badge/skills-15-blue)](#каталог-навыков)
 [![Agent Skills](https://img.shields.io/badge/format-Agent%20Skills-8a63d2)](https://agentskills.io)
 [![Skills compile](https://github.com/MrPippi/Pumpkin-Plugin-Skills/actions/workflows/skills-compile.yml/badge.svg)](https://github.com/MrPippi/Pumpkin-Plugin-Skills/actions/workflows/skills-compile.yml)
 [![Skills runtime](https://github.com/MrPippi/Pumpkin-Plugin-Skills/actions/workflows/skills-runtime.yml/badge.svg)](https://github.com/MrPippi/Pumpkin-Plugin-Skills/actions/workflows/skills-runtime.yml)
@@ -16,8 +16,8 @@
 
 <table>
 <tr>
-<td align="center"><h3>14</h3>навыков, у каждого<br>полный проект Cargo</td>
-<td align="center"><h3>195</h3>сценариев на настоящем сервере<br>28 серверных · 150 с игроком Java · 17 с игроком Bedrock</td>
+<td align="center"><h3>15</h3>навыков, у каждого<br>полный проект Cargo</td>
+<td align="center"><h3>205</h3>сценариев на настоящем сервере<br>28 серверных · 159 с игроком Java · 18 с игроком Bedrock</td>
 <td align="center"><h3>21/21 vs 12/21</h3>проектов загружено сервером,<br>с навыками и без них</td>
 </tr>
 </table>
@@ -43,7 +43,7 @@ Pumpkin — это сервер Minecraft, написанный на Rust; ег�
 
 ## Каталог навыков
 
-14 навыков, все скомпилированы под `wasm32-wasip3` и запущены на Pumpkin 0.3.1. Машиночитаемый указатель — [`skills/skills-registry.yml`](skills/skills-registry.yml).
+15 навыков, все скомпилированы под `wasm32-wasip3` и запущены на Pumpkin 0.3.1. Машиночитаемый указатель — [`skills/skills-registry.yml`](skills/skills-registry.yml).
 
 | Категория | Навык | Что делает |
 |----------|-------|--------------|
@@ -61,6 +61,7 @@ Pumpkin — это сервер Minecraft, написанный на Rust; ег�
 | Рецепты | [`pumpkin-recipes`](skills/pumpkin-recipes/SKILL.md) | Рецепты крафта с формой и без, теги как ингредиенты, рецепт только для игроков с правом и то, что сервер принимает, но игнорирует |
 | Мобы и ИИ | [`pumpkin-mobs-ai`](skills/pumpkin-mobs-ai/SKILL.md) | Создание мобов и управление ими, питомец, который остаётся после перезапуска, и какие цели ИИ сервер действительно выполняет |
 | Миры | [`pumpkin-worlds`](skills/pumpkin-worlds/SKILL.md) | Собственный мир плагина (арена, инстанс): открытие и выгрузка, граница, игровые правила и время, отправка игроков туда и обратно на прежнее место, даже если они вышли с сервера внутри |
+| Голограммы | [`pumpkin-display-entities`](skills/pumpkin-display-entities/SKILL.md) | Парящий текст с обновляемым значением, вращающиеся предметы и невидимые области для кликов: ставятся один раз, после перезапуска находятся снова и восстанавливаются |
 
 Каждый навык — это один `SKILL.md` с таблицей того, что сервер делает на самом деле, фрагментами его шаблона, чек-листом и записью о том, что было и что не было проверено. Он устанавливается отдельно и не требует ничего за пределами своей папки.
 
@@ -191,7 +192,7 @@ cargo build --release
 ```text
 Pumpkin-Plugin-Skills/
 ├── skills/                       # Навыки; единственная копия
-│   ├── skills-registry.yml       # Указатель всех 14 навыков
+│   ├── skills-registry.yml       # Указатель всех 15 навыков
 │   └── <skill-id>/
 │       ├── SKILL.md
 │       ├── examples.md           # Минимум две ситуации

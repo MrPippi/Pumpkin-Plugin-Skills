@@ -506,3 +506,43 @@ skills:
       - "game rule"
       - "create_world_with_seed"
       - "unload_world"
+
+  - id: pumpkin-display-entities
+    version: "1.0.0"
+    status: active
+    category: display
+    description: "用展示實體做懸浮文字、會轉動的懸浮物品與可點擊的隱形方框，並在重啟後找回來、保持更新 / Floating text, turning items and clickable invisible boxes with display and interaction entities, found again and kept up to date after a restart"
+    skill_file: pumpkin-display-entities/SKILL.md
+    examples_file: pumpkin-display-entities/examples.md
+    templates: [pumpkin-display-entities/assets/template]
+    inputs:
+      - name: content
+        description: "要顯示的文字、物品或方塊，以及哪些部分會變動"
+        required: true
+      - name: click
+        description: "玩家點擊後發生什麼事"
+        required: false
+    outputs:
+      - name: "src/hologram.rs"
+        description: "放置、修改與定時更新懸浮文字"
+      - name: "src/stand.rs"
+        description: "會轉動的物品、接收點擊的方框，以及重啟後補回物品"
+      - name: "src/marks.rs"
+        description: "在實體上做記號，找回與移除屬於插件的實體"
+    tags: [pumpkin, rust, wasm, hologram, display-entity, interaction]
+    trigger_keywords:
+      - "懸浮文字"
+      - "懸浮字"
+      - "全息文字"
+      - "展示實體"
+      - "懸浮物品"
+      - "點擊實體"
+      - "hologram"
+      - "floating text"
+      - "floating item"
+      - "text display"
+      - "item display"
+      - "block display"
+      - "TextDisplay"
+      - "ItemDisplay"
+      - "TransformationBuilder"

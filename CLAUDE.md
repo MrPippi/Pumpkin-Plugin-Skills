@@ -203,6 +203,8 @@ description: "中文說明。English description with trigger phrases."
 - `verify/fixtures/mob-probe/` 同樣是探測插件：`/mob floor` 在 y=199 鋪一塊平台並把玩家傳過去，其餘 `/mob <動作>` 對最後生成的生物做一件 API 呼叫；也用來把寵物範本的玩家帶到各個位置。
 - `verify/fixtures/world-probe/` 同樣是探測插件：`/world <動作>` 對 `room` 這個世界或主世界做一件 API 呼叫；`holes` 數世界範本的地板缺了幾格。
   在沒有玩家的世界放方塊之前要先 `set_chunk_force_loaded`，只 `load_chunk` 的話伺服器有時會先把區塊卸載，方塊就消失了。
+- `verify/fixtures/display-probe/` 同樣是探測插件：`/show <動作>` 對平台上的展示實體做一件 API 呼叫。`!see` 對展示實體另外印出文字、背景、物品或方塊、
+  `billboard`、縮放、位移、旋轉、補間時間與方框大小；`!click Interaction`、`!hit Interaction` 指名最近的那一種實體。
 
 ## Bedrock 檢查（bedrock-check）
 

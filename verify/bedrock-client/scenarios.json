@@ -520,6 +520,40 @@
         "^CLIENT CHAT world where: my-worlds_arena minecraft:overworld at 0\\.5 ",
         "^CLIENT CHAT The arena is closed\\.$"
       ]
+    },
+    {
+      "id": "holo-commands",
+      "skills": [
+        "pumpkin-display-entities"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-display-entities/assets/template"
+        },
+        {
+          "fixture": "display-probe"
+        }
+      ],
+      "say": [
+        "/show floor",
+        "~20",
+        "/holo text Hello",
+        "?^CLIENT CHAT The text floats above you\\.$",
+        "/show find",
+        "?^CLIENT CHAT show find: 1 ",
+        "/holo remove",
+        "?^CLIENT CHAT Removed\\.$"
+      ],
+      "setup": [
+        {
+          "command": "op probe",
+          "ack": "probe"
+        }
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT show find: 1 \\[EntityType::TextDisplay at .* text=\"Hello\"\\]$"
+      ]
     }
   ]
 }

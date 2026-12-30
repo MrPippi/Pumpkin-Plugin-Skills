@@ -4951,6 +4951,374 @@
           ]
         }
       ]
+    },
+    {
+      "id": "holo-text-and-edit",
+      "skills": [
+        "pumpkin-display-entities"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-display-entities/assets/template"
+        },
+        {
+          "fixture": "display-probe"
+        }
+      ],
+      "client": "mobs",
+      "say": [
+        "/holo edit nothing",
+        "/holo remove",
+        "/show floor",
+        "~20",
+        "/holo text Welcome|{online} online",
+        "~5",
+        "!see",
+        "/holo edit Shop|open",
+        "~5",
+        "!see",
+        "/holo remove",
+        "~5",
+        "!see"
+      ],
+      "setup": [
+        {
+          "command": "op probe",
+          "ack": "probe"
+        }
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT Could not parse command: No text of this plugin is near\\.$",
+        "^CLIENT CHAT Could not parse command: Nothing of this plugin is near\\.$",
+        "^CLIENT CHAT The text floats above you\\.$",
+        "^CLIENT SEES TextDisplay at 0\\.5 202\\.2 0\\.5 text=\"Welcome\\\\n1 online\" .*billboard=3 ",
+        "^CLIENT CHAT The text is changed\\.$",
+        "^CLIENT SEES TextDisplay at 0\\.5 202\\.2 0\\.5 text=\"Shop\\\\nopen\" ",
+        "^CLIENT CHAT Removed\\.$",
+        "^CLIENT SEES 0 mob\\(s\\)$"
+      ]
+    },
+    {
+      "id": "holo-text-is-kept-up-to-date",
+      "skills": [
+        "pumpkin-display-entities"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-display-entities/assets/template"
+        },
+        {
+          "fixture": "display-probe"
+        }
+      ],
+      "client": "mobs",
+      "say": [
+        "/show floor",
+        "~20",
+        "/holo text {online} online",
+        "/show retext",
+        "~40",
+        "!see"
+      ],
+      "setup": [
+        {
+          "command": "op probe",
+          "ack": "probe"
+        }
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT show retext: EntityType::TextDisplay .* text=\"two\\\\nlines\"$",
+        "^CLIENT SEES TextDisplay at 0\\.5 202\\.2 0\\.5 text=\"1 online\" "
+      ],
+      "absent": [
+        "CLIENT SEES .*text=\"two"
+      ]
+    },
+    {
+      "id": "holo-stand-turns-and-takes-clicks",
+      "skills": [
+        "pumpkin-display-entities"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-display-entities/assets/template"
+        },
+        {
+          "fixture": "display-probe"
+        }
+      ],
+      "client": "mobs",
+      "say": [
+        "/show floor",
+        "~20",
+        "/holo stand",
+        "~30",
+        "!see",
+        "~20",
+        "!see",
+        "~20",
+        "!see",
+        "~20",
+        "!see",
+        "!click Interaction",
+        "!hit Interaction",
+        "/holo remove",
+        "~10",
+        "!see"
+      ],
+      "setup": [
+        {
+          "command": "op probe",
+          "ack": "probe"
+        },
+        {
+          "command": "give probe diamond 3",
+          "ack": "probe"
+        }
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT The stand is where you stand\\.$",
+        "^CLIENT SEES Interaction at 0\\.5 200\\.0 0\\.5 box 1\\.0x1\\.6$",
+        "^CLIENT SEES ItemDisplay at 0\\.5 201\\.0 0\\.5 shows Diamond x1 .* turned 0\\.00 -?0\\.00 0\\.00 -?1\\.00 over 20 ",
+        "^CLIENT SEES ItemDisplay at 0\\.5 201\\.0 0\\.5 shows Diamond x1 .* turned 0\\.00 -?0\\.71 0\\.00 -?0\\.71 over 20 ",
+        "^CLIENT CHAT This stand shows: diamond$",
+        "^CLIENT CHAT Removed\\.$",
+        "^CLIENT SEES 0 mob\\(s\\)$"
+      ],
+      "log": [
+        "event click EntityInteractionAction::Attack on Some\\(EntityType::Interaction\\)"
+      ]
+    },
+    {
+      "id": "holo-stand-needs-an-item",
+      "skills": [
+        "pumpkin-display-entities"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-display-entities/assets/template"
+        },
+        {
+          "fixture": "display-probe"
+        }
+      ],
+      "client": "mobs",
+      "say": [
+        "/holo stand"
+      ],
+      "setup": [
+        {
+          "command": "op probe",
+          "ack": "probe"
+        }
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT Could not parse command: Hold the item to show\\.$"
+      ]
+    },
+    {
+      "id": "holo-stand-after-a-restart",
+      "skills": [
+        "pumpkin-display-entities"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-display-entities/assets/template"
+        },
+        {
+          "fixture": "display-probe"
+        }
+      ],
+      "client": "mobs",
+      "say": [
+        "/show floor",
+        "~20",
+        "/holo text Kept",
+        "/holo stand",
+        "~30",
+        "!see"
+      ],
+      "setup": [
+        {
+          "command": "op probe",
+          "ack": "probe"
+        },
+        {
+          "command": "give probe diamond 3",
+          "ack": "probe"
+        }
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT SEES 3 mob\\(s\\)$"
+      ],
+      "rejoin": [
+        {
+          "restart": true,
+          "say": [
+            "~60",
+            "!see",
+            "!click Interaction",
+            "/holo remove",
+            "/holo remove",
+            "~5",
+            "!see"
+          ],
+          "output": [
+            "^CLIENT SEES 3 mob\\(s\\)$",
+            "^CLIENT SEES ItemDisplay at 0\\.5 201\\.0 0\\.5 shows Diamond x1 ",
+            "^CLIENT SEES TextDisplay at 0\\.5 202\\.2 0\\.5 text=\"Kept\" .*billboard=3 ",
+            "^CLIENT CHAT This stand shows: diamond$",
+            "^CLIENT SEES 0 mob\\(s\\)$"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "holo-without-permission",
+      "skills": [
+        "pumpkin-display-entities"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-display-entities/assets/template"
+        },
+        {
+          "fixture": "display-probe"
+        }
+      ],
+      "client": "mobs",
+      "say": [
+        "/show floor",
+        "~20",
+        "/holo text Hello",
+        "/holo remove",
+        "~5",
+        "!see"
+      ],
+      "setup": [],
+      "expect": "pass",
+      "output": [
+        "^CLIENT SEES 0 mob\\(s\\)$"
+      ],
+      "absent": [
+        "The text floats",
+        "Removed"
+      ]
+    },
+    {
+      "id": "probe-display-what-is-saved",
+      "skills": [
+        "pumpkin-display-entities"
+      ],
+      "plugins": [
+        {
+          "fixture": "display-probe"
+        }
+      ],
+      "client": "mobs",
+      "say": [
+        "/show floor",
+        "~20",
+        "/show text",
+        "/show style",
+        "/show item",
+        "/show spin",
+        "/show glide",
+        "/show block",
+        "/show box",
+        "/show widen",
+        "/show tag",
+        "~20",
+        "!see"
+      ],
+      "setup": [],
+      "expect": "pass",
+      "output": [
+        "^CLIENT SEES ItemDisplay at 3\\.5 201\\.0 3\\.5 shows Diamond x1 .* moved 0\\.0 1\\.0 0\\.0 turned 0\\.00 0\\.71 0\\.00 0\\.71 over 20 glides 20$"
+      ],
+      "rejoin": [
+        {
+          "restart": true,
+          "say": [
+            "/show floor",
+            "~40",
+            "/show find",
+            "!see"
+          ],
+          "output": [
+            "^CLIENT CHAT show find: 4 \\[.*BlockDisplay .* tag=mine \\| .*Interaction .* box=1\\.5x2 .* tag=mine \\| .*ItemDisplay .* item=nothing tag=mine \\| .*TextDisplay .* text=\"one\" tag=mine\\]$",
+            "^CLIENT SEES ItemDisplay at 3\\.5 201\\.0 3\\.5 shows Air x0 .* moved 0\\.0 1\\.0 0\\.0 turned 0\\.00 0\\.71 0\\.00 0\\.71 over 20 glides 0$",
+            "^CLIENT SEES TextDisplay at 3\\.5 201\\.0 0\\.5 text=\"one\" background=80ff0000 billboard=3 scale 2\\.0 2\\.0 2\\.0 ",
+            "^CLIENT SEES BlockDisplay at 3\\.5 201\\.0 -2\\.5 shows GoldBlock ",
+            "^CLIENT SEES Interaction at 2\\.0 200\\.0 0\\.5 box 1\\.5x2\\.0$"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "probe-display-block-id-is-no-state-id",
+      "skills": [
+        "pumpkin-display-entities"
+      ],
+      "plugins": [
+        {
+          "fixture": "display-probe"
+        }
+      ],
+      "client": "mobs",
+      "say": [
+        "/show floor",
+        "~20",
+        "/show block",
+        "~5",
+        "!see",
+        "/show blockid",
+        "~5",
+        "!see"
+      ],
+      "setup": [],
+      "expect": "pass",
+      "output": [
+        "^CLIENT SEES BlockDisplay at 3\\.5 201\\.0 -2\\.5 shows GoldBlock ",
+        "^CLIENT SEES BlockDisplay at 3\\.5 201\\.0 -2\\.5 shows BirchWood "
+      ]
+    },
+    {
+      "id": "probe-display-box-is-clicked",
+      "skills": [
+        "pumpkin-display-entities"
+      ],
+      "plugins": [
+        {
+          "fixture": "display-probe"
+        }
+      ],
+      "client": "mobs",
+      "say": [
+        "/show floor",
+        "~20",
+        "/show box",
+        "~5",
+        "!click Interaction",
+        "/show clicked",
+        "!hit Interaction",
+        "/show clicked"
+      ],
+      "setup": [],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT show clicked: .* box=1x1 used=true hit=false$",
+        "^CLIENT CHAT show clicked: .* box=1x1 used=true hit=true$"
+      ],
+      "log": [
+        "event click EntityInteractionAction::InteractAt on Some\\(EntityType::Interaction\\)",
+        "event click EntityInteractionAction::Attack on Some\\(EntityType::Interaction\\)"
+      ]
     }
   ]
 }

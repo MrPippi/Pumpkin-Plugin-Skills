@@ -6,10 +6,14 @@ use azalea::{
     ecs::prelude::{With, Without},
     entity::{
         EntityKindComponent, LocalEntity, Position,
-        metadata::{AbstractAgeableBaby, CurrentlyGlowing, CustomName, Health, IsPowered, SheepSheared, AbstractCubeMobSize, VillagerVillagerData, ZombieBaby},
+        metadata::{
+            AbstractAgeableBaby, AbstractCubeMobSize, BackgroundColor, BillboardRenderConstraints, BlockDisplayBlockState, CurrentlyGlowing, CustomName, Health,
+            InteractionHeight, InteractionWidth, IsPowered, ItemDisplayItemStack, LeftRotation, PosRotInterpolationDuration, Scale, SheepSheared, Text,
+            TransformationInterpolationDuration, Translation, VillagerVillagerData, ZombieBaby,
+        },
     },
     prelude::*,
-    registry::builtin::EntityKind,
+    registry::builtin::{BlockKind, EntityKind},
 };
 
 use crate::{
@@ -63,11 +67,45 @@ fn describe(entity: &EntityRef) -> Outcome<String> {
     if let Ok(data) = entity.component::<VillagerVillagerData>() {
         line += &format!(" {:?} level {}", data.0.profession, data.0.level);
     }
+    describe_display(entity, &mut line);
     Ok(line)
 }
 
+/// What a display or interaction entity shows: `text="..." background=<argb> shows <block or item>
+/// billboard=<n> scale .. moved .. turned .. over <ticks> glides <ticks> box <width>x<height>`.
+fn describe_display(entity: &EntityRef, line: &mut String) {
+    if let Ok(text) = entity.component::<Text>() {
+        *line += &format!(" text={:?}", text.0.to_string());
+    }
+    if let Ok(background) = entity.component::<BackgroundColor>() {
+        *line += &format!(" background={:08x}", background.0);
+    }
+    if let Ok(block) = entity.component::<BlockDisplayBlockState>() {
+        *line += &format!(" shows {:?}", BlockKind::from(block.0));
+    }
+    if let Ok(item) = entity.component::<ItemDisplayItemStack>() {
+        *line += &format!(" shows {:?} x{}", item.0.kind(), item.0.count());
+    }
+    if let (Ok(billboard), Ok(scale), Ok(moved), Ok(turned), Ok(over), Ok(glide)) = (
+        entity.component::<BillboardRenderConstraints>(),
+        entity.component::<Scale>(),
+        entity.component::<Translation>(),
+        entity.component::<LeftRotation>(),
+        entity.component::<TransformationInterpolationDuration>(),
+        entity.component::<PosRotInterpolationDuration>(),
+    ) {
+        *line += &format!(
+            " billboard={} scale {:.1} {:.1} {:.1} moved {:.1} {:.1} {:.1} turned {:.2} {:.2} {:.2} {:.2} over {} glides {}",
+            billboard.0, scale.0.x, scale.0.y, scale.0.z, moved.0.x, moved.0.y, moved.0.z, turned.0.x, turned.0.y, turned.0.z, turned.0.w, over.0, glide.0
+        );
+    }
+    if let (Ok(width), Ok(height)) = (entity.component::<InteractionWidth>(), entity.component::<InteractionHeight>()) {
+        *line += &format!(" box {:.1}x{:.1}", width.0, height.0);
+    }
+}
+
 /// As `chat`; besides that `!see` prints the mobs near the player, `!click` right-clicks the
-/// nearest one and `!hit` hits it.
+/// nearest one and `!hit` hits it; `!click <Kind>` and `!hit <Kind>` take the nearest of that kind.
 pub async fn mobs(bot: &Client, lines: &[String]) -> Outcome<()> {
     for line in lines {
         let Some(action) = line.strip_prefix('!') else {
@@ -82,7 +120,10 @@ pub async fn mobs(bot: &Client, lines: &[String]) -> Outcome<()> {
             }
             continue;
         }
-        let Some(nearest) = near.iter().find(|entity| entity.component::<EntityKindComponent>().is_ok_and(|kind| **kind != EntityKind::Item)) else {
+        // `!click Interaction` takes the nearest one of that kind
+        let (action, wanted) = action.split_once(' ').map_or((action, None), |(action, kind)| (action, Some(kind)));
+        let matches = |kind: EntityKind| wanted.map_or(kind != EntityKind::Item, |wanted| format!("{kind:?}") == wanted);
+        let Some(nearest) = near.iter().find(|entity| entity.component::<EntityKindComponent>().is_ok_and(|kind| matches(**kind))) else {
             return fail(format!("no mob near the player to {action}"));
         };
         match action {

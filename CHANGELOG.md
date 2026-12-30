@@ -12,8 +12,13 @@ Notable changes to the skills and their verification. Versions of the skill coll
   vanish unless their chunk is force-loaded, an empty world name ends the plugin, the border and the
   time are not saved, the border holds and hurts nobody, and a player who leaves the server inside
   comes back in the main world. Template `my-worlds`.
-- The Java test client prints the world border and the start and end of rain. Fixture `world-probe`.
-- Scenarios: 28 server, 150 Java player, 17 Bedrock player.
+- `pumpkin-display-entities`: floating text with a live value, turning items and invisible boxes that
+  take clicks. They are saved with the world, so the skill is about finding them again; an item
+  display loses its item at every restart, and the template puts it back. Template `my-holograms`.
+- The Java test client prints the world border, the start and end of rain, and what a display or
+  interaction entity shows; `!click <Kind>` and `!hit <Kind>` pick the entity. Fixtures `world-probe`
+  and `display-probe`.
+- Scenarios: 28 server, 159 Java player, 18 Bedrock player.
 
 ## 0.11.0 - 2026-12-29
 
