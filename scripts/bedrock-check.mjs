@@ -94,7 +94,7 @@ async function main() {
   }
   console.log(`\nPumpkin ${targets.pumpkin.release} with the Bedrock test client (Bedrock ${targets.bedrock.version})`);
   reportResults(results, args.includes('--logs'));
-  if (results.some((r) => !r.ok)) process.exit(1);
+  if (results.some((r) => !r.ok)) process.exitCode = 1;
 }
 
 main().catch((error) => {

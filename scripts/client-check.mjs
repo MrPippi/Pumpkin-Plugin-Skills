@@ -81,7 +81,7 @@ async function main() {
   }
   console.log(`\nPumpkin ${targets.pumpkin.release} with the test client (${rel(CLIENT)})`);
   reportResults(results, flags.includes('--logs'));
-  if (results.some((r) => !r.ok)) process.exit(1);
+  if (results.some((r) => !r.ok)) process.exitCode = 1;
 }
 
 main().catch((error) => {

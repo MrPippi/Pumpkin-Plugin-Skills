@@ -83,7 +83,7 @@ function main() {
     const size = error ? '' : ` -> ${rel(template.wasm)} (${fs.statSync(template.wasm).size} bytes)`;
     console.log(`${error ? 'FAIL' : 'PASS'}  ${template.id}${size}${error ? `: ${error}` : ''}`);
   }
-  if (results.some((r) => r.error)) process.exit(1);
+  if (results.some((r) => r.error)) process.exitCode = 1;
 }
 
 try {
