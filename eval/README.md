@@ -88,6 +88,7 @@ Requires Claude Code logged in, Rust with the current target, Node.js, and the b
 on Sonnet. Grading and the self-test start no agent.
 
 ```sh
+node scripts/compile-templates.mjs                # the helper plugins of some scenarios
 node scripts/client-check.mjs --build
 node scripts/eval-score.mjs --self-test          # the graders accept the reference solutions and reject the unsolved task
 node scripts/eval-score.mjs --self-test --tasks saved-data,countdown   # only these tasks

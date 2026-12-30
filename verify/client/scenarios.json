@@ -4174,15 +4174,16 @@
         "/mob clear",
         "/mob halt",
         "/mob freeze",
+        "/mob spot",
         "/mob walk",
         "~60",
-        "/mob where"
+        "/mob moved"
       ],
       "setup": [],
       "expect": "pass",
       "output": [
         "^CLIENT CHAT mob walk: can_reach=true navigate=true navigating=true$",
-        "^CLIENT CHAT mob where: at 4\\.5 200\\.0 0\\.5 .*$"
+        "^CLIENT CHAT mob moved: moved 0\\.00$"
       ]
     },
     {

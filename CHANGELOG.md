@@ -35,6 +35,8 @@ Notable changes to the skills and their verification. Versions of the skill coll
 
 - The check scripts end after all their output is written. Before, a failed run lost the rest of its
   report when the output went through a pipe, as on GitHub Actions, with the failed scenario in it.
+- `probe-mob-frozen-does-not-walk` compares the mob's place with the one where it was frozen. It took
+  the spawn point before, which the mob can leave between two commands on a slow machine.
 
 ## 0.11.0 - 2026-12-29
 
