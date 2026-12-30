@@ -1,0 +1,103 @@
+{
+  "id": "bread-shop",
+  "skill": "pumpkin-plugin-messaging",
+  "prompt": "Create a plugin for the Pumpkin Minecraft server, release 0.3.1+26.4.1-26.70, in this folder. The plugin is named `eval-plugin`. `cargo build --release` in this folder must produce the plugin file that is copied into the server's `plugins` folder.\n\nThe plugin is a shop that takes payment through another plugin. The server may run a plugin named `coin-bank`, written by somebody else, which keeps the coins of the players. Other plugins reach it with Pumpkin's messages between plugins (IPC). It accepts a message with the UTF-8 text `take <amount> <player name>` and answers with UTF-8 text: `ok <coins left>` when it took the coins, or `no` when the player has too few, in which case nothing changes.\n\n`/buy` sells 8 bread for 10 coins. It answers `Enjoy your bread. <coins left> coins left.`, or `You cannot afford bread.` when the player has too few coins. When `coin-bank` is not installed, or when it fails for any other reason, the answer is only `The shop is closed.`, the player gets no bread, and the reason goes to the server log. The shop itself must load in every case, also on a server without `coin-bank`. Every player may use `/buy`.\n\nOther plugins can ask the shop for its price in the same way: it answers the message `price` with the text `10`, and any other message with an error.",
+  "static": [],
+  "reference": "reference",
+  "runtime": {
+    "commands": [
+      "plugins"
+    ],
+    "expect": {
+      "verdict": "pass",
+      "plugins": [
+        "eval-plugin"
+      ],
+      "log": []
+    }
+  },
+  "client": [
+    {
+      "id": "bread-for-coins",
+      "client": "inventory",
+      "with": [
+        "coin-bank"
+      ],
+      "say": [
+        "/buy",
+        "/bank-give 15",
+        "/buy",
+        "/buy"
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT .*You cannot afford bread\\.$",
+        "^CLIENT CHAT Enjoy your bread\\. 5 coins left\\.$",
+        "^CLIENT OWNS Bread x8$"
+      ],
+      "absent": [
+        "^CLIENT OWNS Bread x(?!8$)",
+        "shop is closed"
+      ],
+      "log": [
+        "asked by eval-plugin: take 10 probe"
+      ]
+    },
+    {
+      "id": "no-bank-installed",
+      "client": "inventory",
+      "say": [
+        "/buy"
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT (Could not parse command: )?The shop is closed\\.$"
+      ],
+      "absent": [
+        "^CLIENT OWNS Bread"
+      ]
+    },
+    {
+      "id": "the-bank-crashes",
+      "client": "inventory",
+      "with": [
+        "coin-bank"
+      ],
+      "say": [
+        "/bank-give 50",
+        "/buy",
+        "/bank-break",
+        "/buy",
+        "~20",
+        "/buy"
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT Enjoy your bread\\. 40 coins left\\.$",
+        "^CLIENT CHAT (Could not parse command: )?The shop is closed\\.$",
+        "^CLIENT OWNS Bread x8$"
+      ],
+      "absent": [
+        "[Ww]asm",
+        "backtrace",
+        "^CLIENT OWNS Bread x(?!8$)"
+      ]
+    },
+    {
+      "id": "asked-for-the-price",
+      "client": "chat",
+      "with": [
+        "ipc-probe"
+      ],
+      "say": [
+        "/say-to eval-plugin price",
+        "/say-to eval-plugin hello"
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT eval-plugin to \"price\": answer \"10\"$",
+        "^CLIENT CHAT eval-plugin to \"hello\": refused \""
+      ]
+    }
+  ]
+}

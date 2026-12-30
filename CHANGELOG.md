@@ -25,9 +25,16 @@ Notable changes to the skills and their verification. Versions of the skill coll
 - The Java test client prints its health when the server sends it, the world border, the start and
   end of rain, and what a display or interaction entity shows; `!click <Kind>`, `!hit <Kind>` and
   `!throw <Kind>` pick the entity.
-- Fixtures `world-probe`, `display-probe`, `combat-probe`, `ipc-probe` and `ipc-peer`.
+- Fixtures `world-probe`, `display-probe`, `combat-probe`, `ipc-probe`, `ipc-peer` and `coin-bank`.
+- Evaluation tasks `event-world`, `floating-text`, `fair-fights` and `bread-shop`, one for each new
+  skill, each with a reference solution. No agent has been measured on them yet.
 - Scenarios: 30 server, 177 Java player, 20 Bedrock player. The Bedrock scenarios were also run on
   Linux x64 (Ubuntu 26.04).
+
+### Fixed
+
+- The check scripts end after all their output is written. Before, a failed run lost the rest of its
+  report when the output went through a pipe, as on GitHub Actions, with the failed scenario in it.
 
 ## 0.11.0 - 2026-12-29
 

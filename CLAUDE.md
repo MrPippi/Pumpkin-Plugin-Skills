@@ -201,7 +201,8 @@ description: "中文說明。English description with trigger phrases."
   在未載入的區塊放方塊不會有任何效果。
 - `verify/fixtures/recipe-probe/` 同樣是探測插件：載入時為每個疑問註冊一個配方並記錄回傳值，`/recipes late|names|deny|count` 是遊戲中的操作。
 - `verify/fixtures/mob-probe/` 同樣是探測插件：`/mob floor` 在 y=199 鋪一塊平台並把玩家傳過去，其餘 `/mob <動作>` 對最後生成的生物做一件 API 呼叫；也用來把寵物範本的玩家帶到各個位置。
-- `verify/fixtures/world-probe/` 同樣是探測插件：`/world <動作>` 對 `room` 這個世界或主世界做一件 API 呼叫；`holes` 數世界範本的地板缺了幾格。
+- `verify/fixtures/world-probe/` 同樣是探測插件：`/world <動作>` 對 `room` 這個世界或主世界做一件 API 呼叫；`holes` 數世界範本的地板缺了幾格，
+  `stone` 數評測題 `event-world` 的平台有幾格石頭。
   在沒有玩家的世界放方塊之前要先 `set_chunk_force_loaded`，只 `load_chunk` 的話伺服器有時會先把區塊卸載，方塊就消失了。
 - `verify/fixtures/display-probe/` 同樣是探測插件：`/show <動作>` 對平台上的展示實體做一件 API 呼叫。`!see` 對展示實體另外印出文字、背景、物品或方塊、
   `billboard`、縮放、位移、旋轉、補間時間與方框大小；`!click Interaction`、`!hit Interaction` 指名最近的那一種實體。
@@ -212,6 +213,7 @@ description: "中文說明。English description with trigger phrases."
 - 客戶端每次收到生命值都會印 `CLIENT SHOW health <生命> food <飢餓>`。
 - `verify/fixtures/ipc-probe/` 與 `ipc-peer/` 是一對：`/ipc <動作>` 向 `ipc-peer` 傳一則訊息並印出回覆，`/say-to <插件> <文字>` 可以對任何插件（例如範本的 `my-bank`）傳文字。
   `ipc-peer` 的 `panic` 會讓它自己當掉，用來看其他插件收到什麼。
+- `verify/fixtures/coin-bank/` 是評測題 `bread-shop` 描述的另一個插件：保管金幣並回答 `take <數量> <玩家>`，`/bank-give <數量>` 給金幣，`/bank-break` 讓它之後每次收到訊息都崩潰。
 
 ## Bedrock 檢查（bedrock-check）
 
@@ -237,7 +239,7 @@ description: "中文說明。English description with trigger phrases."
 
 ## 評測（eval）
 
-- `eval-generate.mjs` 每次執行都會啟動付費的 `claude -p` 工作階段（預設 11 任務 × 2 條件 × 3 次 = 66 次）。
+- `eval-generate.mjs` 每次執行都會啟動付費的 `claude -p` 工作階段（預設 15 任務 × 2 條件 × 3 次 = 90 次）。
   **未經使用者明確同意不可執行**；`--dry-run` 只列出清單，可以隨時跑。
 - `eval-score.mjs --self-test` 不花錢：用參考解答（技能範本改名，或任務的 `reference/`）驗證評分器，
   並確認未解的起始專案會被判失敗。改了任務、評分器或範本之後都要跑。

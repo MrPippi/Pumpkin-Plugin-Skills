@@ -1,0 +1,14 @@
+[package]
+name = "coin-bank"
+version = "0.1.0"
+edition = "2024"
+authors = ["Pumpkin Plugin Skills"]
+description = "Test fixture: keeps coins and answers requests of other plugins, until it is told to break."
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+pumpkin-plugin-api = "=0.3.0"
+tracing = { version = "0.1.44", default-features = false, features = ["std"] }

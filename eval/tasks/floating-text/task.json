@@ -1,0 +1,164 @@
+{
+  "id": "floating-text",
+  "skill": "pumpkin-display-entities",
+  "prompt": "Create a plugin for the Pumpkin Minecraft server, release 0.3.1+26.4.1-26.70, in this folder. The plugin is named `eval-plugin`. `cargo build --release` in this folder must produce the plugin file that is copied into the server's `plugins` folder.\n\n`/holo text <text>` puts a floating text 2 blocks above the feet of the player who runs it and answers `Text placed.` The text can have spaces, and every `|` in it starts a new line. It turns towards whoever looks at it, so it can be read from every side. When a floating text of this plugin is already within 5 blocks, no second one is placed: the text of that one changes, and the answer is `Text changed.`\n\n`/holo item` puts a floating copy of the item in the player's main hand 1 block above their feet and answers `Item placed.` The item can be right-clicked: an interaction entity around it takes the clicks. Whoever right-clicks it is told `Click <n>`, where `<n>` counts the right clicks on that item, starting with 1. One right click counts once.\n\n`/holo remove` removes the floating text or item that is nearest to the player, with everything that belongs to it, and answers `Removed.` When there is none within 5 blocks, it answers `There is nothing here.`\n\nAfter the server was stopped and started again, every text and every item is still there, once, looks as before, and can be clicked, changed and removed as before. The count of clicks may start again.\n\n`/holo` is for operators of permission level 2 or higher. Everybody may click.",
+  "static": [],
+  "reference": "reference",
+  "runtime": {
+    "commands": [
+      "plugins"
+    ],
+    "expect": {
+      "verdict": "pass",
+      "plugins": [
+        "eval-plugin"
+      ],
+      "log": []
+    }
+  },
+  "client": [
+    {
+      "id": "text-is-placed-and-changed",
+      "client": "mobs",
+      "with": [
+        "display-probe"
+      ],
+      "setup": [
+        {
+          "command": "op probe",
+          "ack": "probe"
+        }
+      ],
+      "say": [
+        "/show floor",
+        "~20",
+        "/holo remove",
+        "/holo text Hello|dear players",
+        "~30",
+        "!see",
+        "/tp @s 2 200 0",
+        "~10",
+        "/holo text Shop",
+        "~30",
+        "!see",
+        "/holo remove",
+        "~10",
+        "!see"
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT .*There is nothing here\\.$",
+        "^CLIENT CHAT Text placed\\.$",
+        "^CLIENT SEES TextDisplay at 0\\.5 202\\.0 0\\.5 text=\"Hello\\\\ndear players\" .*billboard=[13] ",
+        "^CLIENT CHAT Text changed\\.$",
+        "^CLIENT SEES TextDisplay at 0\\.5 202\\.0 0\\.5 text=\"Shop\" ",
+        "^CLIENT CHAT Removed\\.$",
+        "^CLIENT SEES 0 mob\\(s\\)$"
+      ],
+      "absent": [
+        "^CLIENT SEES TextDisplay at 2\\.5"
+      ]
+    },
+    {
+      "id": "one-click-counts-once",
+      "client": "mobs",
+      "with": [
+        "display-probe"
+      ],
+      "setup": [
+        {
+          "command": "op probe",
+          "ack": "probe"
+        },
+        {
+          "command": "give probe diamond 3",
+          "ack": "probe"
+        }
+      ],
+      "say": [
+        "/show floor",
+        "~20",
+        "/holo item",
+        "~30",
+        "!see",
+        "!click Interaction",
+        "~20",
+        "!click Interaction",
+        "~20",
+        "/holo remove",
+        "~10",
+        "!see"
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT Item placed\\.$",
+        "^CLIENT SEES ItemDisplay at 0\\.5 201\\.0 0\\.5 shows Diamond ",
+        "^CLIENT CHAT Click 1$",
+        "^CLIENT CHAT Click 2$",
+        "^CLIENT CHAT Removed\\.$",
+        "^CLIENT SEES 0 mob\\(s\\)$"
+      ],
+      "absent": [
+        "Click [3-9]"
+      ]
+    },
+    {
+      "id": "after-a-restart",
+      "client": "mobs",
+      "with": [
+        "display-probe"
+      ],
+      "setup": [
+        {
+          "command": "op probe",
+          "ack": "probe"
+        },
+        {
+          "command": "give probe diamond 3",
+          "ack": "probe"
+        }
+      ],
+      "say": [
+        "/show floor",
+        "~20",
+        "/holo text Kept",
+        "/holo item",
+        "~40"
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT Text placed\\.$",
+        "^CLIENT CHAT Item placed\\.$"
+      ],
+      "rejoin": [
+        {
+          "restart": true,
+          "say": [
+            "~100",
+            "!see",
+            "!click Interaction",
+            "~20",
+            "/holo text Changed",
+            "~30",
+            "!see",
+            "/holo remove",
+            "~10",
+            "/holo remove",
+            "~10",
+            "!see",
+            "/holo remove"
+          ],
+          "output": [
+            "^CLIENT SEES TextDisplay at 0\\.5 202\\.0 0\\.5 text=\"Kept\" .*billboard=[13] ",
+            "^CLIENT SEES ItemDisplay at 0\\.5 201\\.0 0\\.5 shows Diamond ",
+            "^CLIENT CHAT Click \\d+$",
+            "^CLIENT CHAT Text changed\\.$",
+            "^CLIENT SEES TextDisplay at 0\\.5 202\\.0 0\\.5 text=\"Changed\" ",
+            "^CLIENT SEES 0 mob\\(s\\)$",
+            "^CLIENT CHAT .*There is nothing here\\.$"
+          ]
+        }
+      ]
+    }
+  ]
+}

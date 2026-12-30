@@ -13,13 +13,15 @@ use pumpkin_plugin_api::{
 pub const WORDS: &[&str] = &[
     "make", "again", "nether", "escape", "empty", "list", "names", "floor", "enter", "enterslow", "leave", "where", "drop", "rush", "dropmain",
     "dropnone", "rules", "readrules", "noon", "clock", "stopclock", "rain", "border", "shrink", "forced", "readborder", "outside", "spawnpoint", "readspawn",
-    "gold", "readgold", "health", "remember", "ground", "holes",
+    "gold", "readgold", "health", "remember", "ground", "holes", "stone",
 ];
 
 const ROOM: &str = "room";
 const MAIN: &str = "minecraft:overworld";
 const FLOOR_Y: i32 = 199;
 const RADIUS: i32 = 12;
+const EVENT_FLOOR_Y: i32 = 120;
+const EVENT_RADIUS: i32 = 10;
 
 fn room(server: &Server) -> Result<World, String> {
     server.get_world_by_name(ROOM).ok_or_else(|| "there is no room".to_string())
@@ -212,6 +214,17 @@ pub async fn act(word: &str, player: Option<Player>, server: Server) -> Result<S
                 }
             }
             format!("{stone} of {}", (RADIUS * 2) * (RADIUS * 2))
+        }
+        // The platform of the evaluation task, in the world the player is in
+        "stone" => {
+            let world = someone()?.get_world();
+            let mut stone = 0;
+            for x in -EVENT_RADIUS..EVENT_RADIUS {
+                for z in -EVENT_RADIUS..EVENT_RADIUS {
+                    stone += usize::from(world.get_block(BlockPos { x, y: EVENT_FLOOR_Y, z }).name == "stone");
+                }
+            }
+            format!("{stone} of {}", (EVENT_RADIUS * 2) * (EVENT_RADIUS * 2))
         }
         "health" => format!("{:.1}", someone()?.get_health()),
         other => return Err(format!("unknown word {other}")),
