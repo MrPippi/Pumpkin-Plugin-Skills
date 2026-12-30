@@ -26,7 +26,8 @@ Notable changes to the skills and their verification. Versions of the skill coll
   end of rain, and what a display or interaction entity shows; `!click <Kind>`, `!hit <Kind>` and
   `!throw <Kind>` pick the entity.
 - Fixtures `world-probe`, `display-probe`, `combat-probe`, `ipc-probe` and `ipc-peer`.
-- Scenarios: 30 server, 177 Java player, 20 Bedrock player.
+- Scenarios: 30 server, 177 Java player, 20 Bedrock player. The Bedrock scenarios were also run on
+  Linux x64 (Ubuntu 26.04).
 
 ## 0.11.0 - 2026-12-29
 

@@ -4,9 +4,9 @@
 //! A request is UTF-8 text, `1 <word> [amount] <player>`. The 1 is the version. The name comes last
 //! because names of Bedrock players can have spaces.
 //!
-//!   1 balance Pippin       ->  ok 90
-//!   1 take 10 Pippin       ->  ok 80, or: no not enough coins
-//!   1 give 10 Pippin       ->  ok 90
+//!   1 balance Alex      ->  ok 90
+//!   1 take 10 Alex      ->  ok 80, or: no not enough coins
+//!   1 give 10 Alex      ->  ok 90
 //!
 //! `no <reason>` is an answer the asking plugin has to expect. An error means that the request
 //! itself is wrong.

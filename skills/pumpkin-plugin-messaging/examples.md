@@ -14,7 +14,7 @@ No, but one plugin can hold the balance and answer the others. Start from both t
 
 ```rust,bad
 async fn on_load(&self, _context: Context) -> Result<()> {
-    let answer = send_ipc_message("my-bank".to_string(), b"1 balance Pippin".to_vec()).await;
+    let answer = send_ipc_message("my-bank".to_string(), b"1 balance Alex".to_vec()).await;
 ```
 
 Cause: plugins load in no set order. On some starts this plugin is first and the answer is
