@@ -6,7 +6,7 @@
 
 [![Pumpkin 0.3.1](https://img.shields.io/badge/Pumpkin-0.3.1-e67e22)](https://github.com/Pumpkin-MC/Pumpkin)
 [![Rust 1.97+](https://img.shields.io/badge/Rust-1.97%2B-orange)](https://www.rust-lang.org)
-[![Skills](https://img.shields.io/badge/skills-15-blue)](#スキル一覧)
+[![Skills](https://img.shields.io/badge/skills-16-blue)](#スキル一覧)
 [![Agent Skills](https://img.shields.io/badge/format-Agent%20Skills-8a63d2)](https://agentskills.io)
 [![Skills compile](https://github.com/MrPippi/Pumpkin-Plugin-Skills/actions/workflows/skills-compile.yml/badge.svg)](https://github.com/MrPippi/Pumpkin-Plugin-Skills/actions/workflows/skills-compile.yml)
 [![Skills runtime](https://github.com/MrPippi/Pumpkin-Plugin-Skills/actions/workflows/skills-runtime.yml/badge.svg)](https://github.com/MrPippi/Pumpkin-Plugin-Skills/actions/workflows/skills-runtime.yml)
@@ -16,8 +16,8 @@
 
 <table>
 <tr>
-<td align="center"><h3>15</h3>スキル。それぞれに<br>完全な Cargo プロジェクト付き</td>
-<td align="center"><h3>205</h3>実際のサーバーで実行するシナリオ<br>サーバー 28 · Java プレイヤー 159 · Bedrock プレイヤー 18</td>
+<td align="center"><h3>16</h3>スキル。それぞれに<br>完全な Cargo プロジェクト付き</td>
+<td align="center"><h3>220</h3>実際のサーバーで実行するシナリオ<br>サーバー 28 · Java プレイヤー 173 · Bedrock プレイヤー 19</td>
 <td align="center"><h3>21/21 対 12/21</h3>サーバーが読み込めたプロジェクト数<br>(スキルあり / なし)</td>
 </tr>
 </table>
@@ -43,7 +43,7 @@ Pumpkin は Rust で書かれた Minecraft サーバーで、そのプラグイ�
 
 ## スキル一覧
 
-全 15 スキル。いずれも `wasm32-wasip3` 向けにコンパイルし、Pumpkin 0.3.1 で実行しています。機械可読の索引は [`skills/skills-registry.yml`](skills/skills-registry.yml) です。
+全 16 スキル。いずれも `wasm32-wasip3` 向けにコンパイルし、Pumpkin 0.3.1 で実行しています。機械可読の索引は [`skills/skills-registry.yml`](skills/skills-registry.yml) です。
 
 | カテゴリ | スキル | 内容 |
 |----------|-------|--------------|
@@ -62,6 +62,7 @@ Pumpkin は Rust で書かれた Minecraft サーバーで、そのプラグイ�
 | モブと AI | [`pumpkin-mobs-ai`](skills/pumpkin-mobs-ai/SKILL.md) | モブの召喚と操作、再起動後も残るペット、サーバーが実際に実行する AI ゴール |
 | ワールド管理 | [`pumpkin-worlds`](skills/pumpkin-worlds/SKILL.md) | プラグイン専用のワールド（アリーナ、インスタンス）:開く、アンロードする、境界、ゲームルール、時刻、プレイヤーを送り込んで元の場所へ戻す（中でログアウトした場合も） |
 | ホログラム | [`pumpkin-display-entities`](skills/pumpkin-display-entities/SKILL.md) | 値が更新される浮遊テキスト、回転する浮遊アイテム、クリックを受け取る見えない箱:一度だけ設置し、再起動後に見つけ直して修復する |
+| 戦闘 | [`pumpkin-combat`](skills/pumpkin-combat/SKILL.md) | ダメージの取り消しと変更、双方が同意したときだけの PvP、矢を放ったプレイヤーの特定、最後の攻撃者へのキル記録、死亡イベントではできないこと |
 
 各スキルは 1 つの `SKILL.md` で、サーバーの実際の挙動をまとめた表、テンプレートの抜粋、チェックリスト、検証したことと検証していないことの記録を含みます。単独でインストールでき、そのフォルダーの外にあるものは必要ありません。
 
@@ -192,7 +193,7 @@ cargo build --release
 ```text
 Pumpkin-Plugin-Skills/
 ├── skills/                       # スキル本体。コピーはこれだけ
-│   ├── skills-registry.yml       # 全 15 スキルの索引
+│   ├── skills-registry.yml       # 全 16 スキルの索引
 │   └── <skill-id>/
 │       ├── SKILL.md
 │       ├── examples.md           # 2 つ以上の状況

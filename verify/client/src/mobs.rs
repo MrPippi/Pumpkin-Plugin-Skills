@@ -24,6 +24,8 @@ use crate::{
 /// Only mobs this near are printed: the world has its own further away.
 const NEAR: f64 = 20.0;
 const STEP_TICKS: usize = 10;
+/// Aimed this far above the feet, in blocks.
+const THROW_HEIGHT: f64 = 1.2;
 
 fn position(entity: &EntityRef) -> Outcome<Vec3> {
     Ok(**entity.component::<Position>()?)
@@ -105,7 +107,8 @@ fn describe_display(entity: &EntityRef, line: &mut String) {
 }
 
 /// As `chat`; besides that `!see` prints the mobs near the player, `!click` right-clicks the
-/// nearest one and `!hit` hits it; `!click <Kind>` and `!hit <Kind>` take the nearest of that kind.
+/// nearest one, `!hit` hits it and `!throw` throws the held item at it; with a kind, as in
+/// `!click Pig`, they take the nearest of that kind.
 pub async fn mobs(bot: &Client, lines: &[String]) -> Outcome<()> {
     for line in lines {
         let Some(action) = line.strip_prefix('!') else {
@@ -129,6 +132,13 @@ pub async fn mobs(bot: &Client, lines: &[String]) -> Outcome<()> {
         match action {
             "click" => bot.entity_interact(nearest.id()),
             "hit" => bot.attack(nearest.id()),
+            // Uses the held item in its direction: a snowball flies there
+            "throw" => {
+                let at = position(nearest)?;
+                bot.look_at(Vec3 { y: at.y + THROW_HEIGHT, ..at });
+                bot.wait_ticks(1).await;
+                bot.start_use_item();
+            }
             other => return fail(format!("unknown action !{other}")),
         }
         bot.wait_ticks(STEP_TICKS).await;

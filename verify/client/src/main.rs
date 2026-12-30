@@ -2,6 +2,7 @@
 //!
 //!   probe-client <host:port> <scenario> [chat line ...]
 //!
+//! The player is called `probe`, or what `PROBE_NAME` says: some scenarios need two players.
 //! After the scenario started, every chat message the client receives is printed as `CLIENT CHAT ...`.
 //!
 //! Prints lines starting with `CLIENT`; exit code 0 means every step of the scenario held.
@@ -34,6 +35,7 @@ static SCENARIO: OnceLock<String> = OnceLock::new();
 static LINES: OnceLock<Vec<String>> = OnceLock::new();
 /// How many entries at the end of the recipe book are printed: the recipes of plugins come last.
 const RECIPES_SHOWN: usize = 4;
+const PLAYER: &str = "probe";
 /// The test script says this in chat once its setup commands were answered.
 const READY_WORD: &str = "probe-ready";
 static READY: AtomicBool = AtomicBool::new(false);
@@ -56,9 +58,10 @@ async fn main() {
         println!("CLIENT FAIL timed out");
         exit(3);
     });
+    let name = std::env::var("PROBE_NAME").unwrap_or_else(|_| PLAYER.to_string());
     let ended = ClientBuilder::new()
         .set_handler(handle)
-        .start(Account::offline("probe"), address.as_str())
+        .start(Account::offline(&name), address.as_str())
         .await;
     println!("CLIENT FAIL connection ended: {ended:?}");
     exit(2);
@@ -137,6 +140,7 @@ fn show(packet: &ClientboundGamePacket) {
         // Amplifier 0 is level I, as in the plugin API; the duration is in ticks
         ClientboundGamePacket::UpdateMobEffect(p) => println!("CLIENT SHOW effect {:?} amplifier {} for {} ticks", p.mob_effect, p.data.amplifier, p.data.duration),
         ClientboundGamePacket::RemoveMobEffect(p) => println!("CLIENT SHOW effect {:?} removed", p.effect),
+        ClientboundGamePacket::SetHealth(p) => println!("CLIENT SHOW health {:.1} food {}", p.health, p.food),
         ClientboundGamePacket::PlayerAbilities(p) => println!("CLIENT SHOW abilities flying={} can_fly={}", p.flags.flying, p.flags.can_fly),
         // The world the player is put into: on joining and on every change of world
         ClientboundGamePacket::Login(p) => println!("CLIENT SHOW world {}", p.common.dimension),

@@ -554,6 +554,30 @@
       "output": [
         "^CLIENT CHAT show find: 1 \\[EntityType::TextDisplay at .* text=\"Hello\"\\]$"
       ]
+    },
+    {
+      "id": "combat-commands",
+      "skills": [
+        "pumpkin-combat"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-combat/assets/template"
+        }
+      ],
+      "say": [
+        "/kills",
+        "?^CLIENT CHAT Your kills: 0$",
+        "/pvp on",
+        "?^CLIENT CHAT You can fight players who want it too\\.$",
+        "/pvp off",
+        "?^CLIENT CHAT Players cannot hurt you\\.$"
+      ],
+      "setup": [],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT Players cannot hurt you\\.$"
+      ]
     }
   ]
 }

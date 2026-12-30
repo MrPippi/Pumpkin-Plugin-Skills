@@ -5319,6 +5319,596 @@
         "event click EntityInteractionAction::InteractAt on Some\\(EntityType::Interaction\\)",
         "event click EntityInteractionAction::Attack on Some\\(EntityType::Interaction\\)"
       ]
+    },
+    {
+      "id": "combat-no-pvp-by-default",
+      "skills": [
+        "pumpkin-combat"
+      ],
+      "plugins": [
+        {
+          "fixture": "combat-probe"
+        },
+        {
+          "template": "pumpkin-combat/assets/template"
+        }
+      ],
+      "client": "mobs",
+      "say": [
+        "/fight floor",
+        "/pvp on",
+        "~100",
+        "!hit Player",
+        "~20",
+        "/fight health"
+      ],
+      "setup": [
+        {
+          "command": "op guest",
+          "ack": "guest"
+        }
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT You can fight players who want it too\\.$",
+        "^CLIENT SHOW actionbar You two are not in a fight\\.$",
+        "^CLIENT CHAT fight health: guest\\(20\\.0\\) probe\\(20\\.0\\)$"
+      ],
+      "guest": {
+        "client": "mobs",
+        "say": [
+          "~60",
+          "/tp @s 3 200 0",
+          "~200"
+        ]
+      },
+      "absent": [
+        "^GUEST SHOW health 1\\d"
+      ],
+      "log": [
+        "event by-entity guest\\(20\\.0\\) from probe\\(20\\.0\\) shooter None 1\\.0"
+      ]
+    },
+    {
+      "id": "combat-pvp-when-both-agree",
+      "skills": [
+        "pumpkin-combat"
+      ],
+      "plugins": [
+        {
+          "fixture": "combat-probe"
+        },
+        {
+          "template": "pumpkin-combat/assets/template"
+        }
+      ],
+      "client": "mobs",
+      "say": [
+        "/fight floor",
+        "/pvp on",
+        "~100",
+        "!hit Player",
+        "~10",
+        "/fight health",
+        "~60"
+      ],
+      "setup": [
+        {
+          "command": "op guest",
+          "ack": "guest"
+        }
+      ],
+      "expect": "pass",
+      "output": [
+        "^GUEST CHAT You can fight players who want it too\\.$",
+        "^GUEST SHOW health 19\\.0 ",
+        "^GUEST CHAT Could not parse command: You were hit a moment ago\\. Wait a little\\.$",
+        "^GUEST CHAT Players cannot hurt you\\.$"
+      ],
+      "guest": {
+        "client": "mobs",
+        "say": [
+          "~60",
+          "/tp @s 3 200 0",
+          "/pvp on",
+          "~60",
+          "/pvp off",
+          "~200",
+          "/pvp off"
+        ]
+      },
+      "absent": [
+        "not in a fight"
+      ]
+    },
+    {
+      "id": "combat-kill-is-counted",
+      "skills": [
+        "pumpkin-combat"
+      ],
+      "plugins": [
+        {
+          "fixture": "combat-probe"
+        },
+        {
+          "template": "pumpkin-combat/assets/template"
+        }
+      ],
+      "client": "mobs",
+      "say": [
+        "/fight floor",
+        "/pvp on",
+        "/kills",
+        "~60",
+        "/fight hard",
+        "!hit Player",
+        "~20",
+        "/kills"
+      ],
+      "setup": [
+        {
+          "command": "op guest",
+          "ack": "guest"
+        }
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT Your kills: 0$",
+        "^CLIENT CHAT guest was beaten by probe$",
+        "^CLIENT CHAT Your kills: 1$"
+      ],
+      "guest": {
+        "client": "mobs",
+        "say": [
+          "~60",
+          "/tp @s 3 200 0",
+          "/pvp on",
+          "~160",
+          "/kills"
+        ]
+      },
+      "absent": [
+        "was slain by",
+        "^GUEST CHAT Your kills: 1"
+      ],
+      "rejoin": [
+        {
+          "restart": true,
+          "say": [
+            "/kills"
+          ],
+          "output": [
+            "^CLIENT CHAT Your kills: 1$"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "combat-fall-after-a-hit-is-a-kill",
+      "skills": [
+        "pumpkin-combat"
+      ],
+      "plugins": [
+        {
+          "fixture": "combat-probe"
+        },
+        {
+          "template": "pumpkin-combat/assets/template"
+        }
+      ],
+      "client": "mobs",
+      "say": [
+        "/fight floor",
+        "/pvp on",
+        "~100",
+        "!hit Player",
+        "~120",
+        "/kills"
+      ],
+      "setup": [
+        {
+          "command": "op guest",
+          "ack": "guest"
+        }
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT guest was beaten by probe$",
+        "^CLIENT CHAT Your kills: 1$"
+      ],
+      "guest": {
+        "client": "mobs",
+        "say": [
+          "~60",
+          "/tp @s 3 200 0",
+          "/pvp on",
+          "~60",
+          "/tp @s 3 240 0",
+          "~120"
+        ]
+      },
+      "log": [
+        "event player-death guest \"guest .*fell"
+      ]
+    },
+    {
+      "id": "combat-fall-alone-does-not-kill",
+      "skills": [
+        "pumpkin-combat"
+      ],
+      "plugins": [
+        {
+          "fixture": "combat-probe"
+        },
+        {
+          "template": "pumpkin-combat/assets/template"
+        }
+      ],
+      "client": "mobs",
+      "say": [
+        "/fight floor",
+        "/tp @s 3 240 0",
+        "~120",
+        "/fight health"
+      ],
+      "setup": [
+        {
+          "command": "op probe",
+          "ack": "probe"
+        }
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT SHOW health 1\\.0 "
+      ],
+      "absent": [
+        "fell",
+        "hit the ground"
+      ],
+      "log": [
+        "event damage probe\\(20\\.0\\) DamageType::Fall 3\\d\\.0"
+      ]
+    },
+    {
+      "id": "combat-more-damage-to-mobs",
+      "skills": [
+        "pumpkin-combat"
+      ],
+      "plugins": [
+        {
+          "fixture": "combat-probe"
+        },
+        {
+          "template": "pumpkin-combat/assets/template"
+        }
+      ],
+      "client": "mobs",
+      "say": [
+        "/fight floor",
+        "/fight cow",
+        "~20",
+        "!hit Cow",
+        "/fight health"
+      ],
+      "setup": [],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT fight health: EntityType::Cow\\(8\\.5\\) probe\\(20\\.0\\)$"
+      ]
+    },
+    {
+      "id": "probe-combat-change-a-hit",
+      "skills": [
+        "pumpkin-combat"
+      ],
+      "plugins": [
+        {
+          "fixture": "combat-probe"
+        }
+      ],
+      "client": "mobs",
+      "say": [
+        "/fight floor",
+        "/fight cow",
+        "~20",
+        "!hit Cow",
+        "/fight health",
+        "/fight cancel",
+        "~20",
+        "!hit Cow",
+        "/fight health",
+        "/fight double",
+        "~20",
+        "!hit Cow",
+        "/fight health",
+        "/fight negative",
+        "~20",
+        "!hit Cow",
+        "/fight health"
+      ],
+      "setup": [],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT fight health: EntityType::Cow\\(9\\.0\\) ",
+        "^CLIENT CHAT fight health: EntityType::Cow\\(7\\.0\\) "
+      ],
+      "absent": [
+        "Cow\\(([0-6]|8|1\\d)\\.\\d\\) probe"
+      ]
+    },
+    {
+      "id": "probe-combat-cooldown-still-fires",
+      "skills": [
+        "pumpkin-combat"
+      ],
+      "plugins": [
+        {
+          "fixture": "combat-probe"
+        }
+      ],
+      "client": "mobs",
+      "say": [
+        "/fight floor",
+        "/fight cactus",
+        "~40",
+        "/fight health"
+      ],
+      "setup": [],
+      "expect": "pass",
+      "output": [
+        "^CLIENT SHOW health 1[4-9]\\.\\d "
+      ],
+      "log": [
+        "event damage probe\\([\\d.]+\\) DamageType::Cactus 1\\.0",
+        "event by-block probe\\([\\d.]+\\) from None 1\\.0"
+      ]
+    },
+    {
+      "id": "probe-combat-arrow-has-a-shooter",
+      "skills": [
+        "pumpkin-combat"
+      ],
+      "plugins": [
+        {
+          "fixture": "combat-probe"
+        }
+      ],
+      "client": "mobs",
+      "say": [
+        "/fight floor",
+        "/fight skeleton",
+        "~160",
+        "/fight clear"
+      ],
+      "setup": [],
+      "expect": "pass",
+      "output": [
+        "^CLIENT SHOW health 1\\d\\.\\d "
+      ],
+      "log": [
+        "event by-entity probe\\([\\d.]+\\) from EntityType::Arrow shooter Some\\(\"EntityType::Skeleton\"\\) "
+      ]
+    },
+    {
+      "id": "probe-combat-death-message",
+      "skills": [
+        "pumpkin-combat"
+      ],
+      "plugins": [
+        {
+          "fixture": "combat-probe"
+        }
+      ],
+      "client": "mobs",
+      "say": [
+        "/fight floor",
+        "/fight message",
+        "/fight hard",
+        "~80",
+        "!hit Player",
+        "~20",
+        "!see"
+      ],
+      "setup": [
+        {
+          "command": "op guest",
+          "ack": "guest"
+        },
+        {
+          "command": "give guest diamond 3",
+          "ack": "guest"
+        },
+        {
+          "command": "gamerule keep_inventory true",
+          "ack": "[Kk]eep"
+        }
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT Somebody is gone\\.$",
+        "^GUEST OWNS Diamond x3$"
+      ],
+      "guest": {
+        "client": "inventory",
+        "say": [
+          "~60",
+          "/tp @s 3 200 0",
+          "~160"
+        ]
+      },
+      "absent": [
+        "was slain by"
+      ]
+    },
+    {
+      "id": "probe-combat-keep-inventory-is-ignored",
+      "skills": [
+        "pumpkin-combat"
+      ],
+      "plugins": [
+        {
+          "fixture": "combat-probe"
+        }
+      ],
+      "client": "mobs",
+      "say": [
+        "/fight floor",
+        "/fight keep",
+        "/fight hard",
+        "~80",
+        "!hit Player",
+        "~20",
+        "!see"
+      ],
+      "setup": [
+        {
+          "command": "op guest",
+          "ack": "guest"
+        },
+        {
+          "command": "give guest diamond 3",
+          "ack": "guest"
+        }
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT guest was slain by probe$",
+        "^CLIENT SEES Item "
+      ],
+      "guest": {
+        "client": "inventory",
+        "say": [
+          "~60",
+          "/tp @s 3 200 0",
+          "~160"
+        ]
+      },
+      "absent": [
+        "^GUEST OWNS"
+      ]
+    },
+    {
+      "id": "probe-combat-cancelled-death-loses-items",
+      "skills": [
+        "pumpkin-combat"
+      ],
+      "plugins": [
+        {
+          "fixture": "combat-probe"
+        }
+      ],
+      "client": "mobs",
+      "say": [
+        "/fight floor",
+        "/fight nodeath",
+        "/fight hard",
+        "~80",
+        "!hit Player",
+        "~20",
+        "!see"
+      ],
+      "setup": [
+        {
+          "command": "op guest",
+          "ack": "guest"
+        },
+        {
+          "command": "give guest diamond 3",
+          "ack": "guest"
+        }
+      ],
+      "expect": "pass",
+      "output": [
+        "^GUEST SHOW health 0\\.0 "
+      ],
+      "guest": {
+        "client": "inventory",
+        "say": [
+          "~60",
+          "/tp @s 3 200 0",
+          "~160"
+        ]
+      },
+      "absent": [
+        "was slain by",
+        "^GUEST OWNS",
+        "^CLIENT SEES Item "
+      ]
+    },
+    {
+      "id": "combat-no-pvp-by-snowball",
+      "skills": [
+        "pumpkin-combat"
+      ],
+      "plugins": [
+        {
+          "fixture": "combat-probe"
+        },
+        {
+          "template": "pumpkin-combat/assets/template"
+        }
+      ],
+      "client": "mobs",
+      "say": [
+        "/fight floor",
+        "/pvp on",
+        "~100",
+        "!throw Player",
+        "~40"
+      ],
+      "setup": [
+        {
+          "command": "op guest",
+          "ack": "guest"
+        },
+        {
+          "command": "give probe snowball 5",
+          "ack": "probe"
+        }
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT SHOW actionbar You two are not in a fight\\.$"
+      ],
+      "guest": {
+        "client": "mobs",
+        "say": [
+          "~60",
+          "/tp @s 9 200 0",
+          "~160"
+        ]
+      },
+      "log": [
+        "event by-entity guest\\(20\\.0\\) from EntityType::Snowball shooter Some\\(\"probe\"\\) 0\\.0"
+      ]
+    },
+    {
+      "id": "probe-combat-pvp-setting-stops-all-melee",
+      "skills": [
+        "pumpkin-combat"
+      ],
+      "plugins": [
+        {
+          "fixture": "combat-probe"
+        }
+      ],
+      "client": "mobs",
+      "say": [
+        "/fight floor",
+        "/fight cow",
+        "~20",
+        "!hit Cow",
+        "/fight health"
+      ],
+      "setup": [],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT fight health: EntityType::Cow\\(10\\.0\\) "
+      ],
+      "pumpkinToml": "[pvp]\nenabled = false",
+      "log": [
+        "event attack by probe"
+      ]
     }
   ]
 }

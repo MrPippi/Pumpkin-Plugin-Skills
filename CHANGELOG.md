@@ -15,10 +15,14 @@ Notable changes to the skills and their verification. Versions of the skill coll
 - `pumpkin-display-entities`: floating text with a live value, turning items and invisible boxes that
   take clicks. They are saved with the world, so the skill is about finding them again; an item
   display loses its item at every restart, and the template puts it back. Template `my-holograms`.
-- The Java test client prints the world border, the start and end of rain, and what a display or
-  interaction entity shows; `!click <Kind>` and `!hit <Kind>` pick the entity. Fixtures `world-probe`
-  and `display-probe`.
-- Scenarios: 28 server, 159 Java player, 18 Bedrock player.
+- `pumpkin-combat`: cancelling and changing damage, PvP by consent, the player behind a projectile,
+  kills credited to the last attacker. It says what a death event cannot do: cancelling it saves
+  nobody and loses the inventory, and its `keep_inventory` is ignored. Template `my-combat`.
+- Player scenarios can have a second player: `guest` in `verify/client/scenarios.json`.
+- The Java test client prints its health when the server sends it, the world border, the start and end of rain, and what a display or
+  interaction entity shows; `!click <Kind>`, `!hit <Kind>` and `!throw <Kind>` pick the entity.
+  Fixtures `world-probe`, `display-probe` and `combat-probe`.
+- Scenarios: 28 server, 173 Java player, 19 Bedrock player.
 
 ## 0.11.0 - 2026-12-29
 

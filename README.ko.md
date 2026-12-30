@@ -6,7 +6,7 @@
 
 [![Pumpkin 0.3.1](https://img.shields.io/badge/Pumpkin-0.3.1-e67e22)](https://github.com/Pumpkin-MC/Pumpkin)
 [![Rust 1.97+](https://img.shields.io/badge/Rust-1.97%2B-orange)](https://www.rust-lang.org)
-[![Skills](https://img.shields.io/badge/skills-15-blue)](#스킬-목록)
+[![Skills](https://img.shields.io/badge/skills-16-blue)](#스킬-목록)
 [![Agent Skills](https://img.shields.io/badge/format-Agent%20Skills-8a63d2)](https://agentskills.io)
 [![Skills compile](https://github.com/MrPippi/Pumpkin-Plugin-Skills/actions/workflows/skills-compile.yml/badge.svg)](https://github.com/MrPippi/Pumpkin-Plugin-Skills/actions/workflows/skills-compile.yml)
 [![Skills runtime](https://github.com/MrPippi/Pumpkin-Plugin-Skills/actions/workflows/skills-runtime.yml/badge.svg)](https://github.com/MrPippi/Pumpkin-Plugin-Skills/actions/workflows/skills-runtime.yml)
@@ -16,8 +16,8 @@
 
 <table>
 <tr>
-<td align="center"><h3>15</h3>개의 스킬, 각각<br>완전한 Cargo 프로젝트 포함</td>
-<td align="center"><h3>205</h3>개의 실제 서버 시나리오<br>서버 28 · Java 플레이어 159 · Bedrock 플레이어 18</td>
+<td align="center"><h3>16</h3>개의 스킬, 각각<br>완전한 Cargo 프로젝트 포함</td>
+<td align="center"><h3>220</h3>개의 실제 서버 시나리오<br>서버 28 · Java 플레이어 173 · Bedrock 플레이어 19</td>
 <td align="center"><h3>21/21 대 12/21</h3>서버가 로드한 프로젝트,<br>스킬을 쓴 경우와 쓰지 않은 경우</td>
 </tr>
 </table>
@@ -43,7 +43,7 @@ Pumpkin은 Rust로 작성된 Minecraft 서버이며, 플러그인은 WebAssembly
 
 ## 스킬 목록
 
-15개의 스킬은 모두 `wasm32-wasip3`용으로 컴파일하고 Pumpkin 0.3.1에서 실행했습니다. 기계가 읽을 수 있는 색인은 [`skills/skills-registry.yml`](skills/skills-registry.yml)입니다.
+16개의 스킬은 모두 `wasm32-wasip3`용으로 컴파일하고 Pumpkin 0.3.1에서 실행했습니다. 기계가 읽을 수 있는 색인은 [`skills/skills-registry.yml`](skills/skills-registry.yml)입니다.
 
 | 분류 | 스킬 | 기능 |
 |----------|-------|--------------|
@@ -62,6 +62,7 @@ Pumpkin은 Rust로 작성된 Minecraft 서버이며, 플러그인은 WebAssembly
 | 몹과 AI | [`pumpkin-mobs-ai`](skills/pumpkin-mobs-ai/SKILL.md) | 몹 소환과 조종, 재시작 후에도 남아 있는 펫, 서버가 실제로 실행하는 AI 목표 |
 | 월드 관리 | [`pumpkin-worlds`](skills/pumpkin-worlds/SKILL.md) | 플러그인 전용 월드(아레나, 인스턴스): 열기와 언로드, 경계, 게임 규칙, 시간, 플레이어를 들여보내고 원래 자리로 돌려보내기(안에서 접속을 끊은 경우 포함) |
 | 홀로그램 | [`pumpkin-display-entities`](skills/pumpkin-display-entities/SKILL.md) | 값이 갱신되는 떠 있는 텍스트, 회전하는 아이템, 클릭을 받는 보이지 않는 상자: 한 번만 배치하고 재시작 후 다시 찾아 복구하기 |
+| 전투 | [`pumpkin-combat`](skills/pumpkin-combat/SKILL.md) | 피해 취소와 변경, 양쪽이 동의해야 하는 PvP, 화살을 쏜 플레이어 찾기, 마지막 공격자에게 처치 기록하기, 사망 이벤트로 할 수 없는 일 |
 
 각 스킬은 하나의 `SKILL.md`로, 서버의 실제 동작을 정리한 표, 템플릿 발췌, 체크리스트, 검증한 것과 검증하지 않은 것의 기록을 담고 있습니다. 단독으로 설치할 수 있으며 자기 폴더 밖의 것은 필요하지 않습니다.
 
@@ -192,7 +193,7 @@ cargo build --release
 ```text
 Pumpkin-Plugin-Skills/
 ├── skills/                       # 스킬, 유일한 사본
-│   ├── skills-registry.yml       # 전체 15개 스킬의 색인
+│   ├── skills-registry.yml       # 전체 16개 스킬의 색인
 │   └── <skill-id>/
 │       ├── SKILL.md
 │       ├── examples.md           # 최소 두 가지 상황
