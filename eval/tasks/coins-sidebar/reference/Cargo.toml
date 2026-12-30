@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2024"
 rust-version = "1.97"
 authors = ["Your Name"]
-description = "Coins on the sidebar that survive restarts, and an event boss bar."
+description = "Coins on the sidebar and an event boss bar."
 publish = false
 
 [lib]

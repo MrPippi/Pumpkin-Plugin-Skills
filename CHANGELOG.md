@@ -3,10 +3,81 @@
 Notable changes to the skills and their verification. Versions of the skill collection are the
 `version` of `skills/skills-registry.yml`.
 
-## Unreleased
+## 0.11.0 - 2026-12-29
+
+### Added
+
+- `pumpkin-mobs-ai`: spawning mobs and steering them from a repeating task, with a pet that follows,
+  waits when clicked and is found again after a restart. It says what the server accepts and does
+  not run: an `AiGoal` of a plugin is never called, five built-in goals are ignored, goals are gone
+  after a restart, and one right click arrives as two events. Template `my-mobs`.
+- The Java test client can print the mobs it sees, click and hit them. Fixture `mob-probe`.
+- Scenarios: 25 server, 141 Java player, 16 Bedrock player.
 
 ### Changed
 
+- The Linux binary of the pinned server needs glibc 2.43 (Ubuntu 26.04) and does not start on
+  Ubuntu 24.04. The READMEs and `pumpkin-project-setup` say so.
+- All server and Java player scenarios also pass on Linux x64 (Ubuntu 26.04 in WSL). The Bedrock
+  scenarios were run on Windows x64 only.
+
+### Fixed
+
+- `pumpkin-player-state` said that a player is still in the old world right after a teleport into
+  another one. The server runs that teleport next to the handler, so the old world, the new world,
+  and the new world with the old position can all be read there. The advice is unchanged: do not
+  read it back. The two scenarios that expected the old world accept both.
+
+## 0.10.0 - 2026-12-29
+
+### Added
+
+- `pumpkin-recipes`: shaped and shapeless crafting recipes, tags as ingredients, and a recipe for
+  permitted players only. It says what the server accepts and then ignores: cooking recipes of
+  plugins have no effect, the result loses its custom name, a pattern is not matched mirrored, and
+  `CraftItemEvent.recipe_id` names the item made, not the recipe. Template `my-recipes`.
+- The Java test client can craft in the player's grid and at a table and use a furnace, and prints
+  the recipe book it is sent. Fixture `recipe-probe`.
+- Scenarios: 23 server, 113 Java player, 15 Bedrock player.
+
+### Changed
+
+- `pumpkin-project-setup`: every message in the table of load failures was reproduced on the server.
+  A plugin name with a colon is refused with another text than the table said.
+- The checks report a plugin that the server refuses with `Loader error` (a reserved name).
+
+## 0.9.0 - 2026-12-29
+
+### Added
+
+- `pumpkin-particles-sounds`: sounds for one player or everyone nearby, stopping sounds, particles,
+  and coloured dust, which the plain particle call silently drops and the raw call needs 8 bytes of
+  extra data for. A Bedrock player is sent none of it. Template `my-effects` with `/fx`.
+- The Java test client prints the sound and particle packets it is sent; the Bedrock client would
+  print them, and the server never sent one. `state-probe` has an `fx` group.
+- Scenarios: 21 server, 89 Java player, 15 Bedrock player.
+
+## 0.8.0 - 2026-12-29
+
+### Changed
+
+- Pinned server release: Pumpkin `0.3.1+26.4.1-26.70` (Minecraft 26.4.1). The plugin API crate is
+  unchanged: no newer `pumpkin-plugin-api` is published, so the templates still build against
+  `=0.3.0`. All templates were compiled, loaded and played again on the new release (Windows x64;
+  Linux not run).
+- `pumpkin-scoreboard-display`: the server now keeps the scoreboard across restarts (objectives,
+  display slots, scores, teams with their members), and `update_team` keeps the members. The
+  template no longer saves a second copy of the score on the player; it gives a starting score only
+  to a player who has none, because a score written on every join replaces the kept one. The
+  pitfalls and the example about an empty scoreboard after a restart are replaced accordingly.
+- `pumpkin-scoreboard-display`: a Bedrock player who is online is no longer sent a sidebar by
+  `add_objective`; `set_display_slot` sends it together with the score.
+- `pumpkin-menu-gui`, `pumpkin-events`: inside spawn protection the server now refuses a
+  non-operator who opens a chest.
+- The Java test client uses azalea from one commit of its main branch: no crates.io release speaks
+  the protocol of Minecraft 26.4.1.
+- Evaluation: the reference solution of `coins-sidebar` follows the new template. The published
+  results were measured on the previous release and were not repeated.
 - The READMEs lead with the evidence: skill count, scenarios run on a real server and the
   evaluation result, then the one-line install and what the numbers do and do not show. The
   verification layers are drawn as a diagram; the agent workflow, repository structure and

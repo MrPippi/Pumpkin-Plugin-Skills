@@ -37,7 +37,7 @@ impl Plugin for MyDisplay {
     }
 
     async fn on_load(&self, context: Context) -> Result<()> {
-        // The scoreboard is empty after every server start: build it again here.
+        // The server keeps the scoreboard across restarts: this creates the objective on the first start.
         coins::prepare(&context.get_server())?;
 
         context.register_permission(&Permission {

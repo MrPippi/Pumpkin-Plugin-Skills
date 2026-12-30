@@ -6,14 +6,15 @@ use azalea::{
 };
 
 use crate::{
-    menu_ops,
+    craft,
+    menu_ops, mobs,
     steps::{
         Outcome, block_at, expect_item, expect_owned, fail, open_block, own_slot_with, own_slots, run_command, screen, wait_closed,
         wait_for_block, wait_for_chest, wait_for_screen, wait_owned, wait_until_still,
     },
 };
 
-pub const NAMES: &[&str] = &["join", "chat", "inventory", "column", "state", "mine", "chest", "chest-after-menu", "buy", "poor", "pages", "steal", "stale", "take-unsafe", "menu-op", "drag-carried", "buy-and-count", "probe-drag", "offhand", "leave"];
+pub const NAMES: &[&str] = &["join", "chat", "inventory", "column", "state", "mine", "chest", "chest-after-menu", "buy", "poor", "pages", "steal", "stale", "take-unsafe", "menu-op", "drag-carried", "buy-and-count", "probe-drag", "offhand", "leave", "craft", "craft-table", "smelt", "mobs"];
 
 const MENU_SLOTS: usize = 27;
 const FIRST_OFFER: usize = 0;
@@ -81,7 +82,7 @@ pub async fn run(bot: &Client, scenario: &str, lines: &[String]) -> Outcome<()> 
         "chest" => chest(bot).await,
         "chest-after-menu" => {
             let shop = run_command(bot, "shop", 0).await?;
-            shop.close();
+            shop.send_close();
             wait_closed(bot).await?;
             chest(bot).await
         }
@@ -96,6 +97,10 @@ pub async fn run(bot: &Client, scenario: &str, lines: &[String]) -> Outcome<()> 
         "buy-and-count" => menu_ops::buy_and_count(bot, lines).await,
         "probe-drag" => menu_ops::probe_drag(bot, lines).await,
         "offhand" => menu_ops::offhand(bot, lines).await,
+        "craft" => craft::craft(bot, lines).await,
+        "craft-table" => craft::craft_table(bot, lines).await,
+        "smelt" => craft::smelt(bot, lines).await,
+        "mobs" => mobs::mobs(bot, lines).await,
         // `leave open`: disconnect with the menu open. `leave chest`: the same player uses a chest.
         "leave" => match lines.first().map(String::as_str) {
             Some("open") => {
@@ -109,7 +114,7 @@ pub async fn run(bot: &Client, scenario: &str, lines: &[String]) -> Outcome<()> 
     }
 }
 
-async fn say(bot: &Client, lines: &[String]) -> Outcome<()> {
+pub async fn say(bot: &Client, lines: &[String]) -> Outcome<()> {
     for line in lines {
         // `~40` waits 40 ticks without saying anything
         match line.strip_prefix('~').map(str::parse::<usize>) {
@@ -147,7 +152,7 @@ async fn chest(bot: &Client) -> Outcome<()> {
     bot.wait_ticks(5).await;
     opened.left_click(5usize);
     bot.wait_ticks(10).await;
-    opened.close();
+    opened.send_close();
     wait_closed(bot).await?;
     bot.wait_ticks(10).await;
     // What the server sends on reopening is what it stored, not what this client predicted
@@ -232,7 +237,7 @@ async fn steal(bot: &Client) -> Outcome<()> {
     }
     expect_item(&confirm, SUBJECT, Some(ItemKind::Bread))?;
     expect_item(&confirm, 0, None)?;
-    confirm.close();
+    confirm.send_close();
     wait_closed(bot).await?;
     bot.wait_ticks(20).await;
     expect_owned(bot, ItemKind::Bread, 0)?;
@@ -276,7 +281,7 @@ async fn take_unsafe(bot: &Client) -> Outcome<()> {
     bot.wait_ticks(3).await;
     menu.left_click(MENU_SLOTS + 1);
     bot.wait_ticks(10).await;
-    menu.close();
+    menu.send_close();
     wait_closed(bot).await?;
     bot.wait_ticks(20).await;
     let taken = crate::steps::owned(bot, ItemKind::Diamond)?;

@@ -52,6 +52,16 @@ test('expectations and server health are checked', () => {
   }
 });
 
+test('a plugin with a reserved name is a failure, though it is logged differently', () => {
+  const output = GOOD.replace(/^/, 'ERROR Loader error: Runtime error: Plugin "pumpkin": name pumpkin is reserved by the server\n');
+  assert.deepEqual(kinds(runProblems(run(output))), ['plugin-failure']);
+});
+
+test('what the server says about commands when it unloads a plugin is no failure', () => {
+  const output = `${GOOD}\nWARN Plugin my-plugin: Loader error: Commands of the plugin stay in the command tree, its library stays loaded until restart`;
+  assert.deepEqual(runProblems(run(output)), []);
+});
+
 test('a negative control passes only when the failure is detected', () => {
   const expect = { verdict: 'fail', plugins: [], problems: ['Failed to load plugin from .*broken\\.wasm'] };
   const detected = judge(run(BROKEN), expect);

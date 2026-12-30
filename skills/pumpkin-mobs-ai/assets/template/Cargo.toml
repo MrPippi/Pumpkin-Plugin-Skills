@@ -1,0 +1,15 @@
+[package]
+name = "my-mobs"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.97"
+authors = ["Your Name"]
+description = "A pet that follows its owner, waits when told to, and is still there after a restart."
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+pumpkin-plugin-api = "=0.3.0"
+tracing = { version = "0.1.44", default-features = false, features = ["std"] }

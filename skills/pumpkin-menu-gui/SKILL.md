@@ -35,7 +35,7 @@ an API listing: most of the rules below cannot be seen from the type signatures.
 
 | Item | Value |
 |---|---|
-| Server | Pumpkin 0.3.0 (release `0.3.0+26.4-26.70`) |
+| Server | Pumpkin 0.3.1 (release `0.3.1+26.4.1-26.70`) |
 | API crate | `pumpkin-plugin-api = "=0.3.0"` (MIT OR Apache-2.0) |
 | Compilation target | `wasm32-wasip3` |
 | Toolchain | Rust 1.97 or newer, stable channel |
@@ -50,7 +50,7 @@ an API listing: most of the rules below cannot be seen from the type signatures.
 
 ## What the server does
 
-Read from the 0.3.0 server and confirmed with a test client unless marked.
+Read from the 0.3.1 server and confirmed with a test client unless marked.
 
 | Behaviour | Consequence |
 |---|---|
@@ -63,6 +63,7 @@ Read from the 0.3.0 server and confirmed with a test client unless marked.
 | Mouse buttons and keys all arrive at the click handler. Measured `click_type` values: `Left`, `Right`, `ShiftLeft`, `ShiftRight`, `Middle`, `Drop`, `ControlDrop`, `NumberKey`; the off hand key is `NumberKey` with `hotbar_button` 40. | A button that spends or grants acts on `Left` and `Right` only. Cancel the others like any click. |
 | A drag arrives as click events too: the start on slot -999, then each slot it crosses as `Right` (for a left and a right drag), with the dragged stack in `cursor`. A drag across the confirm button bought the offer when only `click_type` was checked. On an ordinary click `cursor` holds air with count 0, not `None`. | Do not spend while `cursor` holds a count above 0. |
 | `InventoryDragEvent` did not arrive while the click handler cancelled those clicks; in a temporary variant that did not cancel them it arrived. | Do not rely on the drag handler for buttons; keep it as a second safeguard. |
+| Inside spawn protection (default radius 16) a player who is not an operator cannot open a chest: the server answers `<name> is under spawn protection` in the chat. A menu opened with `open_gui` is not affected. | When testing that the plugin leaves ordinary chests alone, place the chest away from spawn or set `spawn_protection = 0` at the top of `pumpkin.toml`. |
 | Disconnecting with a menu open fires `InventoryCloseEvent` before the player leaves. | The close handler already removes the record; the `PlayerLeaveEvent` handler is a second safeguard. |
 | A click sent for the previous menu still fires the event, with `clicked_item` empty; the server then drops it. | Never act on the slot number alone. Act only when the clicked item is the one the current menu put in that slot. |
 | Only a handler registered as blocking can change an event; `set` fails otherwise. | Register click and drag handlers with `blocking = true`. |

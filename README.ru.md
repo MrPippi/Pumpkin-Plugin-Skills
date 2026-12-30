@@ -4,9 +4,9 @@
 
 **Agent Skills для плагинов [Pumpkin](https://github.com/Pumpkin-MC/Pumpkin): каждый шаблон скомпилирован, загружен и проверен в игре до того, как попал к вам**
 
-[![Pumpkin 0.3.0](https://img.shields.io/badge/Pumpkin-0.3.0-e67e22)](https://github.com/Pumpkin-MC/Pumpkin)
+[![Pumpkin 0.3.1](https://img.shields.io/badge/Pumpkin-0.3.1-e67e22)](https://github.com/Pumpkin-MC/Pumpkin)
 [![Rust 1.97+](https://img.shields.io/badge/Rust-1.97%2B-orange)](https://www.rust-lang.org)
-[![Skills](https://img.shields.io/badge/skills-10-blue)](#каталог-навыков)
+[![Skills](https://img.shields.io/badge/skills-13-blue)](#каталог-навыков)
 [![Agent Skills](https://img.shields.io/badge/format-Agent%20Skills-8a63d2)](https://agentskills.io)
 [![Skills compile](https://github.com/MrPippi/Pumpkin-Plugin-Skills/actions/workflows/skills-compile.yml/badge.svg)](https://github.com/MrPippi/Pumpkin-Plugin-Skills/actions/workflows/skills-compile.yml)
 [![Skills runtime](https://github.com/MrPippi/Pumpkin-Plugin-Skills/actions/workflows/skills-runtime.yml/badge.svg)](https://github.com/MrPippi/Pumpkin-Plugin-Skills/actions/workflows/skills-runtime.yml)
@@ -16,8 +16,8 @@
 
 <table>
 <tr>
-<td align="center"><h3>10</h3>навыков, у каждого<br>полный проект Cargo</td>
-<td align="center"><h3>119</h3>сценариев на настоящем сервере<br>20 серверных · 85 с игроком Java · 14 с игроком Bedrock</td>
+<td align="center"><h3>13</h3>навыков, у каждого<br>полный проект Cargo</td>
+<td align="center"><h3>182</h3>сценариев на настоящем сервере<br>25 серверных · 141 с игроком Java · 16 с игроком Bedrock</td>
 <td align="center"><h3>21/21 vs 12/21</h3>проектов загружено сервером,<br>с навыками и без них</td>
 </tr>
 </table>
@@ -31,7 +31,7 @@ npx skills add MrPippi/Pumpkin-Plugin-Skills
 Затем попросите свой ИИ-инструмент для программирования обычными словами: *«Добавь команду /shop, открывающую меню-сундук, из которого ничего нельзя забрать».*
 
 > [!NOTE]
-> **Неофициальный проект.** Не связан с проектом Pumpkin, Mojang или Microsoft и не одобрен ими. Pumpkin находится на ранней стадии разработки, и API плагинов меняется от релиза к релизу, поэтому навыки закреплены за одним релизом: Pumpkin 0.3.0. Количество сценариев указано для v0.7.0.
+> **Неофициальный проект.** Не связан с проектом Pumpkin, Mojang или Microsoft и не одобрен ими. Pumpkin находится на ранней стадии разработки, и API плагинов меняется от релиза к релизу, поэтому навыки закреплены за одним релизом: Pumpkin 0.3.1. Количество сценариев указано для v0.11.0.
 
 ## Что означают эти цифры
 
@@ -43,7 +43,7 @@ Pumpkin — это сервер Minecraft, написанный на Rust; ег�
 
 ## Каталог навыков
 
-10 навыков, все скомпилированы под `wasm32-wasip3` и запущены на Pumpkin 0.3.0. Машиночитаемый указатель — [`skills/skills-registry.yml`](skills/skills-registry.yml).
+13 навыков, все скомпилированы под `wasm32-wasip3` и запущены на Pumpkin 0.3.1. Машиночитаемый указатель — [`skills/skills-registry.yml`](skills/skills-registry.yml).
 
 | Категория | Навык | Что делает |
 |----------|-------|--------------|
@@ -55,8 +55,11 @@ Pumpkin — это сервер Minecraft, написанный на Rust; ег�
 | Хранение | [`pumpkin-data-storage`](skills/pumpkin-data-storage/SKILL.md) | Данные, переживающие перезапуск: файлы в папке данных плагина, разрешение на файлы и его одобрение, значения, хранящиеся на игроках |
 | Предметы | [`pumpkin-items`](skills/pumpkin-items/SKILL.md) | Создание, выдача, распознавание и изъятие предметов: помеченные пользовательские предметы, подсчёт и удаление, полный инвентарь |
 | Мир | [`pumpkin-world-blocks`](skills/pumpkin-world-blocks/SKILL.md) | Чтение, установка и удаление блоков так, чтобы сервер и игроки видели одно и то же: позиции, флаги обновления, обратное чтение |
-| Отображение | [`pumpkin-scoreboard-display`](skills/pumpkin-scoreboard-display/SKILL.md) | Боковой скорборд, восстанавливаемый после перезапусков, заголовок, action bar и боссбар, который не исчезает и появляется у вошедших позже |
+| Отображение | [`pumpkin-scoreboard-display`](skills/pumpkin-scoreboard-display/SKILL.md) | Боковой скорборд, очки которого не обнуляются при повторном входе и после перезапуска, заголовок, action bar и боссбар, который не исчезает и появляется у вошедших позже |
 | Игрок | [`pumpkin-player-state`](skills/pumpkin-player-state/SKILL.md) | Телепортация (сохранённая позиция помнит свой мир), здоровье и голод, игровой режим, опыт и эффекты |
+| Эффекты | [`pumpkin-particles-sounds`](skills/pumpkin-particles-sounds/SKILL.md) | Звуки и частицы для одного игрока или для всех поблизости, остановка звуков и цветная пыль, которой нужны собранные вручную дополнительные данные |
+| Рецепты | [`pumpkin-recipes`](skills/pumpkin-recipes/SKILL.md) | Рецепты крафта с формой и без, теги как ингредиенты, рецепт только для игроков с правом и то, что сервер принимает, но игнорирует |
+| Мобы и ИИ | [`pumpkin-mobs-ai`](skills/pumpkin-mobs-ai/SKILL.md) | Создание мобов и управление ими, питомец, который остаётся после перезапуска, и какие цели ИИ сервер действительно выполняет |
 
 Каждый навык — это один `SKILL.md` с таблицей того, что сервер делает на самом деле, фрагментами его шаблона, чек-листом и записью о том, что было и что не было проверено. Он устанавливается отдельно и не требует ничего за пределами своей папки.
 
@@ -81,7 +84,7 @@ flowchart LR
 
 Проверка запуска не доверяет коду завершения: сервер Pumpkin, у которого не загрузился плагин, всё равно запускается и завершается с кодом 0. Некоторые сценарии — это отрицательные контроли, например намеренно повреждённый `.wasm`, о которых проверяющий обязан сообщить как о сбое.
 
-Скриптам нужен Node.js 22 или новее и не нужны npm-пакеты; они есть только у клиента Bedrock в [`verify/bedrock-client/`](verify/bedrock-client). Для компиляции нужен rustup с тулчейном stable и указанной выше целью. Проверка запуска работает на Linux x64 и Windows x64 — платформах, для которых `targets.json` закрепляет бинарный файл сервера. Первые три уровня запускаются в GitHub Actions при каждом изменении ([`skills-compile.yml`](.github/workflows/skills-compile.yml), [`skills-runtime.yml`](.github/workflows/skills-runtime.yml)). У уровня с игроком есть отдельный workflow ([`skills-client.yml`](.github/workflows/skills-client.yml)), который запускается еженедельно, по запросу и при изменении тестового клиента: сценарий с игроком время от времени падает сам по себе, поэтому он не блокирует каждое изменение. У уровня Bedrock точно так же есть [`skills-bedrock.yml`](.github/workflows/skills-bedrock.yml).
+Скриптам нужен Node.js 22 или новее и не нужны npm-пакеты; они есть только у клиента Bedrock в [`verify/bedrock-client/`](verify/bedrock-client). Для компиляции нужен rustup с тулчейном stable и указанной выше целью. Проверка запуска работает на Linux x64 и Windows x64 — платформах, для которых `targets.json` закрепляет бинарный файл сервера. На Linux закреплённому серверу нужна glibc 2.43 или новее (Ubuntu 26.04; на 24.04 он не запускается). Первые три уровня запускаются в GitHub Actions при каждом изменении ([`skills-compile.yml`](.github/workflows/skills-compile.yml), [`skills-runtime.yml`](.github/workflows/skills-runtime.yml)). У уровня с игроком есть отдельный workflow ([`skills-client.yml`](.github/workflows/skills-client.yml)), который запускается еженедельно, по запросу и при изменении тестового клиента: сценарий с игроком время от времени падает сам по себе, поэтому он не блокирует каждое изменение. У уровня Bedrock точно так же есть [`skills-bedrock.yml`](.github/workflows/skills-bedrock.yml).
 
 **Что не запускалось**, записано в конце каждого навыка, в таблице, отделяющей «сыграно тестовым клиентом» от `not run`. Ничего из описанного здесь не смотрели на настоящем игровом клиенте: проверки читают то, что отправляет сервер, а не то, что видно на экране.
 
@@ -160,7 +163,7 @@ cargo build --release
 
 | Компонент | Поддерживается |
 |------|-----------|
-| Сервер Pumpkin | Pumpkin 0.3.0 (релиз `0.3.0+26.4-26.70`) |
+| Сервер Pumpkin | Pumpkin 0.3.1 (релиз `0.3.1+26.4.1-26.70`) |
 | Крейт API плагинов | `pumpkin-plugin-api = "=0.3.0"` (MIT OR Apache-2.0) |
 | Цель компиляции | `wasm32-wasip3` |
 | Тулчейн | Rust 1.97 или новее (stable) |
@@ -187,7 +190,7 @@ cargo build --release
 ```text
 Pumpkin-Plugin-Skills/
 ├── skills/                       # Навыки; единственная копия
-│   ├── skills-registry.yml       # Указатель всех 10 навыков
+│   ├── skills-registry.yml       # Указатель всех 13 навыков
 │   └── <skill-id>/
 │       ├── SKILL.md
 │       ├── examples.md           # Минимум две ситуации

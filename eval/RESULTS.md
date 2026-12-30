@@ -5,6 +5,10 @@
 Two runs of 36 sessions each (6 tasks, 2 conditions, 3 repeats, Sonnet, Windows x64, Claude Code
 2.1.358, Pumpkin 0.3.0+26.4-26.70). No run was excluded.
 
+The tasks have since moved to the next Pumpkin release, where the server keeps the scoreboard
+across restarts; the reference solution of `coins-sidebar` changed with it. The runs below were not
+repeated on that release.
+
 | | With skills | Without skills |
 |---|---|---|
 | Run 1: the prompt names the server release only | 18/18 | 6/18 |
@@ -95,7 +99,7 @@ checks of its task and fails this one. The reference solution passes all of them
 |---|---|---|
 | `item-trade` | new | Item ids written with `minecraft:`; a ticket recognised by its name; the result of `remove_by_id` read as "removed" |
 | `block-marker` | new | A block name with `minecraft:` in a single-word argument; `as i32` at negative coordinates; trusting `true` from `set_block_by_name` above the build height; a block set without telling the clients |
-| `coins-sidebar` | new | Scores kept only on the scoreboard, which is empty after a restart; a boss bar given to a returning player with `add_player` alone |
+| `coins-sidebar` | new | A starting score written on every join, which replaces the score the server kept over the restart; a boss bar given to a returning player with `add_player` alone (this second one was last run on the previous release) |
 | `home-and-heal` | new | A home saved without its world (set in the nether, used from the overworld); full health written as 20 |
 | `points-command` | prompt extended | A refusal returned as a command error, which the server prefixes; a selector that matches nobody treated as a success |
 | `countdown` | checks added, prompt unchanged | The repeating task not cancelled on `stop` (double pace afterwards); the players collected once at the start |

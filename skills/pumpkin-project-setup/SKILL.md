@@ -30,7 +30,7 @@ previous release does not compile.
 
 | Item | Value |
 |---|---|
-| Server | Pumpkin 0.3.0 (release `0.3.0+26.4-26.70`) |
+| Server | Pumpkin 0.3.1 (release `0.3.1+26.4.1-26.70`) |
 | API crate | `pumpkin-plugin-api = "=0.3.0"` (MIT OR Apache-2.0) |
 | Compilation target | `wasm32-wasip3` |
 | Toolchain | Rust 1.97 or newer, stable channel |
@@ -167,20 +167,20 @@ does not stop the load. The log can contain ANSI colour codes; strip them before
 
 ## Load failures
 
-Messages are from the pinned server release. Rows marked "not run" come from reading the server source
-and were not reproduced; the others were seen on a real server.
+Every message was seen on the pinned server release.
 
 | Log line or symptom | Cause | Fix |
 |---|---|---|
 | `Failed to load plugin from "./plugins/x.wasm": ...` and the plugin is missing from `plugins` | The file is not a loadable plugin; the text after the colon says why (next rows). | See the matching row. |
 | `... Failed to load plugin as component: magic header not detected ...` | The file is not WebAssembly at all: truncated or corrupted copy, or another file renamed to `.wasm`. | Rebuild with the target above and copy the file from `target/wasm32-wasip3/release/`. |
 | `... Plugin is built against an unsupported version of the API: 0.1.0` (or another number) | Built with a `pumpkin-plugin-api` release this server does not accept. A 0.2.x build reports `0.1.0`: the number is the interface version, not the crate version. | Set the dependency to the version in the table above, fix the code (next section), rebuild. |
-| `... Could not identify the plugin API version (does not export pumpkin:plugin/metadata?)` (not run) | `register_plugin!` is missing, or the crate is not a `cdylib`. | Add the macro call and `crate-type = ["cdylib"]`. |
-| `... built against a different iteration of the API` (not run) | Imports do not match the server, for example a canary server with a release API crate. | Use the server release that matches the API crate. |
+| `... Could not identify the plugin API version (does not export pumpkin:plugin/metadata?)` | `register_plugin!` is missing, or the crate is not a `cdylib`. | Add the macro call and `crate-type = ["cdylib"]`. |
+| `... Plugin was built against a different iteration of the API: component imports instance ..., but a matching implementation was not found in the linker` | The plugin imports something this server does not have, for example a canary server with a release API crate. | Use the server release that matches the API crate. |
 | `Failed to initialize plugin <name>: Initialization failed: <text>` | `on_load` returned `Err(<text>)`. `on_unload` has already run when this line appears. | Fix the cause; the text is the plugin's own error. |
 | `No interactive console to confirm permissions for plugin "<name>"; pre-approve them ...` followed by `Permission denied for plugin "<name>", skipping loading.` (both are `WARN`, not `ERROR`) | `permissions` is not empty and the server has no terminal to ask on (service, container, CI), or the pre-approval does not name the permission exactly. | Pre-approve in `pumpkin.toml`, see below. |
-| `Plugin "<name>": name <name> is reserved by the server` or `... contains ':'` (not run) | Invalid plugin name. | Rename the package. |
-| A second file is skipped with `another file declares the name` (not run) | Two files in `plugins/` declare the same name, usually an old build under another file name. | Delete the old file. |
+| `Loader error: Runtime error: Plugin "<name>": name <name> is reserved by the server`, or `... Invalid plugin name "<name>": only ASCII letters, digits, '_' and '-' are allowed (max 64)` | The name is `pumpkin` or `minecraft`, or has a character such as `:` in it. | Rename the package. |
+| `Skipping plugin "...": another file declares the name "<name>"` (`WARN`) | Two files in `plugins/` declare the same name, usually an old build under another file name. | Delete the old file. |
+| The server itself ends at once on Linux: ``version `GLIBC_2.43' not found`` | The release binary needs glibc 2.43 or newer, as in Ubuntu 26.04. Ubuntu 24.04 has 2.39. It has nothing to do with the plugin. | Run the server on a newer distribution or in a container with one. |
 | No log line about the plugin at all | The file is not directly in `plugins/` of the server's working directory, does not end in `.wasm`, or `[plugins] enabled = false`. | Move the file; check `pumpkin.toml`. |
 | No `.wasm` in `target/` | Missing `cdylib`, or the build did not use the WebAssembly target (look for the file under `target/release/` instead). | Restore both template settings. |
 | `error[E0463]: can't find crate for std` | The target is not installed for the active toolchain. | `rustup target add wasm32-wasip3` |

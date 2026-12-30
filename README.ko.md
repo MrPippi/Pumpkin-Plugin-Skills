@@ -4,9 +4,9 @@
 
 **[Pumpkin](https://github.com/Pumpkin-MC/Pumpkin) 플러그인용 Agent Skills. 모든 템플릿은 제공되기 전에 컴파일하고, 서버에 로드하고, 직접 플레이해 보았습니다**
 
-[![Pumpkin 0.3.0](https://img.shields.io/badge/Pumpkin-0.3.0-e67e22)](https://github.com/Pumpkin-MC/Pumpkin)
+[![Pumpkin 0.3.1](https://img.shields.io/badge/Pumpkin-0.3.1-e67e22)](https://github.com/Pumpkin-MC/Pumpkin)
 [![Rust 1.97+](https://img.shields.io/badge/Rust-1.97%2B-orange)](https://www.rust-lang.org)
-[![Skills](https://img.shields.io/badge/skills-10-blue)](#스킬-목록)
+[![Skills](https://img.shields.io/badge/skills-13-blue)](#스킬-목록)
 [![Agent Skills](https://img.shields.io/badge/format-Agent%20Skills-8a63d2)](https://agentskills.io)
 [![Skills compile](https://github.com/MrPippi/Pumpkin-Plugin-Skills/actions/workflows/skills-compile.yml/badge.svg)](https://github.com/MrPippi/Pumpkin-Plugin-Skills/actions/workflows/skills-compile.yml)
 [![Skills runtime](https://github.com/MrPippi/Pumpkin-Plugin-Skills/actions/workflows/skills-runtime.yml/badge.svg)](https://github.com/MrPippi/Pumpkin-Plugin-Skills/actions/workflows/skills-runtime.yml)
@@ -16,8 +16,8 @@
 
 <table>
 <tr>
-<td align="center"><h3>10</h3>개의 스킬, 각각<br>완전한 Cargo 프로젝트 포함</td>
-<td align="center"><h3>119</h3>개의 실제 서버 시나리오<br>서버 20 · Java 플레이어 85 · Bedrock 플레이어 14</td>
+<td align="center"><h3>13</h3>개의 스킬, 각각<br>완전한 Cargo 프로젝트 포함</td>
+<td align="center"><h3>182</h3>개의 실제 서버 시나리오<br>서버 25 · Java 플레이어 141 · Bedrock 플레이어 16</td>
 <td align="center"><h3>21/21 대 12/21</h3>서버가 로드한 프로젝트,<br>스킬을 쓴 경우와 쓰지 않은 경우</td>
 </tr>
 </table>
@@ -31,7 +31,7 @@ npx skills add MrPippi/Pumpkin-Plugin-Skills
 그런 다음 AI 코딩 도구에 평소 말로 요청하면 됩니다. *"아무것도 꺼낼 수 없는 상자 메뉴를 여는 /shop 명령어를 추가해 줘."*
 
 > [!NOTE]
-> **비공식 프로젝트입니다.** Pumpkin 프로젝트, Mojang, Microsoft와 제휴 관계가 없으며 이들의 보증을 받지 않았습니다. Pumpkin은 초기 개발 단계이고 플러그인 API가 릴리스마다 바뀌므로, 스킬은 하나의 릴리스인 Pumpkin 0.3.0에 고정되어 있습니다. 시나리오 수는 v0.7.0 기준입니다.
+> **비공식 프로젝트입니다.** Pumpkin 프로젝트, Mojang, Microsoft와 제휴 관계가 없으며 이들의 보증을 받지 않았습니다. Pumpkin은 초기 개발 단계이고 플러그인 API가 릴리스마다 바뀌므로, 스킬은 하나의 릴리스인 Pumpkin 0.3.1에 고정되어 있습니다. 시나리오 수는 v0.11.0 기준입니다.
 
 ## 수치의 의미
 
@@ -43,7 +43,7 @@ Pumpkin은 Rust로 작성된 Minecraft 서버이며, 플러그인은 WebAssembly
 
 ## 스킬 목록
 
-10개의 스킬은 모두 `wasm32-wasip3`용으로 컴파일하고 Pumpkin 0.3.0에서 실행했습니다. 기계가 읽을 수 있는 색인은 [`skills/skills-registry.yml`](skills/skills-registry.yml)입니다.
+13개의 스킬은 모두 `wasm32-wasip3`용으로 컴파일하고 Pumpkin 0.3.1에서 실행했습니다. 기계가 읽을 수 있는 색인은 [`skills/skills-registry.yml`](skills/skills-registry.yml)입니다.
 
 | 분류 | 스킬 | 기능 |
 |----------|-------|--------------|
@@ -55,8 +55,11 @@ Pumpkin은 Rust로 작성된 Minecraft 서버이며, 플러그인은 WebAssembly
 | 저장소 | [`pumpkin-data-storage`](skills/pumpkin-data-storage/SKILL.md) | 재시작 후에도 유지되는 데이터: 플러그인 데이터 폴더의 파일, 파일 권한과 그 승인, 플레이어에 보관하는 값 |
 | 아이템 | [`pumpkin-items`](skills/pumpkin-items/SKILL.md) | 아이템 생성, 지급, 식별, 회수: 표식을 붙인 커스텀 아이템, 개수 세기와 제거, 가득 찬 인벤토리 |
 | 월드 | [`pumpkin-world-blocks`](skills/pumpkin-world-blocks/SKILL.md) | 서버와 플레이어가 일치하도록 블록 읽기, 배치, 제거: 좌표, 업데이트 플래그, 다시 읽어 확인하기 |
-| 화면 표시 | [`pumpkin-scoreboard-display`](skills/pumpkin-scoreboard-display/SKILL.md) | 재시작 후 복원되는 사이드바 스코어보드, 타이틀, 액션 바, 계속 유지되고 나중에 접속한 플레이어에게도 보이는 보스 바 |
+| 화면 표시 | [`pumpkin-scoreboard-display`](skills/pumpkin-scoreboard-display/SKILL.md) | 재접속이나 재시작 후에도 점수가 초기화되지 않는 사이드바 스코어보드, 타이틀, 액션 바, 계속 유지되고 나중에 접속한 플레이어에게도 보이는 보스 바 |
 | 플레이어 | [`pumpkin-player-state`](skills/pumpkin-player-state/SKILL.md) | 텔레포트(저장한 위치는 월드를 함께 보존), 체력과 허기, 게임 모드, 경험치와 효과 |
+| 이펙트 | [`pumpkin-particles-sounds`](skills/pumpkin-particles-sounds/SKILL.md) | 한 플레이어 또는 주변 모두를 위한 사운드와 파티클, 사운드 중지, 추가 데이터를 직접 만들어야 하는 색이 있는 더스트 |
+| 레시피 | [`pumpkin-recipes`](skills/pumpkin-recipes/SKILL.md) | 형태가 있는 조합법과 없는 조합법, 태그를 재료로 사용, 권한이 있는 플레이어만 쓰는 조합법, 서버가 받아들이지만 무시하는 경우 |
+| 몹과 AI | [`pumpkin-mobs-ai`](skills/pumpkin-mobs-ai/SKILL.md) | 몹 소환과 조종, 재시작 후에도 남아 있는 펫, 서버가 실제로 실행하는 AI 목표 |
 
 각 스킬은 하나의 `SKILL.md`로, 서버의 실제 동작을 정리한 표, 템플릿 발췌, 체크리스트, 검증한 것과 검증하지 않은 것의 기록을 담고 있습니다. 단독으로 설치할 수 있으며 자기 폴더 밖의 것은 필요하지 않습니다.
 
@@ -81,7 +84,7 @@ flowchart LR
 
 런타임 검사는 종료 코드를 신뢰하지 않습니다. Pumpkin 서버는 플러그인 로드에 실패해도 그대로 시작하고 0으로 종료하기 때문입니다. 일부 시나리오는 일부러 손상시킨 `.wasm`과 같은 음성 대조군이며, 검사기는 이를 실패로 보고해야 합니다.
 
-스크립트에는 Node.js 22 이상이 필요하고 npm 패키지는 필요하지 않습니다. [`verify/bedrock-client/`](verify/bedrock-client)의 Bedrock 클라이언트만 패키지를 사용합니다. 컴파일에는 stable 툴체인과 위의 타깃을 갖춘 rustup이 필요합니다. 런타임 검사는 `targets.json`이 서버 바이너리를 고정해 둔 플랫폼인 Linux x64와 Windows x64에서 실행됩니다. 처음 세 단계는 변경이 있을 때마다 GitHub Actions에서 실행됩니다([`skills-compile.yml`](.github/workflows/skills-compile.yml), [`skills-runtime.yml`](.github/workflows/skills-runtime.yml)). 플레이어 단계는 별도의 워크플로([`skills-client.yml`](.github/workflows/skills-client.yml))가 있으며 매주, 요청 시, 테스트 클라이언트가 변경될 때 실행됩니다. 플레이어가 들어가는 시나리오는 가끔 저절로 실패하므로 모든 변경의 통과 조건으로 두지 않습니다. Bedrock 단계에도 마찬가지로 [`skills-bedrock.yml`](.github/workflows/skills-bedrock.yml)이 있습니다.
+스크립트에는 Node.js 22 이상이 필요하고 npm 패키지는 필요하지 않습니다. [`verify/bedrock-client/`](verify/bedrock-client)의 Bedrock 클라이언트만 패키지를 사용합니다. 컴파일에는 stable 툴체인과 위의 타깃을 갖춘 rustup이 필요합니다. 런타임 검사는 `targets.json`이 서버 바이너리를 고정해 둔 플랫폼인 Linux x64와 Windows x64에서 실행됩니다. Linux에서는 고정된 서버에 glibc 2.43 이상이 필요합니다(Ubuntu 26.04, 24.04에서는 시작되지 않음). 처음 세 단계는 변경이 있을 때마다 GitHub Actions에서 실행됩니다([`skills-compile.yml`](.github/workflows/skills-compile.yml), [`skills-runtime.yml`](.github/workflows/skills-runtime.yml)). 플레이어 단계는 별도의 워크플로([`skills-client.yml`](.github/workflows/skills-client.yml))가 있으며 매주, 요청 시, 테스트 클라이언트가 변경될 때 실행됩니다. 플레이어가 들어가는 시나리오는 가끔 저절로 실패하므로 모든 변경의 통과 조건으로 두지 않습니다. Bedrock 단계에도 마찬가지로 [`skills-bedrock.yml`](.github/workflows/skills-bedrock.yml)이 있습니다.
 
 **실행하지 않은 것**은 모든 스킬의 끝에, "테스트 클라이언트로 플레이함"과 `not run`을 구분한 표로 적혀 있습니다. 여기의 어떤 것도 실제 게임 클라이언트에서 눈으로 확인하지 않았습니다. 검사는 화면에 보이는 것이 아니라 서버가 보내는 것을 읽습니다.
 
@@ -160,7 +163,7 @@ cargo build --release
 
 | 항목 | 지원 범위 |
 |------|-----------|
-| Pumpkin 서버 | Pumpkin 0.3.0 (릴리스 `0.3.0+26.4-26.70`) |
+| Pumpkin 서버 | Pumpkin 0.3.1 (릴리스 `0.3.1+26.4.1-26.70`) |
 | 플러그인 API 크레이트 | `pumpkin-plugin-api = "=0.3.0"` (MIT OR Apache-2.0) |
 | 컴파일 타깃 | `wasm32-wasip3` |
 | 툴체인 | Rust 1.97 이상(stable) |
@@ -187,7 +190,7 @@ cargo build --release
 ```text
 Pumpkin-Plugin-Skills/
 ├── skills/                       # 스킬, 유일한 사본
-│   ├── skills-registry.yml       # 전체 10개 스킬의 색인
+│   ├── skills-registry.yml       # 전체 13개 스킬의 색인
 │   └── <skill-id>/
 │       ├── SKILL.md
 │       ├── examples.md           # 최소 두 가지 상황

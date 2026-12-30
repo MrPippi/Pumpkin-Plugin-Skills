@@ -41,19 +41,20 @@ written and read right after it were there (run in the overworld and the nether)
 
 ```rust,bad
 player.teleport((0.5, 100.0, 0.5), None, None, nether).await;
-let now = player.get_world().get_dimension(); // still the old dimension
+let now = player.get_world().get_dimension(); // the old dimension or the new one
 ```
 
-A teleport into another world is carried out a moment later. Use what you asked for: you know the
-world and the position you passed. If something must happen after the arrival, do it in a delayed
-task that looks the player up again by name.
+A teleport into another world runs on its own: when the call returns it may not have started, be
+half done, or be finished. Use what you asked for: you know the world and the position you passed.
+If something must happen after the arrival, do it in a delayed task that looks the player up again
+by name.
 
 The message of the template is sent without reading anything back:
 
 ```rust
         player.teleport(home.position, None, None, world).await;
-        // After a teleport into another world this handle still reports the old world and
-        // position for a moment: say where the player was sent, do not read it back.
+        // A teleport into another world may not be finished here: this handle can report the
+        // old or the new world. Say where the player was sent, do not read it back.
         sender.send_message(TextComponent::text("Welcome home."));
 ```
 

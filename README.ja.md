@@ -4,9 +4,9 @@
 
 **[Pumpkin](https://github.com/Pumpkin-MC/Pumpkin) プラグイン向けの Agent Skills です。すべてのテンプレートは、お手元に届く前にコンパイル、読み込み、プレイまで行っています**
 
-[![Pumpkin 0.3.0](https://img.shields.io/badge/Pumpkin-0.3.0-e67e22)](https://github.com/Pumpkin-MC/Pumpkin)
+[![Pumpkin 0.3.1](https://img.shields.io/badge/Pumpkin-0.3.1-e67e22)](https://github.com/Pumpkin-MC/Pumpkin)
 [![Rust 1.97+](https://img.shields.io/badge/Rust-1.97%2B-orange)](https://www.rust-lang.org)
-[![Skills](https://img.shields.io/badge/skills-10-blue)](#スキル一覧)
+[![Skills](https://img.shields.io/badge/skills-13-blue)](#スキル一覧)
 [![Agent Skills](https://img.shields.io/badge/format-Agent%20Skills-8a63d2)](https://agentskills.io)
 [![Skills compile](https://github.com/MrPippi/Pumpkin-Plugin-Skills/actions/workflows/skills-compile.yml/badge.svg)](https://github.com/MrPippi/Pumpkin-Plugin-Skills/actions/workflows/skills-compile.yml)
 [![Skills runtime](https://github.com/MrPippi/Pumpkin-Plugin-Skills/actions/workflows/skills-runtime.yml/badge.svg)](https://github.com/MrPippi/Pumpkin-Plugin-Skills/actions/workflows/skills-runtime.yml)
@@ -16,8 +16,8 @@
 
 <table>
 <tr>
-<td align="center"><h3>10</h3>スキル。それぞれに<br>完全な Cargo プロジェクト付き</td>
-<td align="center"><h3>119</h3>実際のサーバーで実行するシナリオ<br>サーバー 20 · Java プレイヤー 85 · Bedrock プレイヤー 14</td>
+<td align="center"><h3>13</h3>スキル。それぞれに<br>完全な Cargo プロジェクト付き</td>
+<td align="center"><h3>182</h3>実際のサーバーで実行するシナリオ<br>サーバー 25 · Java プレイヤー 141 · Bedrock プレイヤー 16</td>
 <td align="center"><h3>21/21 対 12/21</h3>サーバーが読み込めたプロジェクト数<br>(スキルあり / なし)</td>
 </tr>
 </table>
@@ -31,7 +31,7 @@ npx skills add MrPippi/Pumpkin-Plugin-Skills
 あとは、お使いの AI コーディングツールに普段の言葉で依頼してください。例:*"Add a /shop command that opens a chest menu where nothing can be taken out."*
 
 > [!NOTE]
-> **非公式です。** Pumpkin プロジェクト、Mojang、Microsoft とは提携関係になく、これらの承認も受けていません。Pumpkin は開発初期段階にあり、プラグイン API はリリースごとに変わるため、スキルは 1 つのリリース Pumpkin 0.3.0 に固定しています。シナリオ数は v0.7.0 時点のものです。
+> **非公式です。** Pumpkin プロジェクト、Mojang、Microsoft とは提携関係になく、これらの承認も受けていません。Pumpkin は開発初期段階にあり、プラグイン API はリリースごとに変わるため、スキルは 1 つのリリース Pumpkin 0.3.1 に固定しています。シナリオ数は v0.11.0 時点のものです。
 
 ## 数字の意味
 
@@ -43,7 +43,7 @@ Pumpkin は Rust で書かれた Minecraft サーバーで、そのプラグイ�
 
 ## スキル一覧
 
-全 10 スキル。いずれも `wasm32-wasip3` 向けにコンパイルし、Pumpkin 0.3.0 で実行しています。機械可読の索引は [`skills/skills-registry.yml`](skills/skills-registry.yml) です。
+全 13 スキル。いずれも `wasm32-wasip3` 向けにコンパイルし、Pumpkin 0.3.1 で実行しています。機械可読の索引は [`skills/skills-registry.yml`](skills/skills-registry.yml) です。
 
 | カテゴリ | スキル | 内容 |
 |----------|-------|--------------|
@@ -55,8 +55,11 @@ Pumpkin は Rust で書かれた Minecraft サーバーで、そのプラグイ�
 | ストレージ | [`pumpkin-data-storage`](skills/pumpkin-data-storage/SKILL.md) | 再起動後も残るデータ:プラグインのデータフォルダー内のファイル、ファイル権限とその承認、プレイヤーに保持する値 |
 | アイテム | [`pumpkin-items`](skills/pumpkin-items/SKILL.md) | アイテムの作成、付与、識別、回収:目印を付けたカスタムアイテム、個数の確認と削除、インベントリが満杯の場合 |
 | ワールド | [`pumpkin-world-blocks`](skills/pumpkin-world-blocks/SKILL.md) | サーバーとプレイヤーの認識が一致するブロックの読み取り、設置、削除:座標、更新フラグ、読み戻し |
-| 表示 | [`pumpkin-scoreboard-display`](skills/pumpkin-scoreboard-display/SKILL.md) | 再起動後に復元されるサイドバーのスコアボード、タイトル、アクションバー、表示され続けて後から参加した人にも届くボスバー |
+| 表示 | [`pumpkin-scoreboard-display`](skills/pumpkin-scoreboard-display/SKILL.md) | 再参加や再起動でスコアがリセットされないサイドバーのスコアボード、タイトル、アクションバー、表示され続けて後から参加した人にも届くボスバー |
 | プレイヤー | [`pumpkin-player-state`](skills/pumpkin-player-state/SKILL.md) | テレポート (保存した位置はワールドも保持します)、体力と空腹度、ゲームモード、経験値と効果 |
+| エフェクト | [`pumpkin-particles-sounds`](skills/pumpkin-particles-sounds/SKILL.md) | 1 人のプレイヤーまたは近くの全員に向けたサウンドとパーティクル、サウンドの停止、追加データを自分で組み立てる必要がある色付きダスト |
+| レシピ | [`pumpkin-recipes`](skills/pumpkin-recipes/SKILL.md) | 定形・不定形のクラフトレシピ、材料としてのタグ、権限のあるプレイヤー専用のレシピ、サーバーが受け付けても無視するもの |
+| モブと AI | [`pumpkin-mobs-ai`](skills/pumpkin-mobs-ai/SKILL.md) | モブの召喚と操作、再起動後も残るペット、サーバーが実際に実行する AI ゴール |
 
 各スキルは 1 つの `SKILL.md` で、サーバーの実際の挙動をまとめた表、テンプレートの抜粋、チェックリスト、検証したことと検証していないことの記録を含みます。単独でインストールでき、そのフォルダーの外にあるものは必要ありません。
 
@@ -81,7 +84,7 @@ flowchart LR
 
 実機チェックは終了コードを信用しません。プラグインの読み込みに失敗した Pumpkin サーバーも、起動はして終了コード 0 で終了するためです。一部のシナリオは対照群 (意図的に壊した `.wasm` など) で、チェッカーはこれを失敗として報告しなければなりません。
 
-スクリプトには Node.js 22 以降が必要で、npm パッケージは使いません。npm パッケージを持つのは [`verify/bedrock-client/`](verify/bedrock-client) の Bedrock クライアントだけです。コンパイルには、stable ツールチェーンと上記のターゲットを入れた rustup が必要です。実機チェックは、`targets.json` がサーバーバイナリを固定しているプラットフォームである Linux x64 と Windows x64 で動作します。最初の 3 レイヤーは、変更のたびに GitHub Actions で実行されます ([`skills-compile.yml`](.github/workflows/skills-compile.yml)、[`skills-runtime.yml`](.github/workflows/skills-runtime.yml))。プレイヤーのレイヤーには専用のワークフロー ([`skills-client.yml`](.github/workflows/skills-client.yml)) があり、毎週、手動実行時、テストクライアントの変更時に実行します。プレイヤーが参加するシナリオはときどき単独で失敗するため、すべての変更の通過条件にはしていません。Bedrock のレイヤーにも同様に [`skills-bedrock.yml`](.github/workflows/skills-bedrock.yml) があります。
+スクリプトには Node.js 22 以降が必要で、npm パッケージは使いません。npm パッケージを持つのは [`verify/bedrock-client/`](verify/bedrock-client) の Bedrock クライアントだけです。コンパイルには、stable ツールチェーンと上記のターゲットを入れた rustup が必要です。実機チェックは、`targets.json` がサーバーバイナリを固定しているプラットフォームである Linux x64 と Windows x64 で動作します。 Linux では、固定しているサーバーに glibc 2.43 以降が必要です (Ubuntu 26.04。24.04 では起動しません)。最初の 3 レイヤーは、変更のたびに GitHub Actions で実行されます ([`skills-compile.yml`](.github/workflows/skills-compile.yml)、[`skills-runtime.yml`](.github/workflows/skills-runtime.yml))。プレイヤーのレイヤーには専用のワークフロー ([`skills-client.yml`](.github/workflows/skills-client.yml)) があり、毎週、手動実行時、テストクライアントの変更時に実行します。プレイヤーが参加するシナリオはときどき単独で失敗するため、すべての変更の通過条件にはしていません。Bedrock のレイヤーにも同様に [`skills-bedrock.yml`](.github/workflows/skills-bedrock.yml) があります。
 
 **実行していない項目**は各スキルの末尾に、「テストクライアントでプレイ済み」と `not run` を分けた表で記載しています。実際のゲームクライアントで確認した項目はありません。チェックが読み取るのはサーバーが送る内容であり、画面の表示ではありません。
 
@@ -160,7 +163,7 @@ cargo build --release
 
 | 項目 | 対応 |
 |------|-----------|
-| Pumpkin サーバー | Pumpkin 0.3.0 (リリース `0.3.0+26.4-26.70`) |
+| Pumpkin サーバー | Pumpkin 0.3.1 (リリース `0.3.1+26.4.1-26.70`) |
 | プラグイン API クレート | `pumpkin-plugin-api = "=0.3.0"` (MIT OR Apache-2.0) |
 | コンパイルターゲット | `wasm32-wasip3` |
 | ツールチェーン | Rust 1.97 以降 (stable) |
@@ -187,7 +190,7 @@ cargo build --release
 ```text
 Pumpkin-Plugin-Skills/
 ├── skills/                       # スキル本体。コピーはこれだけ
-│   ├── skills-registry.yml       # 全 10 スキルの索引
+│   ├── skills-registry.yml       # 全 13 スキルの索引
 │   └── <skill-id>/
 │       ├── SKILL.md
 │       ├── examples.md           # 2 つ以上の状況

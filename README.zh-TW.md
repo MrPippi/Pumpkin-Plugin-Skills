@@ -4,9 +4,9 @@
 
 **給 [Pumpkin](https://github.com/Pumpkin-MC/Pumpkin) 插件用的 Agent Skills：每個範本在交到你手上之前，都編譯過、載入過、由測試玩家玩過**
 
-[![Pumpkin 0.3.0](https://img.shields.io/badge/Pumpkin-0.3.0-e67e22)](https://github.com/Pumpkin-MC/Pumpkin)
+[![Pumpkin 0.3.1](https://img.shields.io/badge/Pumpkin-0.3.1-e67e22)](https://github.com/Pumpkin-MC/Pumpkin)
 [![Rust 1.97+](https://img.shields.io/badge/Rust-1.97%2B-orange)](https://www.rust-lang.org)
-[![Skills](https://img.shields.io/badge/skills-10-blue)](#技能目錄)
+[![Skills](https://img.shields.io/badge/skills-13-blue)](#技能目錄)
 [![Agent Skills](https://img.shields.io/badge/format-Agent%20Skills-8a63d2)](https://agentskills.io)
 [![Skills compile](https://github.com/MrPippi/Pumpkin-Plugin-Skills/actions/workflows/skills-compile.yml/badge.svg)](https://github.com/MrPippi/Pumpkin-Plugin-Skills/actions/workflows/skills-compile.yml)
 [![Skills runtime](https://github.com/MrPippi/Pumpkin-Plugin-Skills/actions/workflows/skills-runtime.yml/badge.svg)](https://github.com/MrPippi/Pumpkin-Plugin-Skills/actions/workflows/skills-runtime.yml)
@@ -16,8 +16,8 @@
 
 <table>
 <tr>
-<td align="center"><h3>10</h3>個技能，各附一個<br>完整的 Cargo 專案</td>
-<td align="center"><h3>119</h3>個在真實伺服器上跑的情境<br>20 伺服器 · 85 Java 玩家 · 14 Bedrock 玩家</td>
+<td align="center"><h3>13</h3>個技能，各附一個<br>完整的 Cargo 專案</td>
+<td align="center"><h3>182</h3>個在真實伺服器上跑的情境<br>25 伺服器 · 141 Java 玩家 · 16 Bedrock 玩家</td>
 <td align="center"><h3>21/21 對 12/21</h3>伺服器載入得了的專案，<br>有技能與沒有技能</td>
 </tr>
 </table>
@@ -31,7 +31,7 @@ npx skills add MrPippi/Pumpkin-Plugin-Skills
 接著用白話告訴你的 AI 程式設計工具：「加一個 /shop 指令，打開拿不走東西的箱子選單」。
 
 > [!NOTE]
-> **非官方專案。** 本專案與 Pumpkin 專案、Mojang、Microsoft 無關，也未獲其背書。Pumpkin 仍在早期開發，插件 API 每個版本都可能變動，所以技能固定對應一個版本：Pumpkin 0.3.0。情境數量是 v0.7.0 的數字。
+> **非官方專案。** 本專案與 Pumpkin 專案、Mojang、Microsoft 無關，也未獲其背書。Pumpkin 仍在早期開發，插件 API 每個版本都可能變動，所以技能固定對應一個版本：Pumpkin 0.3.1。情境數量是 v0.11.0 的數字。
 
 ## 這些數字代表什麼
 
@@ -43,7 +43,7 @@ Pumpkin 是用 Rust 寫的 Minecraft 伺服器，插件是 WebAssembly 元件。
 
 ## 技能目錄
 
-共 10 個技能，皆已以 `wasm32-wasip3` 編譯並在 Pumpkin 0.3.0 上執行。機器可讀的索引為 [`skills/skills-registry.yml`](skills/skills-registry.yml)。
+共 13 個技能，皆已以 `wasm32-wasip3` 編譯並在 Pumpkin 0.3.1 上執行。機器可讀的索引為 [`skills/skills-registry.yml`](skills/skills-registry.yml)。
 
 | 類別 | 技能 | 功能 |
 |------|------|------|
@@ -55,8 +55,11 @@ Pumpkin 是用 Rust 寫的 Minecraft 伺服器，插件是 WebAssembly 元件。
 | 資料 | [`pumpkin-data-storage`](skills/pumpkin-data-storage/SKILL.md) | 重啟後還在的資料：插件資料夾的檔案、檔案權限的宣告與核准、存在玩家身上的數值 |
 | 物品 | [`pumpkin-items`](skills/pumpkin-items/SKILL.md) | 建立、發放、辨識與收回物品：有標記的自訂物品、計算與移除、背包已滿 |
 | 世界 | [`pumpkin-world-blocks`](skills/pumpkin-world-blocks/SKILL.md) | 讀取、放置與移除方塊，讓伺服器與玩家看到的一致：座標、更新旗標、放置後確認 |
-| 顯示 | [`pumpkin-scoreboard-display`](skills/pumpkin-scoreboard-display/SKILL.md) | 重啟後會還原的側邊欄計分板、標題、動作列，以及留得住、後加入玩家也看得到的 Boss 條 |
+| 顯示 | [`pumpkin-scoreboard-display`](skills/pumpkin-scoreboard-display/SKILL.md) | 重新加入或重啟後分數不歸零的側邊欄計分板、標題、動作列，以及留得住、後加入玩家也看得到的 Boss 條 |
 | 玩家 | [`pumpkin-player-state`](skills/pumpkin-player-state/SKILL.md) | 傳送（存位置要連同世界）、生命值與飢餓值、遊戲模式、經驗與效果 |
+| 特效 | [`pumpkin-particles-sounds`](skills/pumpkin-particles-sounds/SKILL.md) | 給一位玩家或附近所有人的音效與粒子、停止音效，以及要自己組額外資料的彩色粉塵 |
+| 配方 | [`pumpkin-recipes`](skills/pumpkin-recipes/SKILL.md) | 有序與無序合成配方、用標籤當材料、只有特定玩家能用的配方，以及伺服器收下卻不理會的情況 |
+| 生物與 AI | [`pumpkin-mobs-ai`](skills/pumpkin-mobs-ai/SKILL.md) | 生成並操控生物、重啟後還在的寵物，以及伺服器真正會執行哪些 AI goal |
 
 每個技能都是一份 `SKILL.md`，內含「伺服器實際怎麼做」的對照表、範本節錄、檢查清單，以及哪些驗證過、哪些沒有的紀錄。技能可以單獨安裝，不需要資料夾以外的任何東西。
 
@@ -81,7 +84,7 @@ flowchart LR
 
 實機檢查不看結束碼：插件載入失敗時 Pumpkin 伺服器照常啟動，結束碼仍是 0。部分情境是對照組（例如故意放入壞掉的 `.wasm`），檢查器必須把它判定為失敗。
 
-腳本需要 Node.js 22 以上，不需要任何 npm 套件；只有 [`verify/bedrock-client/`](verify/bedrock-client) 的 Bedrock 客戶端用到。編譯需要 rustup 的 stable 工具鏈與上表的編譯目標。實機檢查可在 Linux x64 與 Windows x64 執行（`targets.json` 有固定伺服器執行檔的平台）。前三層在每次變更時都會由 GitHub Actions 執行（[`skills-compile.yml`](.github/workflows/skills-compile.yml)、[`skills-runtime.yml`](.github/workflows/skills-runtime.yml)）。玩家這一層有自己的 workflow（[`skills-client.yml`](.github/workflows/skills-client.yml)），每週一次、手動觸發、以及測試客戶端變更時執行：有玩家參與的情境偶爾會自己失敗，所以不擋每一次變更。Bedrock 這一層同樣有自己的 [`skills-bedrock.yml`](.github/workflows/skills-bedrock.yml)。
+腳本需要 Node.js 22 以上，不需要任何 npm 套件；只有 [`verify/bedrock-client/`](verify/bedrock-client) 的 Bedrock 客戶端用到。編譯需要 rustup 的 stable 工具鏈與上表的編譯目標。實機檢查可在 Linux x64 與 Windows x64 執行（`targets.json` 有固定伺服器執行檔的平台）。在 Linux 上，這個版本的伺服器需要 glibc 2.43 以上（Ubuntu 26.04；在 24.04 上無法啟動）。前三層在每次變更時都會由 GitHub Actions 執行（[`skills-compile.yml`](.github/workflows/skills-compile.yml)、[`skills-runtime.yml`](.github/workflows/skills-runtime.yml)）。玩家這一層有自己的 workflow（[`skills-client.yml`](.github/workflows/skills-client.yml)），每週一次、手動觸發、以及測試客戶端變更時執行：有玩家參與的情境偶爾會自己失敗，所以不擋每一次變更。Bedrock 這一層同樣有自己的 [`skills-bedrock.yml`](.github/workflows/skills-bedrock.yml)。
 
 **沒有跑過的部分**寫在每個技能最後的表格裡，區分「測試客戶端跑過」與 `not run`。這裡沒有任何內容是在真正的遊戲客戶端上看過的：檢查讀的是伺服器送出的內容，不是畫面實際的樣子。
 
@@ -160,7 +163,7 @@ cargo build --release
 
 | 項目 | 支援範圍 |
 |------|----------|
-| Pumpkin 伺服器 | Pumpkin 0.3.0（release `0.3.0+26.4-26.70`） |
+| Pumpkin 伺服器 | Pumpkin 0.3.1（release `0.3.1+26.4.1-26.70`） |
 | 插件 API crate | `pumpkin-plugin-api = "=0.3.0"`（MIT OR Apache-2.0） |
 | 編譯目標 | `wasm32-wasip3` |
 | 工具鏈 | Rust 1.97 以上（stable） |
@@ -187,7 +190,7 @@ cargo build --release
 ```text
 Pumpkin-Plugin-Skills/
 ├── skills/                       # 技能只有這一份
-│   ├── skills-registry.yml       # 全部 10 個技能的索引
+│   ├── skills-registry.yml       # 全部 13 個技能的索引
 │   └── <skill-id>/
 │       ├── SKILL.md
 │       ├── examples.md           # 至少兩個情境

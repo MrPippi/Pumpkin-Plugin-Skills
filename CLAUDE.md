@@ -54,7 +54,7 @@ Pumpkin-Plugin-Skills/
 
 | 項目 | 值 |
 |---|---|
-| Pumpkin release | `0.3.0+26.4-26.70` |
+| Pumpkin release | `0.3.1+26.4.1-26.70` |
 | Bedrock 協定（只有 Bedrock 測試客戶端用） | `1.26.70`（`bedrock.version`） |
 | 插件 API | `pumpkin-plugin-api = "=0.3.0"` |
 | 編譯目標 | `wasm32-wasip3` |
@@ -72,7 +72,7 @@ Pumpkin-Plugin-Skills/
 node --test "scripts/tests/*.test.mjs"   # 腳本的單元測試
 node scripts/check-skills.mjs            # 靜態檢查，不需要 Rust
 node scripts/compile-templates.mjs       # 需要 rustup stable 與 targets.json 的編譯目標
-node scripts/runtime-check.mjs           # Linux x64 或 Windows x64；先跑過 compile-templates
+node scripts/runtime-check.mjs           # Linux x64（glibc 2.43 以上）或 Windows x64；先跑過 compile-templates
 node scripts/client-check.mjs --build    # 玩家情境；--build 會編譯 verify/client（需要它的 nightly 工具鏈）
 node scripts/bedrock-check.mjs --install  # Bedrock 玩家情境；Node 24；--install 在 verify/bedrock-client 跑 npm ci
 ```
@@ -153,7 +153,10 @@ description: "中文說明。English description with trigger phrases."
 - 客戶端需要 nightly（`verify/client/rust-toolchain.toml` 固定日期）。nightly 自己的 `cargo` 在開發機上會卡住不動
   （試過兩個日期），所以 `--build` 用 stable 的 `cargo` 搭配 nightly 的 `rustc`，並移除 `RUSTUP_TOOLCHAIN`
   （azalea 的 build script 靠它判斷是否 nightly）。不要直接在 `verify/client` 下 `cargo build`。
-- 在 Windows x64 與 Linux x64（WSL Ubuntu）跑過。CI 是獨立的 `skills-client.yml`：每週一次、手動觸發、測試客戶端或其執行腳本變更時才跑，
+- azalea 是 git 相依，固定到 `main` 的一個 commit（`verify/client/Cargo.toml` 的 `rev`）：crates.io 上的版本只會講 Minecraft 26.4 的協定（778），
+  目前的 Pumpkin release 是 26.4.1（779），協定不合時伺服器直接斷線、每個情境都逾時。crates.io 出了支援該協定的版本就換回固定版本號。
+  升級 Pumpkin 時先比對伺服器啟動記錄的 `Protocol <n>` 與 azalea 的 `PROTOCOL_VERSION`。
+- 在 Windows x64 與 Linux x64（WSL）跑過。0.3.1 的 Linux 執行檔需要 glibc 2.43：Ubuntu 24.04 上每個情境都是「伺服器沒啟動」，要用 26.04。CI 是獨立的 `skills-client.yml`：每週一次、手動觸發、測試客戶端或其執行腳本變更時才跑，
   不掛在每次技能變更上（玩家情境偶爾會自己失敗）。Linux 上把 repo 複製到 Linux 檔案系統再跑，不要直接用 `/mnt/` 下的工作目錄：
   `.cache/` 的編譯輸出不能讓兩個平台共用。技能文件的「Verification status」表要如實區分
   「測試客戶端跑過」與 `not run`。
@@ -168,27 +171,40 @@ description: "中文說明。English description with trigger phrases."
 - 通用情境 `state`：同 `chat`，結束時印出玩家相對起始位置移動了多少（`CLIENT STATE moved <dx> <dy> <dz>`，重生點每個世界不同，所以不印絕對座標）、
   生命值、飢餓值、等級（`CLIENT STATE health ... food ... level ...`）與遊戲模式（`CLIENT STATE mode ...`）。
   最後印絕對座標 `CLIENT STATE at <x> <y> <z>`：只有固定世界種子下、或傳送到固定座標之後才能拿來比對。
+- 合成與熔煉情境（`verify/client/src/craft.rs`）：`craft`（玩家自己的 2x2）與 `craft-table`（3x3，測試腳本先放工作台）的 `say` 裡唯一含逗號的一行是格子
+  （由左到右、由上到下，`-` 是空格，`gravel*2` 表示放兩個），它前後的行照 `chat` 說出；第一行可寫 `take left|number|drop` 換掉預設的 shift 點擊。
+  印出 `CLIENT CRAFT offers <物品>|nothing`、`CLIENT CRAFT then offers ...`（拿完之後的產物格）與 `CLIENT OWNS ...`。
+  `smelt` 的三行是熔爐種類、材料、燃料，印出 `CLIENT SMELT result ...`；斷言「沒有作用」時一定要有原版配方的對照情境。要開工作台或熔爐的情境設 `spawn_protection = 0`。
+- 生物情境 `mobs`（`verify/client/src/mobs.rs`）：同 `chat`，另外 `!see` 印出 20 格內看得到的生物（`CLIENT SEES <n> mob(s)`，再每隻一行：種類、座標、`name=`、`baby`、`sheared` 等），
+  `!click` 右鍵、`!hit` 攻擊最近的一隻（伺服器只接受約 4 格內）。玩家剛從很遠處傳送回來時客戶端的位置還沒更新，`!see` 會是 0 隻：先再傳送一次（`/mob aside`）再看。
+  `health` 只有伺服器送過才準，沒送過時一律是 1.0，不要拿來斷言。生物會自己走動：要比對座標就先 `clear`、`halt`（或 `freeze`）。
 - 客戶端從加入那一刻起，把伺服器送來的畫面內容印成 `CLIENT SHOW ...`（計分板目標、顯示欄位、分數、標題、副標題、動作列、Tab 列表、Boss 條），以及狀態效果（`CLIENT SHOW effect <效果> amplifier <n> for <ticks> ticks`、`... removed`）、
   飛行能力（`CLIENT SHOW abilities flying=<bool> can_fly=<bool>`）、隊伍（`CLIENT SHOW team <名稱> added|changed|removed|joined by|left by ...`）、
   所在世界（`CLIENT SHOW world <dimension>`，加入與每次換世界）與 Tab 列表名稱（`CLIENT SHOW listname <玩家> = <名稱>`；
   更新封包不帶玩家名稱，所以 `<玩家>` 可能是空的，名稱被清掉時不會印任何東西）。
+  音效與粒子也一樣：`CLIENT SHOW sound <音效> in <分類> at <x> <y> <z> volume <v> pitch <p> seed <n>`、`CLIENT SHOW entity sound ...`、
+  `CLIENT SHOW sound stopped name <名稱> in <分類>`、`CLIENT SHOW particles <粒子> x<數量> at <x> <y> <z> spread ... speed <s> far=<bool>`。
+  配方書是 `CLIENT SHOW recipe book <n> entries replace=<bool> ending with <最後四筆>`（插件的配方排在最後；總數每個版本不同，不要拿來斷言）。
+  世界裡的生物也會發出音效，斷言要指名音效與座標（先 `tp` 到固定位置）。
   這是讀取收到的封包，不是手寫封包；它不代表畫面實際長相。
 - 玩家情境的世界種子固定（`scripts/lib/client-run.mjs` 的 `WORLD_SEED`）：隨機種子下玩家有時重生在海裡（一直漂動，永遠等不到靜止）
   或樹旁（預期是空氣的格子有樹葉），同一個種子必定重現。要重現某次執行用環境變數 `PUMPKIN_TEST_SEED`。
   需要空曠位置的情境仍先 `setblock` 一塊平台再 `tp` 過去。
-- 重生點保護（預設半徑 16）會在事件之前擋下非 OP 的破壞；測方塊事件的情境要設 `spawn_protection = 0`。
+- 重生點保護（預設半徑 16）會在事件之前擋下非 OP 的破壞，也擋下非 OP 開箱子（伺服器回 `<玩家> is under spawn protection`）；測方塊事件或要開箱子的情境要設 `spawn_protection = 0`。
 - 跑整套時把輸出存檔再篩選：失敗情境的完整記錄只印一次，被 `grep` 濾掉就沒了。
 - 物品 id 一律不寫 `minecraft:` 前綴：伺服器回報的 key 沒有前綴，`Inventory::count_item` 遇到有前綴的 id 會找不到。
 
 - `verify/fixtures/state-probe/` 是探測插件，不是對照組，必須能載入（`verify/runtime/scenarios.json` 的 `state-probe-loads`）：
   `/probe <群組> <動作>` 每個指令只做一件 API 呼叫並回報伺服器看到的結果，用來驗證範本沒有指令可操作的行為
-  （效果、飛行、隊伍、Tab 列表、地獄往返、生命值與經驗、計分板邊界情況）。傳送前要先 `load_chunk` 再鋪平台：
+  （效果、飛行、隊伍、Tab 列表、地獄往返、生命值與經驗、計分板邊界情況、`fx` 群組的音效與粒子）。傳送前要先 `load_chunk` 再鋪平台：
   在未載入的區塊放方塊不會有任何效果。
+- `verify/fixtures/recipe-probe/` 同樣是探測插件：載入時為每個疑問註冊一個配方並記錄回傳值，`/recipes late|names|deny|count` 是遊戲中的操作。
+- `verify/fixtures/mob-probe/` 同樣是探測插件：`/mob floor` 在 y=199 鋪一塊平台並把玩家傳過去，其餘 `/mob <動作>` 對最後生成的生物做一件 API 呼叫；也用來把寵物範本的玩家帶到各個位置。
 
 ## Bedrock 檢查（bedrock-check）
 
 - 情境在 `verify/bedrock-client/scenarios.json`，客戶端是同一資料夾的 `client.mjs`。只做加入、聊天、下指令、印出伺服器送到畫面的內容；
-  客戶端自己組的封包只有 `text` 與 `command_request`。**不做**選單點擊、方塊操作、移動（需要手寫遊戲封包），Bedrock 表單也沒測。
+  客戶端自己組的封包只有 `text` 與 `command_request`。收到音效或粒子封包時會印 `CLIENT SHOW sound ...`／`CLIENT SHOW particles ...`（目前版本的伺服器從沒送過）。**不做**選單點擊、方塊操作、移動（需要手寫遊戲封包），Bedrock 表單也沒測。
   沒有用真正的 Bedrock 客戶端試過，不代表畫面實際長相。
 - 版本：`bedrock-protocol` 3.62.0、`@roamhq/wrtc` 0.10.0（`package.json` 固定版本、提交 lockfile），Node 24 以上；協定版本寫在 `targets.json` 的 `bedrock.version`。
 - 傳輸是 NetherNet（WebRTC），不是 RakNet。預設的純 JavaScript 後端（werift）連不上（逾時），必須用 `wrtc`。

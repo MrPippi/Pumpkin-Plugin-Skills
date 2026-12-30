@@ -32,7 +32,7 @@ release, and checked by writing, restarting the server and reading again.
 
 | Item | Value |
 |---|---|
-| Server | Pumpkin 0.3.0 (release `0.3.0+26.4-26.70`) |
+| Server | Pumpkin 0.3.1 (release `0.3.1+26.4.1-26.70`) |
 | API crate | `pumpkin-plugin-api = "=0.3.0"` (MIT OR Apache-2.0) |
 | Compilation target | `wasm32-wasip3` |
 | Toolchain | Rust 1.97 or newer, stable channel |

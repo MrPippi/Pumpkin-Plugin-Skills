@@ -20,7 +20,7 @@ Results: [`RESULTS.md`](RESULTS.md).
 | `saved-data` | `pumpkin-data-storage` | A text set by command, a note per world and a per-player join count are still there after a restart, on a server that asks before granting permissions and runs with the approval lines the project supplies |
 | `item-trade` | `pumpkin-items` | All iron ingots become arrows in normal stacks; a prize ticket is taken from the hand for a diamond, and a paper that only carries the ticket's name is not one |
 | `block-marker` | `pumpkin-world-blocks` | A column of a named block next to the player that the player sees, at negative coordinates and at the top of the world, with a count of what was really placed |
-| `coins-sidebar` | `pumpkin-scoreboard-display` | A sidebar with each player's coins that is back after a restart, and an event boss bar that players who join later or come back also see |
+| `coins-sidebar` | `pumpkin-scoreboard-display` | A sidebar with each player's coins that are not lost over a restart, and an event boss bar that players who join later or come back also see |
 | `home-and-heal` | `pumpkin-player-state` | A home that still works after a restart and when it was set in the nether, healing to full health also with extra hearts, a game mode switch that tells when nothing changed |
 
 The first seven tasks were used in the runs of `RESULTS.md` and, once both sides knew the compile target, passed almost every time without

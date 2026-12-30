@@ -24,26 +24,36 @@ static RUNNING: Mutex<Option<Arc<BossBar>>> = Mutex::new(None);
 
 A `thread_local!` does not do: its content is gone in the next handler call.
 
-## Example 2: "After a restart the sidebar is empty"
+## Example 2: "Every time I join, my score is back at 0"
 
-Cause: the server does not keep the scoreboard across a restart, and the plugin created the
-objective from a command or kept the scores only on the scoreboard.
+Cause: the join handler (or `on_load`) writes the starting value without looking. The server keeps
+objectives and scores across rejoins and restarts, so that write replaces the kept score.
 
-Fix: create the objective in `on_load`, and treat the scoreboard as a display.
-
-```rust
-        // The scoreboard is empty after every server start: build it again here.
-        coins::prepare(&context.get_server())?;
+```rust,bad
+// Runs on every join: the 12 coins from yesterday become 0.
+scoreboard.update_score(&player.get_name(), "coins", 0, None);
 ```
 
-Write each player's value back when they join:
+Fix: write the starting value only for a player who has no score yet.
 
 ```rust
-        match coins::restore(&server, player).await {
-            Ok(coins) => tracing::info!("{name} joined with {coins} coin(s)"),
-            Err(error) => tracing::error!("the coins of {name} were not restored: {error}"),
-        }
+    if let Some(coins) = scoreboard.get_score(&name, OBJECTIVE) {
+        return Ok(coins);
+    }
+    scoreboard.update_score(&name, OBJECTIVE, 0, None);
+    Ok(0)
 ```
+
+The same holds for the objective: create it when `has_objective` says it is missing.
+
+```rust
+    if !scoreboard.has_objective(OBJECTIVE) {
+        scoreboard.add_objective(OBJECTIVE, TextComponent::text(OBJECTIVE_TITLE), RenderType::Integer, None);
+    }
+```
+
+A plugin written for an older server that saved each value elsewhere and wrote it back on join
+still works, but the second copy is no longer needed.
 
 ## Example 3: A countdown on the boss bar
 

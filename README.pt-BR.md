@@ -4,9 +4,9 @@
 
 **Agent Skills para plugins do [Pumpkin](https://github.com/Pumpkin-MC/Pumpkin), em que cada template foi compilado, carregado e jogado antes de chegar até você**
 
-[![Pumpkin 0.3.0](https://img.shields.io/badge/Pumpkin-0.3.0-e67e22)](https://github.com/Pumpkin-MC/Pumpkin)
+[![Pumpkin 0.3.1](https://img.shields.io/badge/Pumpkin-0.3.1-e67e22)](https://github.com/Pumpkin-MC/Pumpkin)
 [![Rust 1.97+](https://img.shields.io/badge/Rust-1.97%2B-orange)](https://www.rust-lang.org)
-[![Skills](https://img.shields.io/badge/skills-10-blue)](#catálogo-de-skills)
+[![Skills](https://img.shields.io/badge/skills-13-blue)](#catálogo-de-skills)
 [![Agent Skills](https://img.shields.io/badge/format-Agent%20Skills-8a63d2)](https://agentskills.io)
 [![Skills compile](https://github.com/MrPippi/Pumpkin-Plugin-Skills/actions/workflows/skills-compile.yml/badge.svg)](https://github.com/MrPippi/Pumpkin-Plugin-Skills/actions/workflows/skills-compile.yml)
 [![Skills runtime](https://github.com/MrPippi/Pumpkin-Plugin-Skills/actions/workflows/skills-runtime.yml/badge.svg)](https://github.com/MrPippi/Pumpkin-Plugin-Skills/actions/workflows/skills-runtime.yml)
@@ -16,8 +16,8 @@
 
 <table>
 <tr>
-<td align="center"><h3>10</h3>skills, cada uma com um<br>projeto Cargo completo</td>
-<td align="center"><h3>119</h3>cenários em um servidor real<br>20 de servidor · 85 com jogador Java · 14 com jogador Bedrock</td>
+<td align="center"><h3>13</h3>skills, cada uma com um<br>projeto Cargo completo</td>
+<td align="center"><h3>182</h3>cenários em um servidor real<br>25 de servidor · 141 com jogador Java · 16 com jogador Bedrock</td>
 <td align="center"><h3>21/21 vs 12/21</h3>projetos que o servidor carregou,<br>com e sem as skills</td>
 </tr>
 </table>
@@ -31,7 +31,7 @@ npx skills add MrPippi/Pumpkin-Plugin-Skills
 Depois, peça à sua ferramenta de programação com IA em linguagem simples: *"Adicione um comando /shop que abre um menu de baú de onde nada pode ser retirado."*
 
 > [!NOTE]
-> **Não oficial.** Sem afiliação nem endosso do projeto Pumpkin, da Mojang ou da Microsoft. O Pumpkin está em estágio inicial de desenvolvimento e sua API de plugins muda entre releases, por isso as skills fixam uma release: Pumpkin 0.3.0. As contagens de cenários são as da v0.7.0.
+> **Não oficial.** Sem afiliação nem endosso do projeto Pumpkin, da Mojang ou da Microsoft. O Pumpkin está em estágio inicial de desenvolvimento e sua API de plugins muda entre releases, por isso as skills fixam uma release: Pumpkin 0.3.1. As contagens de cenários são as da v0.11.0.
 
 ## O que os números significam
 
@@ -43,7 +43,7 @@ Pumpkin é o servidor de Minecraft escrito em Rust; seus plugins são componente
 
 ## Catálogo de skills
 
-10 skills, todas compiladas para `wasm32-wasip3` e executadas no Pumpkin 0.3.0. O índice legível por máquina é [`skills/skills-registry.yml`](skills/skills-registry.yml).
+13 skills, todas compiladas para `wasm32-wasip3` e executadas no Pumpkin 0.3.1. O índice legível por máquina é [`skills/skills-registry.yml`](skills/skills-registry.yml).
 
 | Categoria | Skill | O que faz |
 |----------|-------|--------------|
@@ -55,8 +55,11 @@ Pumpkin é o servidor de Minecraft escrito em Rust; seus plugins são componente
 | Armazenamento | [`pumpkin-data-storage`](skills/pumpkin-data-storage/SKILL.md) | Dados que sobrevivem a uma reinicialização: arquivos na pasta de dados do plugin, a permissão de arquivo e sua aprovação, valores mantidos nos jogadores |
 | Itens | [`pumpkin-items`](skills/pumpkin-items/SKILL.md) | Criar, entregar, reconhecer e recolher itens: itens personalizados marcados, contagem e remoção, inventário cheio |
 | Mundo | [`pumpkin-world-blocks`](skills/pumpkin-world-blocks/SKILL.md) | Ler, colocar e remover blocos de modo que servidor e jogadores concordem: posições, flags de atualização, leitura de volta |
-| Exibição | [`pumpkin-scoreboard-display`](skills/pumpkin-scoreboard-display/SKILL.md) | Scoreboard lateral que é restaurado após reinicializações, título, action bar e uma boss bar que permanece e chega a quem entra depois |
+| Exibição | [`pumpkin-scoreboard-display`](skills/pumpkin-scoreboard-display/SKILL.md) | Scoreboard lateral cujas pontuações não são zeradas ao reconectar nem após uma reinicialização, título, action bar e uma boss bar que permanece e chega a quem entra depois |
 | Jogador | [`pumpkin-player-state`](skills/pumpkin-player-state/SKILL.md) | Teletransporte (uma posição salva mantém seu mundo), vida e fome, modo de jogo, experiência e efeitos |
+| Efeitos | [`pumpkin-particles-sounds`](skills/pumpkin-particles-sounds/SKILL.md) | Sons e partículas para um jogador ou para todos por perto, parar sons e poeira colorida, que precisa de dados extras montados à mão |
+| Receitas | [`pumpkin-recipes`](skills/pumpkin-recipes/SKILL.md) | Receitas de fabricação com e sem forma, tags como ingredientes, uma receita só para jogadores com permissão e o que o servidor aceita mas ignora |
+| Mobs e IA | [`pumpkin-mobs-ai`](skills/pumpkin-mobs-ai/SKILL.md) | Gerar mobs e conduzi-los, um animal de estimação que continua lá após reiniciar e quais objetivos de IA o servidor realmente executa |
 
 Cada skill é um `SKILL.md` com uma tabela do que o servidor realmente faz, trechos do seu template, uma checklist e um registro do que foi e do que não foi verificado. Ela é instalada sozinha e não precisa de nada fora da própria pasta.
 
@@ -81,7 +84,7 @@ flowchart LR
 
 A verificação de execução não confia no código de saída: um servidor Pumpkin cujo plugin falhou ao carregar ainda assim inicia e sai com 0. Alguns cenários são controles negativos, como um `.wasm` quebrado de propósito, que o verificador precisa reportar como falha.
 
-Os scripts precisam do Node.js 22 ou mais recente e de nenhum pacote npm; apenas o cliente Bedrock em [`verify/bedrock-client/`](verify/bedrock-client) os tem. A compilação precisa do rustup com a toolchain stable e o alvo acima. A verificação de execução roda em Linux x64 e Windows x64, as plataformas para as quais `targets.json` fixa um binário do servidor. As três primeiras camadas rodam no GitHub Actions a cada alteração ([`skills-compile.yml`](.github/workflows/skills-compile.yml), [`skills-runtime.yml`](.github/workflows/skills-runtime.yml)). A camada de jogador tem seu próprio workflow ([`skills-client.yml`](.github/workflows/skills-client.yml)), que roda semanalmente, sob demanda e quando o cliente de teste muda: um cenário com um jogador falha sozinho de vez em quando, por isso ele não bloqueia todas as alterações. A camada Bedrock, da mesma forma, tem [`skills-bedrock.yml`](.github/workflows/skills-bedrock.yml).
+Os scripts precisam do Node.js 22 ou mais recente e de nenhum pacote npm; apenas o cliente Bedrock em [`verify/bedrock-client/`](verify/bedrock-client) os tem. A compilação precisa do rustup com a toolchain stable e o alvo acima. A verificação de execução roda em Linux x64 e Windows x64, as plataformas para as quais `targets.json` fixa um binário do servidor. No Linux, o servidor fixado precisa da glibc 2.43 ou mais recente (Ubuntu 26.04; no 24.04 ele não inicia). As três primeiras camadas rodam no GitHub Actions a cada alteração ([`skills-compile.yml`](.github/workflows/skills-compile.yml), [`skills-runtime.yml`](.github/workflows/skills-runtime.yml)). A camada de jogador tem seu próprio workflow ([`skills-client.yml`](.github/workflows/skills-client.yml)), que roda semanalmente, sob demanda e quando o cliente de teste muda: um cenário com um jogador falha sozinho de vez em quando, por isso ele não bloqueia todas as alterações. A camada Bedrock, da mesma forma, tem [`skills-bedrock.yml`](.github/workflows/skills-bedrock.yml).
 
 **O que não foi executado** está escrito no final de cada skill, em uma tabela que separa "jogado pelo cliente de teste" de `not run`. Nada aqui foi observado em um cliente de jogo real: as verificações leem o que o servidor envia, não o que a tela mostra.
 
@@ -160,7 +163,7 @@ Pedidos que correspondem a uma skill:
 
 | Item | Suporte |
 |------|-----------|
-| Servidor Pumpkin | Pumpkin 0.3.0 (release `0.3.0+26.4-26.70`) |
+| Servidor Pumpkin | Pumpkin 0.3.1 (release `0.3.1+26.4.1-26.70`) |
 | Crate da API de plugins | `pumpkin-plugin-api = "=0.3.0"` (MIT OR Apache-2.0) |
 | Alvo de compilação | `wasm32-wasip3` |
 | Toolchain | Rust 1.97 ou mais recente (stable) |
@@ -187,7 +190,7 @@ Um plugin compilado para outra versão da API é recusado pelo servidor, por iss
 ```text
 Pumpkin-Plugin-Skills/
 ├── skills/                       # As skills; a única cópia
-│   ├── skills-registry.yml       # Índice de todas as 10 skills
+│   ├── skills-registry.yml       # Índice de todas as 13 skills
 │   └── <skill-id>/
 │       ├── SKILL.md
 │       ├── examples.md           # Pelo menos duas situações

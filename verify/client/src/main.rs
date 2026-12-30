@@ -5,7 +5,9 @@
 //! After the scenario started, every chat message the client receives is printed as `CLIENT CHAT ...`.
 //!
 //! Prints lines starting with `CLIENT`; exit code 0 means every step of the scenario held.
+mod craft;
 mod menu_ops;
+mod mobs;
 mod scenarios;
 mod steps;
 
@@ -30,6 +32,8 @@ static STARTED: AtomicBool = AtomicBool::new(false);
 static SCENARIO: OnceLock<String> = OnceLock::new();
 /// What the `chat` scenario sends, one line at a time.
 static LINES: OnceLock<Vec<String>> = OnceLock::new();
+/// How many entries at the end of the recipe book are printed: the recipes of plugins come last.
+const RECIPES_SHOWN: usize = 4;
 /// The test script says this in chat once its setup commands were answered.
 const READY_WORD: &str = "probe-ready";
 static READY: AtomicBool = AtomicBool::new(false);
@@ -137,6 +141,30 @@ fn show(packet: &ClientboundGamePacket) {
         // The world the player is put into: on joining and on every change of world
         ClientboundGamePacket::Login(p) => println!("CLIENT SHOW world {}", p.common.dimension),
         ClientboundGamePacket::Respawn(p) => println!("CLIENT SHOW world {}", p.common.dimension),
+        ClientboundGamePacket::RecipeBookAdd(p) => println!(
+            "CLIENT SHOW recipe book {} entries replace={} ending with {}",
+            p.entries.len(),
+            p.replace,
+            craft::describe_last(&p.entries, RECIPES_SHOWN)
+        ),
+        // Positions of sounds arrive in eighths of a block
+        ClientboundGamePacket::Sound(p) => println!(
+            "CLIENT SHOW sound {:?} in {:?} at {} {} {} volume {} pitch {} seed {}",
+            p.sound,
+            p.source,
+            f64::from(p.x) / 8.0,
+            f64::from(p.y) / 8.0,
+            f64::from(p.z) / 8.0,
+            p.volume,
+            p.pitch,
+            p.seed
+        ),
+        ClientboundGamePacket::SoundEntity(p) => println!("CLIENT SHOW entity sound {:?} in {:?} volume {} pitch {} seed {}", p.sound, p.source, p.volume, p.pitch, p.seed),
+        ClientboundGamePacket::StopSound(p) => println!("CLIENT SHOW sound stopped name {:?} in {:?}", p.name.as_ref().map(ToString::to_string), p.source),
+        ClientboundGamePacket::LevelParticles(p) => println!(
+            "CLIENT SHOW particles {:?} x{} at {} {} {} spread {} {} {} speed {} far={}",
+            p.particle, p.count, p.pos.x, p.pos.y, p.pos.z, p.x_dist, p.y_dist, p.z_dist, p.x_max_speed, p.override_limiter
+        ),
         ClientboundGamePacket::PlayerInfoUpdate(p) => {
             for entry in &p.entries {
                 if let Some(name) = &entry.display_name {
