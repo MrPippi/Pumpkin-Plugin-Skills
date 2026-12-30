@@ -80,7 +80,7 @@ test client that walks away, clicks, hits, leaves and comes back.
 | Fact | Checked |
 |---|---|
 | Name, glowing, `Sheep` sheared, `Creeper` powered, `Slime` size and `Zombie` baby are shown at once | run |
-| `Ageable::set_baby` and the profession and level of a `Villager` change on the server, but players who already see the mob keep the old look until they join again. Set them before anyone is near | run |
+| `Ageable::set_baby` and the profession and level of a `Villager` change on the server only. Every player is shown the old look, also one who joins afterwards, until the mob is loaded again, for example by a server restart. For a small mob at once, use a `Zombie` | run |
 
 ## Events
 

@@ -37,6 +37,9 @@ Notable changes to the skills and their verification. Versions of the skill coll
   report when the output went through a pipe, as on GitHub Actions, with the failed scenario in it.
 - `probe-mob-frozen-does-not-walk` compares the mob's place with the one where it was frozen. It took
   the spawn point before, which the mob can leave between two commands on a slow machine.
+- `pumpkin-mobs-ai` said that players see a new `Ageable` baby or villager profession once they join
+  again. That was only so when the mob had been unloaded in between: every player is shown the old
+  look until the mob is loaded again. The scenario `probe-mob-data-shown-late` now checks both cases.
 
 ## 0.11.0 - 2026-12-29
 

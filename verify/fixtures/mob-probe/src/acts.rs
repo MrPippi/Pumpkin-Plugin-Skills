@@ -115,6 +115,13 @@ pub async fn act(word: &str, player: Player) -> Result<String, String> {
             let entity = last(&world)?;
             format!("id {} at {}", entity.get_id(), place(&entity))
         }
+        // Keeps the platform loaded when no player is there: the mobs stay the same entities
+        "hold" => {
+            for (x, z) in [(-1, -1), (-1, 0), (0, -1), (0, 0)] {
+                world.set_chunk_force_loaded(x, z, true);
+            }
+            "platform held".to_string()
+        }
         // The player steps out of the mob's way, off to where the mob is unloaded, and back
         "aside" => {
             player.teleport((0.5, f64::from(FLOOR_Y + 1), 9.5), None, None, world).await;
@@ -379,5 +386,5 @@ pub const WORDS: &[&str] = &[
     "floor", "cow", "sheep", "zombie", "husk", "villager", "creeper", "slime", "golem", "stand", "far", "where", "spot", "moved", "count", "remove",
     "name", "glow", "shield", "health", "hurt", "kill", "speed", "scale", "helmet", "freeze", "thaw", "clear", "hunt", "wander",
     "stare", "flee", "target", "untarget", "who", "goal", "errand", "rest", "goals", "walk", "follow", "walking", "halt", "pink",
-    "baby", "smith", "charge", "big", "mark", "marked", "id", "aside", "corner", "opposite", "away", "up", "here", "back", "stray", "zombiehunt", "nospawn", "nodamage", "clicks",
+    "baby", "smith", "charge", "big", "mark", "marked", "id", "hold", "aside", "corner", "opposite", "away", "up", "here", "back", "stray", "zombiehunt", "nospawn", "nodamage", "clicks",
 ];

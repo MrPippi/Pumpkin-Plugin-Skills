@@ -4375,6 +4375,7 @@
       "client": "mobs",
       "say": [
         "/mob floor",
+        "/mob hold",
         "/mob aside",
         "/mob cow",
         "/mob baby",
@@ -4397,6 +4398,20 @@
       ],
       "rejoin": [
         {
+          "say": [
+            "~20",
+            "!see"
+          ],
+          "output": [
+            "^CLIENT SEES Cow ",
+            "^CLIENT SEES Villager .* None level 1$"
+          ],
+          "absent": [
+            "^CLIENT SEES Cow .* baby"
+          ]
+        },
+        {
+          "restart": true,
           "say": [
             "~20",
             "!see"
