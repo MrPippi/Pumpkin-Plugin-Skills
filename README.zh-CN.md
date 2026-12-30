@@ -167,7 +167,7 @@ cargo build --release
 | 插件 API crate | `pumpkin-plugin-api = "=0.3.0"`（MIT OR Apache-2.0） |
 | 编译目标 | `wasm32-wasip3` |
 | 工具链 | Rust 1.97 或更高版本（stable） |
-| Paper、Spigot、Folia、Bukkit | 不涵盖。请使用姊妹项目 [MJP Skills](https://github.com/MrPippi/MJP-Skills)（Paper／Java 插件） |
+| Paper、Spigot、Folia、Bukkit | 不支持。这些是 Java 插件平台，请改用同一作者的另一个项目 [MJP Skills](https://github.com/MrPippi/MJP-Skills)（适用于 Paper 插件） |
 | Bedrock 客户端 | 加入、聊天、命令与收到的画面数据包由无界面客户端运行过；点菜单、方块与移动未运行，也没有用真正的 Bedrock 客户端试过 |
 
 针对其他 API 版本构建的插件会被服务器拒绝加载，所以技能固定对应一个版本。版本只写在 [`targets.json`](targets.json) 中；模板、文档、CI 都必须与它一致。要从 0.2.x API 升级？请参阅 [`pumpkin-project-setup`](skills/pumpkin-project-setup/SKILL.md) 的升级说明。
