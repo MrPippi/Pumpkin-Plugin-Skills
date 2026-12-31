@@ -11,6 +11,8 @@
  *    skill's assets/ (blocks tagged `rust,bad` show mistakes and are not compared).
  * 5. A skill is self-contained: it links and refers to nothing outside its own folder.
  * 6. Workflows pin actions to a full commit SHA.
+ * 7. Numbers in the documents agree with the files: scenario counts and version in every README,
+ *    the first entry of CHANGELOG.md, the task list in eval/README.md.
  *
  * Exits with 1 and lists every problem when a check fails.
  */
@@ -22,6 +24,7 @@ import { readRegistry } from './lib/registry.mjs';
 import { CJK, fencedBlocks, headings, isContiguousExcerpt, linkTargets, sectionRange, splitFrontmatter, withoutCode } from './lib/markdown.mjs';
 import { versionMismatches } from './lib/versions.mjs';
 import { catalogProblems } from './lib/catalog.mjs';
+import { changelogProblems, evaluationProblems, scenarioCountProblems, sectionProblems, versionNoteProblems } from './lib/docs.mjs';
 
 const SKILL_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const SEMVER = /^\d+\.\d+\.\d+$/;
@@ -42,6 +45,8 @@ const READMES = ['README.md', 'README.zh-TW.md', 'README.zh-CN.md', 'README.ja.m
 const VERSIONED_DOCS = [...READMES, 'CLAUDE.md', 'verify/runtime/scenarios.json'];
 /** READMEs whose skill table and skill counts must agree with the registry. */
 const CATALOG_DOCS = READMES;
+/** Scenario files, by the name their count has in the READMEs. */
+const SCENARIO_FILES = { server: 'verify/runtime/scenarios.json', java: 'verify/client/scenarios.json', bedrock: 'verify/bedrock-client/scenarios.json' };
 const VERSIONED_EXTENSIONS = ['.md', '.toml', '.json', '.yml', '.yaml', '.rs'];
 
 const problems = [];
@@ -220,6 +225,7 @@ function checkSkill(skill, targets) {
     checkFrontmatter(skill, skillFile, text);
     checkEnglish(skillFile, text, TRIGGERS_SECTION);
     if (!headings(text).some((h) => h.title === TRIGGERS_SECTION)) problem(skillFile, `section "## ${TRIGGERS_SECTION}" is missing`);
+    for (const message of sectionProblems(headings(text).filter((h) => h.level === 2).map((h) => h.title))) problem(skillFile, message);
     const lineCount = text.trimEnd().split('\n').length;
     if (lineCount > SKILL_LINES_LIMIT) problem(skillFile, `${lineCount} lines (limit ${SKILL_LINES_LIMIT}); move detail to another file of the skill`);
     else if (lineCount > SKILL_LINES_TARGET) warnings.push(`${rel(skillFile)}: ${lineCount} lines (target ${SKILL_LINES_TARGET})`);
@@ -292,10 +298,21 @@ function checkRepositoryVersions(targets) {
 
 function checkCatalogs(registry) {
   const ids = registry.skills.map((skill) => skill.id);
+  const counts = Object.fromEntries(Object.entries(SCENARIO_FILES).map(([name, file]) => [name, JSON.parse(readText(path.join(REPO_ROOT, file))).scenarios.length]));
   for (const name of CATALOG_DOCS) {
     const file = path.join(REPO_ROOT, name);
-    for (const message of catalogProblems(readText(file), ids)) problem(file, message);
+    const text = readText(file);
+    const found = [...catalogProblems(text, ids), ...scenarioCountProblems(text, counts), ...versionNoteProblems(text, registry.version)];
+    for (const message of found) problem(file, message);
   }
+}
+
+function checkChangelogAndEvaluation(registry) {
+  const changelog = path.join(REPO_ROOT, 'CHANGELOG.md');
+  for (const message of changelogProblems(readText(changelog), registry)) problem(changelog, message);
+  const evaluation = path.join(REPO_ROOT, 'eval', 'README.md');
+  const tasks = fs.readdirSync(path.join(REPO_ROOT, 'eval', 'tasks'), { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name);
+  for (const message of evaluationProblems(readText(evaluation), tasks)) problem(evaluation, message);
 }
 
 function main() {
@@ -307,6 +324,7 @@ function main() {
   checkFixtures(targets);
   checkRepositoryVersions(targets);
   checkCatalogs(registry);
+  checkChangelogAndEvaluation(registry);
 
   for (const warning of warnings) console.log(`warning: ${warning}`);
   if (problems.length) {
