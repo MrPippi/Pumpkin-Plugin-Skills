@@ -38,8 +38,9 @@ used in run 6, together with `bread-shop`, which went with its skill (see `RESUL
 - `points-command`, `countdown` and `saved-data` were extended; the prompts of `points-command`
   and `saved-data` changed, so their earlier results belong to another task.
 - `chat-and-blocks` and `shop-menu` stayed as they were. For `chat-and-blocks` two such solutions
-  already fail its checks. For `shop-menu` what is left (dragging, number keys, a full inventory
-  when paying) needs steps the test client does not have.
+  already fail its checks. `shop-menu` does not check
+  dragging, number keys or a full inventory when paying: the test client could not do that then. It
+  can now, and the scenarios of `pumpkin-menu-gui` use it, but the task was not extended.
 
 A prompt (`tasks/<id>/task.json`) states the behaviour that is checked and fixes what the checks need
 to find the plugin: its name `eval-plugin`, the command, the slots. It does not say how to get there,

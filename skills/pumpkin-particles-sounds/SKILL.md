@@ -62,7 +62,7 @@ A position is `(f64, f64, f64)`. `Sound` and `SoundCategory` are in `host::sound
 | One player | `player.stop_sound(sound, category)`, `player.stop_all_sounds()` | each `Option`; `None` means any |
 
 That the player calls reach that player only and the world calls every player of the world is
-what the crate documents (source only: the test has one client).
+what the crate documents (source only).
 
 ## What the server does
 
@@ -182,7 +182,7 @@ pub fn ring(world: &World, player: &Player) {
 | Dust without extra data does not arrive; with it, it does | played by the test client |
 | A far world sound is not sent, far world particles are; count 0; the far flag | played by the test client |
 | `play_sound_at`, custom sounds, the three ways to stop, seeded and entity sounds, `list_sounds` | played by the test client |
-| Who else receives a player call or a world call | not run: one test client |
+| Who else receives a player call or a world call | not run |
 | How anything sounds or looks; resource pack sounds; volume above 1.0 | not run: the test client prints packets, it does not render or play |
 | Particles with extra data other than dust | not run |
 | Bedrock: none of the template's five effects sends a sound or particle packet | played by a headless Bedrock client; a real Bedrock client was not tried |

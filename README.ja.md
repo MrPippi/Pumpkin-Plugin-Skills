@@ -31,13 +31,13 @@ npx skills add MrPippi/Pumpkin-Plugin-Skills
 あとは、お使いの AI コーディングツールに普段の言葉で依頼してください。例:*"Add a /shop command that opens a chest menu where nothing can be taken out."*
 
 > [!NOTE]
-> **非公式です。** Pumpkin プロジェクト、Mojang、Microsoft とは提携関係になく、これらの承認も受けていません。Pumpkin は開発初期段階にあり、プラグイン API はリリースごとに変わるため、スキルは 1 つのリリース Pumpkin 0.3.1 に固定しています。シナリオ数は v0.12.0 時点のものです。
+> **非公式です。** Pumpkin プロジェクト、Mojang、Microsoft とは提携関係になく、これらの承認も受けていません。Pumpkin は開発初期段階にあり、プラグイン API はリリースごとに変わるため、スキルは 1 つのリリース Pumpkin 0.3.1 に固定しています。シナリオ数は v0.12.2 時点のものです。
 
 ## 数字の意味
 
 Pumpkin は Rust で書かれた Minecraft サーバーで、そのプラグインは WebAssembly コンポーネントです。スキルは、AI コーディングツールが自力では確実に見つけられない 3 つのものを提供します。サーバーが受け付けるビルド設定、プラグイン API の呼び出しの実際の挙動、そして API が報告しない間違いです。
 
-- **測定された差はビルド設定にあります。** 私たちの小規模な評価では、スキルなしのエージェントは 18 件中 11 件のプロジェクトで、サーバーが読み込まないコンパイルターゲットを設定しました。後に別のタスクで実施した回では 21 件中 9 件でした。スキルありの場合は、すべてのプロジェクトが読み込まれました。
+- **測定された差はビルド設定にあります。** 私たちの小規模な評価では、スキルなしのエージェントは 18 件中 11 件のプロジェクトで、サーバーが読み込まないコンパイルターゲットを設定しました。後に別のタスクで実施した回では 21 件中 9 件でした。この 2 回では、スキルありのプロジェクトはすべて読み込まれました。3 回目では 12 件中 1 件が読み込まれませんでした。テストサーバーが許可していないファイル権限を要求したためです。
 - **コードが良くなるわけではありません。** 双方にターゲットを伝えると、スキルなしのエージェントも動作するプラグインを書きました。ただし、ターン数とコストは約 2 倍でした。
 - **サンプルは少数、モデルは 1 つ、タスクは自作です。** 方法、数値、採点側の誤り、限界は [`eval/RESULTS.md`](eval/RESULTS.md) にあります。
 
@@ -87,7 +87,7 @@ flowchart LR
 
 実機チェックは終了コードを信用しません。プラグインの読み込みに失敗した Pumpkin サーバーも、起動はして終了コード 0 で終了するためです。一部のシナリオは対照群 (意図的に壊した `.wasm` など) で、チェッカーはこれを失敗として報告しなければなりません。
 
-スクリプトには Node.js 22 以降が必要で、npm パッケージは使いません。npm パッケージを持つのは [`verify/bedrock-client/`](verify/bedrock-client) の Bedrock クライアントだけです。コンパイルには、stable ツールチェーンと上記のターゲットを入れた rustup が必要です。実機チェックは、`targets.json` がサーバーバイナリを固定しているプラットフォームである Linux x64 と Windows x64 で動作します。 Linux では、固定しているサーバーに glibc 2.43 以降が必要です (Ubuntu 26.04。24.04 では起動しません)。最初の 3 レイヤーは、変更のたびに GitHub Actions で実行されます ([`skills-compile.yml`](.github/workflows/skills-compile.yml)、[`skills-runtime.yml`](.github/workflows/skills-runtime.yml))。プレイヤーのレイヤーには専用のワークフロー ([`skills-client.yml`](.github/workflows/skills-client.yml)) があり、毎週、手動実行時、テストクライアントの変更時に実行します。プレイヤーが参加するシナリオはときどき単独で失敗するため、すべての変更の通過条件にはしていません。Bedrock のレイヤーにも同様に [`skills-bedrock.yml`](.github/workflows/skills-bedrock.yml) があります。
+スクリプトには Node.js 22 以降が必要で、npm パッケージは使いません。npm パッケージを持つのは [`verify/bedrock-client/`](verify/bedrock-client) の Bedrock クライアントだけです。コンパイルには、stable ツールチェーンと上記のターゲットを入れた rustup が必要です。実機チェックは、`targets.json` がサーバーバイナリを固定しているプラットフォームである Linux x64 と Windows x64 で動作します。 Linux では、固定しているサーバーに glibc 2.43 以降が必要です (Ubuntu 26.04。24.04 では起動しません)。GitHub Actions は、静的チェックとコンパイルのレイヤーを変更のたびに ([`skills-compile.yml`](.github/workflows/skills-compile.yml))、サーバーのレイヤーをスキル、スクリプト、`verify/` の変更時に実行します ([`skills-runtime.yml`](.github/workflows/skills-runtime.yml))。プレイヤーのレイヤーには専用のワークフロー ([`skills-client.yml`](.github/workflows/skills-client.yml)) があり、毎週、手動実行時、テストクライアントの変更時に実行します。プレイヤーが参加するシナリオはときどき単独で失敗するため、すべての変更の通過条件にはしていません。Bedrock のレイヤーにも同様に [`skills-bedrock.yml`](.github/workflows/skills-bedrock.yml) があります。
 
 **実行していない項目**は各スキルの末尾に、「テストクライアントでプレイ済み」と `not run` を分けた表で記載しています。実際のゲームクライアントで確認した項目はありません。チェックが読み取るのはサーバーが送る内容であり、画面の表示ではありません。
 
@@ -202,9 +202,9 @@ Pumpkin-Plugin-Skills/
 │   ├── runtime/scenarios.json    # サーバーシナリオ。サーバーログで判定
 │   ├── client/                   # テストクライアントと、プレイヤーが必要なシナリオ
 │   ├── bedrock-client/           # ヘッドレス Bedrock クライアントとそのシナリオ
-│   └── fixtures/                 # 意図的に壊したプラグインや古いプラグイン (対照群)
+│   └── fixtures/                 # テスト用プラグイン: 意図的に壊したもの、古いもの、API 呼び出しを個別に試すもの
 ├── eval/                         # 評価:同じタスクをスキルありとなしで実行
-├── scripts/                      # 静的チェック、テンプレートのビルド、実機チェック、プレイヤーチェック、評価
+├── scripts/                      # 静的チェック、テンプレートのビルド、実機チェック、プレイヤーチェック、評価、リリース前チェック
 ├── targets.json                  # バージョンを記述する唯一の場所
 ├── CHANGELOG.md
 └── CLAUDE.md                     # このリポジトリで作業する AI エージェント向けの保守ルール (繁体字中国語)
@@ -232,7 +232,7 @@ Pumpkin-Plugin-Skills/
    node scripts/bedrock-check.mjs --install  # Bedrock player scenarios; Node.js 24
    ```
 
-6. すべての README のスキル表に行を追加し、スキル数を更新して、変更内容を `CHANGELOG.md` に記載します。
+6. すべての README のスキル表に行を追加し、スキル数とシナリオ数を更新して、変更内容を `CHANGELOG.md` に記載します。
 
 API に関する事実は、固定した `pumpkin-plugin-api` クレートのソースか実行結果に基づきます。記憶には頼りません。失敗したチェックは原因を突き止め、チェックを緩めることはしません。ルールの全文は [`CLAUDE.md`](CLAUDE.md) にあります。
 

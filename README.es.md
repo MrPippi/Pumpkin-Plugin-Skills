@@ -31,13 +31,13 @@ npx skills add MrPippi/Pumpkin-Plugin-Skills
 Después, pídele lo que necesites a tu herramienta de programación con IA con tus propias palabras: *«Añade un comando /shop que abra un menú de cofre del que no se pueda sacar nada».*
 
 > [!NOTE]
-> **No oficial.** Sin afiliación ni respaldo del proyecto Pumpkin, Mojang o Microsoft. Pumpkin está en una fase temprana de desarrollo y su API de plugins cambia entre versiones, así que las skills fijan una sola versión: Pumpkin 0.3.1. Las cifras de escenarios corresponden a v0.12.0.
+> **No oficial.** Sin afiliación ni respaldo del proyecto Pumpkin, Mojang o Microsoft. Pumpkin está en una fase temprana de desarrollo y su API de plugins cambia entre versiones, así que las skills fijan una sola versión: Pumpkin 0.3.1. Las cifras de escenarios corresponden a v0.12.2.
 
 ## Qué significan las cifras
 
 Pumpkin es el servidor de Minecraft escrito en Rust; sus plugins son componentes WebAssembly. Las skills le dan a una herramienta de programación con IA tres cosas que no puede averiguar por sí sola de forma fiable: la configuración de compilación que el servidor acepta, las llamadas de la API de plugins tal como se comportan en realidad y los errores de los que la API no informa.
 
-- **La diferencia medida está en la configuración de compilación.** En nuestra propia evaluación, de pequeño tamaño, los agentes sin las skills configuraron un objetivo de compilación que el servidor no carga en 11 de 18 proyectos, y en 9 de 21 en una ejecución posterior con otras tareas. Con las skills se cargaron todos los proyectos.
+- **La diferencia medida está en la configuración de compilación.** En nuestra propia evaluación, de pequeño tamaño, los agentes sin las skills configuraron un objetivo de compilación que el servidor no carga en 11 de 18 proyectos, y en 9 de 21 en una ejecución posterior con otras tareas. En esas dos ejecuciones se cargaron todos los proyectos escritos con las skills; en una tercera, 1 de 12 no se cargó, porque pedía un permiso de archivos que el servidor de pruebas no concede.
 - **No se trata de mejor código.** Una vez que a ambas partes se les indicó el objetivo, el agente sin skills también escribió plugins que funcionaban, con aproximadamente el doble de turnos y de coste.
 - **Muestra pequeña, un solo modelo, tareas propias.** El método, las cifras, los errores del evaluador y las limitaciones están en [`eval/RESULTS.md`](eval/RESULTS.md).
 
@@ -87,7 +87,7 @@ flowchart LR
 
 La comprobación en ejecución no se fía del código de salida: un servidor Pumpkin cuyo plugin no se cargó arranca igualmente y termina con 0. Algunos escenarios son controles negativos, como un `.wasm` roto a propósito, que el verificador debe notificar como fallo.
 
-Los scripts necesitan Node.js 22 o posterior y ningún paquete npm; solo el cliente Bedrock de [`verify/bedrock-client/`](verify/bedrock-client) los usa. Para compilar se necesita rustup con la toolchain stable y el objetivo indicado arriba. La comprobación en ejecución funciona en Linux x64 y Windows x64, las plataformas para las que `targets.json` fija un binario del servidor. En Linux, el servidor fijado necesita glibc 2.43 o posterior (Ubuntu 26.04; en 24.04 no arranca). Las tres primeras capas se ejecutan en GitHub Actions con cada cambio ([`skills-compile.yml`](.github/workflows/skills-compile.yml), [`skills-runtime.yml`](.github/workflows/skills-runtime.yml)). La capa de jugador tiene su propio workflow ([`skills-client.yml`](.github/workflows/skills-client.yml)), que se ejecuta semanalmente, bajo demanda y cuando cambia el cliente de pruebas: un escenario con un jugador falla por sí solo de vez en cuando, así que no bloquea cada cambio. La capa Bedrock tiene igualmente [`skills-bedrock.yml`](.github/workflows/skills-bedrock.yml).
+Los scripts necesitan Node.js 22 o posterior y ningún paquete npm; solo el cliente Bedrock de [`verify/bedrock-client/`](verify/bedrock-client) los usa. Para compilar se necesita rustup con la toolchain stable y el objetivo indicado arriba. La comprobación en ejecución funciona en Linux x64 y Windows x64, las plataformas para las que `targets.json` fija un binario del servidor. En Linux, el servidor fijado necesita glibc 2.43 o posterior (Ubuntu 26.04; en 24.04 no arranca). GitHub Actions ejecuta las capas estática y de compilación con cada cambio ([`skills-compile.yml`](.github/workflows/skills-compile.yml)) y la de servidor cuando cambian las skills, los scripts o `verify/` ([`skills-runtime.yml`](.github/workflows/skills-runtime.yml)). La capa de jugador tiene su propio workflow ([`skills-client.yml`](.github/workflows/skills-client.yml)), que se ejecuta semanalmente, bajo demanda y cuando cambia el cliente de pruebas: un escenario con un jugador falla por sí solo de vez en cuando, así que no bloquea cada cambio. La capa Bedrock tiene igualmente [`skills-bedrock.yml`](.github/workflows/skills-bedrock.yml).
 
 **Lo que no se ejecutó** está escrito al final de cada skill, en una tabla que separa lo «jugado por el cliente de pruebas» de `not run`. Nada de esto se ha observado en un cliente real del juego: las comprobaciones leen lo que envía el servidor, no lo que muestra la pantalla.
 
@@ -202,9 +202,9 @@ Pumpkin-Plugin-Skills/
 │   ├── runtime/scenarios.json    # Escenarios de servidor, juzgados a partir del registro del servidor
 │   ├── client/                   # Cliente de pruebas y los escenarios que necesitan un jugador
 │   ├── bedrock-client/           # Cliente Bedrock sin interfaz y sus escenarios
-│   └── fixtures/                 # Plugins rotos u obsoletos a propósito (controles negativos)
+│   └── fixtures/                 # Plugins de prueba: rotos u obsoletos a propósito, o que prueban llamadas sueltas de la API
 ├── eval/                         # Evaluación: las mismas tareas con y sin las skills
-├── scripts/                      # Comprobación estática, compilación de plantillas, comprobación en ejecución, comprobación con jugador, evaluación
+├── scripts/                      # Comprobación estática, compilación de plantillas, comprobación en ejecución, comprobación con jugador, evaluación, comprobación previa a la publicación
 ├── targets.json                  # El único lugar donde se escriben las versiones
 ├── CHANGELOG.md
 └── CLAUDE.md                     # Reglas de mantenimiento para agentes de IA que trabajan en este repositorio (chino tradicional)
@@ -232,7 +232,7 @@ Las contribuciones son bienvenidas. Para añadir una skill:
    node scripts/bedrock-check.mjs --install  # Bedrock player scenarios; Node.js 24
    ```
 
-6. Añade la fila a la tabla de skills de cada README, actualiza el número de skills y describe el cambio en `CHANGELOG.md`.
+6. Añade la fila a la tabla de skills de cada README, actualiza el número de skills y de escenarios y describe el cambio en `CHANGELOG.md`.
 
 Los datos sobre la API proceden del código fuente del crate `pumpkin-plugin-api` fijado o de una ejecución, nunca de la memoria. A una comprobación que falla se le busca la causa, no se relaja la comprobación. Las reglas completas están en [`CLAUDE.md`](CLAUDE.md).
 

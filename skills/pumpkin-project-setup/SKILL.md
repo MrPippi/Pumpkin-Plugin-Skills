@@ -237,6 +237,26 @@ After: the `on_load` and `on_unload` shown under "Project files". `new()`, `meta
 | Host calls | Mostly synchronous | Many `Player`, `World`, `Server`, `ItemStack` and `Inventory` methods are `async`: add `.await` |
 | IPC types | `wit::PluginId`, `wit::IpcMessage` | `PluginId`, `IpcMessage` at the crate root; `handle_ipc_message` is `async` |
 
+## Checklist
+
+1. `.cargo/config.toml` and `Cargo.lock` were copied along with the template.
+2. The package name is not `minecraft` or `pumpkin` and has no `:` in it.
+3. `crate-type = ["cdylib"]` and `register_plugin!` are still there.
+4. The `.wasm` comes from `target/wasm32-wasip3/release/` and lies directly in `plugins/`, once.
+5. The log has `Loaded <name>` and `plugins` lists the plugin. The exit code was not used as proof.
+6. Permissions the plugin asks for are in `allowed_permissions` when the server has no console.
+
+## Verification status
+
+| Behaviour | Status |
+|---|---|
+| Template compiles, loads, logs its line and is listed by `plugins` | compiled and run on the server |
+| Refused: a file that is not WebAssembly, a build for the old API, an `on_load` that returns an error, a permission that is not approved or is written with colons | run on the server |
+| A pre-approved permission lets the plugin load | run on the server |
+| The other messages under "Load failures" | seen on the server while writing the table, not repeated by a check |
+| The table of changes since 0.2.x, apart from the lifecycle | source only |
+| Bedrock: a player joins and chats on a server with the plugin | played by a headless Bedrock client |
+
 ## Not covered
 
 - Plugin tests inside the server: the GameTest registration and simulated players of the API return `not implemented` in this release. Verify a plugin by loading it and reading the log.

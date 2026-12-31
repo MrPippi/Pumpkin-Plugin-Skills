@@ -31,13 +31,13 @@ npx skills add MrPippi/Pumpkin-Plugin-Skills
 그런 다음 AI 코딩 도구에 평소 말로 요청하면 됩니다. *"아무것도 꺼낼 수 없는 상자 메뉴를 여는 /shop 명령어를 추가해 줘."*
 
 > [!NOTE]
-> **비공식 프로젝트입니다.** Pumpkin 프로젝트, Mojang, Microsoft와 제휴 관계가 없으며 이들의 보증을 받지 않았습니다. Pumpkin은 초기 개발 단계이고 플러그인 API가 릴리스마다 바뀌므로, 스킬은 하나의 릴리스인 Pumpkin 0.3.1에 고정되어 있습니다. 시나리오 수는 v0.12.0 기준입니다.
+> **비공식 프로젝트입니다.** Pumpkin 프로젝트, Mojang, Microsoft와 제휴 관계가 없으며 이들의 보증을 받지 않았습니다. Pumpkin은 초기 개발 단계이고 플러그인 API가 릴리스마다 바뀌므로, 스킬은 하나의 릴리스인 Pumpkin 0.3.1에 고정되어 있습니다. 시나리오 수는 v0.12.2 기준입니다.
 
 ## 수치의 의미
 
 Pumpkin은 Rust로 작성된 Minecraft 서버이며, 플러그인은 WebAssembly 컴포넌트입니다. 스킬은 AI 코딩 도구가 스스로는 안정적으로 알아내지 못하는 세 가지를 제공합니다. 서버가 받아들이는 빌드 설정, 플러그인 API 호출의 실제 동작, 그리고 API가 알려 주지 않는 실수입니다.
 
-- **측정된 차이는 빌드 설정입니다.** 자체적으로 진행한 소규모 평가에서, 스킬이 없는 에이전트는 18개 프로젝트 중 11개에서 서버가 로드하지 않는 컴파일 타깃을 설정했고, 이후 다른 과제로 실행했을 때는 21개 중 9개에서 그랬습니다. 스킬이 있을 때는 모든 프로젝트가 로드되었습니다.
+- **측정된 차이는 빌드 설정입니다.** 자체적으로 진행한 소규모 평가에서, 스킬이 없는 에이전트는 18개 프로젝트 중 11개에서 서버가 로드하지 않는 컴파일 타깃을 설정했고, 이후 다른 과제로 실행했을 때는 21개 중 9개에서 그랬습니다. 이 두 번의 실행에서는 스킬을 사용한 프로젝트가 모두 로드되었습니다. 세 번째 실행에서는 12개 중 1개가 로드되지 않았는데, 테스트 서버가 허용하지 않는 파일 권한을 요청했기 때문입니다.
 - **코드가 더 좋아지는 것은 아닙니다.** 양쪽에 타깃을 알려 주자, 스킬이 없는 에이전트도 약 두 배의 턴과 비용을 들여 동작하는 플러그인을 작성했습니다.
 - **표본이 작고, 모델은 하나이며, 과제는 자체 제작입니다.** 방법, 수치, 채점기 오류, 한계는 [`eval/RESULTS.md`](eval/RESULTS.md)에 있습니다.
 
@@ -87,7 +87,7 @@ flowchart LR
 
 런타임 검사는 종료 코드를 신뢰하지 않습니다. Pumpkin 서버는 플러그인 로드에 실패해도 그대로 시작하고 0으로 종료하기 때문입니다. 일부 시나리오는 일부러 손상시킨 `.wasm`과 같은 음성 대조군이며, 검사기는 이를 실패로 보고해야 합니다.
 
-스크립트에는 Node.js 22 이상이 필요하고 npm 패키지는 필요하지 않습니다. [`verify/bedrock-client/`](verify/bedrock-client)의 Bedrock 클라이언트만 패키지를 사용합니다. 컴파일에는 stable 툴체인과 위의 타깃을 갖춘 rustup이 필요합니다. 런타임 검사는 `targets.json`이 서버 바이너리를 고정해 둔 플랫폼인 Linux x64와 Windows x64에서 실행됩니다. Linux에서는 고정된 서버에 glibc 2.43 이상이 필요합니다(Ubuntu 26.04, 24.04에서는 시작되지 않음). 처음 세 단계는 변경이 있을 때마다 GitHub Actions에서 실행됩니다([`skills-compile.yml`](.github/workflows/skills-compile.yml), [`skills-runtime.yml`](.github/workflows/skills-runtime.yml)). 플레이어 단계는 별도의 워크플로([`skills-client.yml`](.github/workflows/skills-client.yml))가 있으며 매주, 요청 시, 테스트 클라이언트가 변경될 때 실행됩니다. 플레이어가 들어가는 시나리오는 가끔 저절로 실패하므로 모든 변경의 통과 조건으로 두지 않습니다. Bedrock 단계에도 마찬가지로 [`skills-bedrock.yml`](.github/workflows/skills-bedrock.yml)이 있습니다.
+스크립트에는 Node.js 22 이상이 필요하고 npm 패키지는 필요하지 않습니다. [`verify/bedrock-client/`](verify/bedrock-client)의 Bedrock 클라이언트만 패키지를 사용합니다. 컴파일에는 stable 툴체인과 위의 타깃을 갖춘 rustup이 필요합니다. 런타임 검사는 `targets.json`이 서버 바이너리를 고정해 둔 플랫폼인 Linux x64와 Windows x64에서 실행됩니다. Linux에서는 고정된 서버에 glibc 2.43 이상이 필요합니다(Ubuntu 26.04, 24.04에서는 시작되지 않음). GitHub Actions는 정적 검사와 컴파일 단계를 변경이 있을 때마다 실행하고([`skills-compile.yml`](.github/workflows/skills-compile.yml)), 서버 단계는 스킬, 스크립트 또는 `verify/`가 변경될 때 실행합니다([`skills-runtime.yml`](.github/workflows/skills-runtime.yml)). 플레이어 단계는 별도의 워크플로([`skills-client.yml`](.github/workflows/skills-client.yml))가 있으며 매주, 요청 시, 테스트 클라이언트가 변경될 때 실행됩니다. 플레이어가 들어가는 시나리오는 가끔 저절로 실패하므로 모든 변경의 통과 조건으로 두지 않습니다. Bedrock 단계에도 마찬가지로 [`skills-bedrock.yml`](.github/workflows/skills-bedrock.yml)이 있습니다.
 
 **실행하지 않은 것**은 모든 스킬의 끝에, "테스트 클라이언트로 플레이함"과 `not run`을 구분한 표로 적혀 있습니다. 여기의 어떤 것도 실제 게임 클라이언트에서 눈으로 확인하지 않았습니다. 검사는 화면에 보이는 것이 아니라 서버가 보내는 것을 읽습니다.
 
@@ -202,9 +202,9 @@ Pumpkin-Plugin-Skills/
 │   ├── runtime/scenarios.json    # 서버 로그로 판정하는 서버 시나리오
 │   ├── client/                   # 테스트 클라이언트와 플레이어가 필요한 시나리오
 │   ├── bedrock-client/           # 헤드리스 Bedrock 클라이언트와 그 시나리오
-│   └── fixtures/                 # 일부러 손상시켰거나 구버전인 플러그인(음성 대조군)
+│   └── fixtures/                 # 테스트용 플러그인: 일부러 손상시킨 것, 구버전, API 호출을 하나씩 시험하는 것
 ├── eval/                         # 평가: 스킬이 있을 때와 없을 때의 같은 과제
-├── scripts/                      # 정적 검사, 템플릿 빌드, 런타임 검사, 플레이어 검사, 평가
+├── scripts/                      # 정적 검사, 템플릿 빌드, 런타임 검사, 플레이어 검사, 평가, 릴리스 전 검사
 ├── targets.json                  # 버전을 적는 유일한 곳
 ├── CHANGELOG.md
 └── CLAUDE.md                     # 이 저장소에서 작업하는 AI 에이전트를 위한 유지보수 규칙(번체 중국어)
@@ -232,7 +232,7 @@ Pumpkin-Plugin-Skills/
    node scripts/bedrock-check.mjs --install  # Bedrock player scenarios; Node.js 24
    ```
 
-6. 모든 README의 스킬 표에 행을 추가하고, 스킬 수를 갱신하며, `CHANGELOG.md`에 변경 내용을 적습니다.
+6. 모든 README의 스킬 표에 행을 추가하고, 스킬 수와 시나리오 수를 갱신하며, `CHANGELOG.md`에 변경 내용을 적습니다.
 
 API에 관한 사실은 고정된 `pumpkin-plugin-api` 크레이트의 소스나 실제 실행에서 가져오며, 기억에 의존하지 않습니다. 검사가 실패하면 검사를 느슨하게 만들지 않고 원인을 찾습니다. 전체 규칙은 [`CLAUDE.md`](CLAUDE.md)에 있습니다.
 

@@ -31,13 +31,14 @@ Pumpkin-Plugin-Skills/
 │   ├── runtime/scenarios.json    ← 實機情境（只看伺服器記錄）
 │   ├── client/                   ← 測試客戶端（azalea，需要 nightly）與 scenarios.json（需要玩家操作的情境）
 │   ├── bedrock-client/           ← Bedrock 測試客戶端（自己的 npm 套件）與 scenarios.json
-│   └── fixtures/<name>/          ← 測試用插件（故意寫壞或用舊版 API），是獨立 Cargo 專案，不屬於任何技能
+│   └── fixtures/<name>/          ← 測試用插件（故意寫壞、用舊版 API，或逐一試 API 呼叫的探測插件），是獨立 Cargo 專案，不屬於任何技能
 ├── eval/                         ← 技能評測：tasks/<id>/task.json、README.md、RESULTS.md
 ├── scripts/                      ← Node.js .mjs，不加 npm 套件
-│   ├── check-skills.mjs          ← 靜態檢查（含每份 README 的技能表、技能數量與 registry 一致）
+│   ├── check-skills.mjs          ← 靜態檢查（含每份 README 的技能表、技能數量、情境數量與版本，CHANGELOG 最新一筆，評測任務清單）
+│   ├── release-check.mjs         ← 發布前檢查（需要網路）；見「發布」
 │   ├── compile-templates.mjs     ← 編譯範本
 │   ├── runtime-check.mjs         ← 實機檢查
-│   ├── client-check.mjs          ← 玩家情境檢查（CI 只在每週與手動觸發時跑）
+│   ├── client-check.mjs          ← 玩家情境檢查（CI 在每週、手動、測試客戶端或其執行腳本變更時跑）
 │   ├── bedrock-check.mjs         ← Bedrock 玩家情境檢查
 │   ├── eval-generate.mjs         ← 評測：讓 agent 解題（會花錢，未經確認不要執行）
 │   ├── eval-score.mjs            ← 評測：評分與 --self-test（不啟動 agent）
@@ -71,6 +72,7 @@ Pumpkin-Plugin-Skills/
 ```sh
 node --test "scripts/tests/*.test.mjs"   # 腳本的單元測試
 node scripts/check-skills.mjs            # 靜態檢查，不需要 Rust
+node scripts/release-check.mjs           # 發布前；需要網路，不會發布任何東西
 node scripts/compile-templates.mjs       # 需要 rustup stable 與 targets.json 的編譯目標
 node scripts/runtime-check.mjs           # Linux x64（glibc 2.43 以上）或 Windows x64；先跑過 compile-templates
 node scripts/client-check.mjs --build    # 玩家情境；--build 會編譯 verify/client（需要它的 nightly 工具鏈）
@@ -100,8 +102,8 @@ node scripts/bedrock-check.mjs --install  # Bedrock 玩家情境；Node 24；--i
 
 - `README.md`（英文）是原文，其他語言是它的翻譯：章節、表格、程式碼區塊、連結逐段相同，只翻譯文字。改 README 時先改英文，再同步每一份翻譯，不可只改其中幾份。
 - zh-TW 以外的翻譯由 AI 產生，沒有母語者校對過。
-- 開頭的情境數量（伺服器／Java 玩家／Bedrock 玩家）是寫死的，`verify/` 的情境數變動時要一起改，並更新旁邊註明的版本。
-- `check-skills.mjs` 對每份 README 檢查技能表、技能數量徽章與版本號；翻譯文字本身不檢查。
+- 開頭的情境數量（伺服器／Java 玩家／Bedrock 玩家）和旁邊註明的版本是寫死的：`verify/` 的情境數或 registry 的 `version` 變動時，每份 README 都要改。
+- `check-skills.mjs` 對每份 README 檢查技能表、技能數量、情境數量與版本號；文字敘述與翻譯本身不檢查，發布前要人工讀過（見「發布」）。
 
 ## SKILL.md 結構
 
@@ -257,6 +259,19 @@ description: "中文說明。English description with trigger phrases."
   只用來把玩家帶到題目要的情況，例如去地獄；題目不提它）。
 - 題目只描述要驗證的行為與評分器需要的固定名稱（插件名 `eval-plugin`、指令、格子），不可提示作法、版本或常見錯誤。
 - 結果如實寫進 `eval/RESULTS.md`，包含失敗與「技能沒有差別」的任務。無技能組全部通過時，先檢討題目，不要再加技能。
+
+## 發布
+
+每次發布前都要確認文件符合現況。順序：
+
+1. `main` 上跑 `node scripts/release-check.mjs` 與「常用指令」的檢查。前者檢查：工作目錄乾淨且等於 `origin/main`、版本還沒有 tag、
+   每個 workflow 在 `main` 上最近一次通過且之後相關檔案沒變、文件連結有效，並列出固定版本是否有更新的發布。
+2. 逐項讀完它印出的「To be read by hand」清單：腳本查不出來的是文字敘述（例如「每個技能都有…」「只測過…」「等到…就換回」）。
+   範圍是每份 README、本檔、`eval/README.md`、每個 `SKILL.md` 的驗證狀態，以及腳本開頭的說明。
+3. 把發現告訴使用者。有不符的先開 PR 修正並合併，再從第 1 步重來；沒修的不可發布。
+4. 使用者同意後才發布：tag `v<registry 的 version>`，內容取自 `CHANGELOG.md` 中上次發布之後的每一筆。
+
+文件裡新發現一種過時方式時，能用腳本判斷的加進 `check-skills.mjs`，不能的加進 `release-check.mjs` 的清單。
 
 ## Git
 
