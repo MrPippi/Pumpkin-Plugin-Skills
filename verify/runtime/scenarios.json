@@ -749,7 +749,7 @@
           "^world dropmain: Err\\(\"Cannot unload the primary/default world\"\\)$",
           "^world dropnone: Err\\(\"World 'nowhere' not found\"\\)$",
           "^world drop: Ok\\(\\(\\)\\) loaded=false$",
-          "Ignoring conflicting custom seed 7 for world at world/room; keeping persisted seed 42",
+          "Ignoring conflicting custom seed 7 for world at world[\\\\/]room; keeping persisted seed 42",
           "^world again: room minecraft:overworld seed 42$",
           "^world escape: outside minecraft:overworld seed "
         ]
@@ -855,6 +855,59 @@
         "plugins": [],
         "problems": [
           "Skipping plugin \"my-shop\": dependency my-bank is not active"
+        ]
+      }
+    },
+    {
+      "id": "display-entities-load",
+      "skills": [
+        "pumpkin-display-entities"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-display-entities/assets/template"
+        }
+      ],
+      "commands": [
+        "plugins",
+        "holo text hello",
+        "holo stand",
+        "holo remove"
+      ],
+      "expect": {
+        "verdict": "pass",
+        "plugins": [
+          "my-holograms"
+        ],
+        "log": [
+          "my-holograms 0\\.1\\.0 loaded",
+          "Could not parse command: Only a player can do this\\."
+        ]
+      }
+    },
+    {
+      "id": "combat-load",
+      "skills": [
+        "pumpkin-combat"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-combat/assets/template"
+        }
+      ],
+      "commands": [
+        "plugins",
+        "pvp on",
+        "kills"
+      ],
+      "expect": {
+        "verdict": "pass",
+        "plugins": [
+          "my-combat"
+        ],
+        "log": [
+          "my-combat 0\\.1\\.0 loaded",
+          "Could not parse command: Only a player can do this\\."
         ]
       }
     }
