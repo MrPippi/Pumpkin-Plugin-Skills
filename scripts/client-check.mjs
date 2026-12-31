@@ -5,6 +5,7 @@
  *   node scripts/compile-templates.mjs
  *   node scripts/client-check.mjs --build            builds verify/client first (needs its nightly toolchain)
  *   node scripts/client-check.mjs [--logs] [scenario ...]
+ *   node scripts/client-check.mjs --part=2/6       every sixth scenario, from the second; CI runs the parts side by side
  *
  * Each scenario in verify/client/scenarios.json runs on a new loopback-only server in offline
  * mode. Once the client reports that it spawned, the script sends the scenario's `setup`
@@ -22,7 +23,7 @@ import { CACHE_DIR, REPO_ROOT, readTargets, readText, rel } from './lib/repo.mjs
 import { readRegistry } from './lib/registry.mjs';
 import { listFixtures, listTemplates } from './lib/templates.mjs';
 import { installPlugins } from './lib/plugins-dir.mjs';
-import { CLIENT, CLIENT_TARGET, reportResults, runClientScenario, selectScenarios } from './lib/client-run.mjs';
+import { CLIENT, CLIENT_TARGET, partOf, reportResults, runClientScenario, selectScenarios } from './lib/client-run.mjs';
 import { downloadServer, pinnedServer } from './lib/pumpkin-server.mjs';
 
 const CLIENT_DIR = path.join(REPO_ROOT, 'verify', 'client');
@@ -65,10 +66,15 @@ function loadScenarios(only, registry) {
 async function main() {
   const args = process.argv.slice(2);
   const flags = args.filter((arg) => arg.startsWith('--'));
+  const unknown = flags.filter((flag) => !['--build', '--logs'].includes(flag) && !flag.startsWith('--part='));
+  if (unknown.length) throw new Error(`Unknown argument(s): ${unknown.join(', ')}`);
   const targets = readTargets();
   pinnedServer(targets);
   const registry = readRegistry();
-  const scenarios = loadScenarios(args.filter((arg) => !arg.startsWith('--')), registry);
+  const selected = loadScenarios(args.filter((arg) => !arg.startsWith('--')), registry);
+  const part = flags.find((flag) => flag.startsWith('--part='))?.slice('--part='.length);
+  const scenarios = part ? partOf(selected, part) : selected;
+  if (part) console.log(`part ${part}: ${scenarios.length} of ${selected.length} scenarios`);
   if (flags.includes('--build')) buildClient();
   if (!fs.existsSync(CLIENT)) throw new Error(`${rel(CLIENT)} is missing. Run: node scripts/client-check.mjs --build`);
   const projects = { templates: listTemplates(registry, targets), fixtures: listFixtures(targets) };

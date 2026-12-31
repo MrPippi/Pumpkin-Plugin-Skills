@@ -226,6 +226,18 @@ export function selectScenarios(scenarios, only, skillIds, file, own = () => {})
   return scenarios.filter((s) => only.length === 0 || only.includes(s.id));
 }
 
+/**
+ * One part of the scenarios for a run split over several machines. `part` is `2/6`: every sixth
+ * scenario from the second on, so that long scenarios, which stand side by side in the file, spread.
+ */
+export function partOf(scenarios, part) {
+  const [, index, count] = part.match(/^(\d+)\/(\d+)$/)?.map(Number) ?? [];
+  if (!(index >= 1 && index <= count)) throw new Error(`--part must look like 2/6 (got ${JSON.stringify(part)})`);
+  const chosen = scenarios.filter((_, at) => at % count === index - 1);
+  if (!chosen.length) throw new Error(`--part=${part} holds none of the ${scenarios.length} scenarios`);
+  return chosen;
+}
+
 /** Prints the outcome of a run, with the whole output of the failed (or, with `logs`, all) scenarios. */
 export function reportResults(results, logs) {
   for (const r of results) {
