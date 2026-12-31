@@ -30,8 +30,8 @@ Results: [`RESULTS.md`](RESULTS.md).
 The first seven tasks were used in the runs of `RESULTS.md` and, once both sides knew the compile target, passed almost every time without
 skills. They were then reviewed against what the skills warn about (the table "What the server
 does" of each `SKILL.md`), and `item-trade`, `block-marker`, `coins-sidebar` and `home-and-heal` were written for the skills that
-had no task. The last four tasks came with the four skills of version 0.12.0 and **have not been used
-in a paid run yet**. For all of them:
+had no task. The last four tasks came with the four skills of version 0.12.0 and were
+used in run 6. For all of them:
 
 - For every new or extended check, a second solution was written that makes the mistake the skill
   warns about. It builds, loads and passes the other checks, and fails that check. A check no such

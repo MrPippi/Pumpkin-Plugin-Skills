@@ -17,7 +17,7 @@
 <table>
 <tr>
 <td align="center"><h3>17</h3>個技能，各附一個<br>完整的 Cargo 專案</td>
-<td align="center"><h3>227</h3>個在真實伺服器上跑的情境<br>30 伺服器 · 177 Java 玩家 · 20 Bedrock 玩家</td>
+<td align="center"><h3>229</h3>個在真實伺服器上跑的情境<br>32 伺服器 · 177 Java 玩家 · 20 Bedrock 玩家</td>
 <td align="center"><h3>21/21 對 12/21</h3>伺服器載入得了的專案，<br>有技能與沒有技能</td>
 </tr>
 </table>

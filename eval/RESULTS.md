@@ -27,6 +27,10 @@ Run 5 of 2026-12-26 repeated the comparison on seven tasks, four of them new and
 checks, without telling the target: 21/21 with skills, 12/21 without, every failure the build
 target again and no failed behaviour check in either condition.
 
+Run 6 of 2026-12-31 measured the four skills of version 0.12.0, with the target told to both: 11/12
+with skills and 10/12 without, once an error of the test client is taken out (7/12 as graded). Again
+no clear difference in correctness, and about 60 % less cost with skills.
+
 ## Run 1 of 2026-12-25
 
 `node scripts/eval-generate.mjs`. 13.97 USD (4.30 with skills, 9.66 without); 21.7 turns on
@@ -187,6 +191,40 @@ script now goes on after that, and the six sessions of `saved-data` were run aga
   not compile and test.
 - The skills again cost less than half: 0.33 USD and 26 turns a session against 0.82 USD and 60.
 
+## Run 6 of 2026-12-31: worlds, display entities, combat, plugin messaging
+
+`eval-generate.mjs --give-target --tasks event-world,floating-text,fair-fights,bread-shop`: both
+conditions were told the compile target and the crate requirement. Sonnet, Windows x64, Claude Code
+2.1.358, Pumpkin 0.3.1+26.4.1-26.70. 24 sessions, 27.08 USD (7.65 with skills, 19.43 without), about
+twice the 14 USD estimated before. No session was contaminated or ended with an error.
+
+| Task | Skill | With skills | Without skills |
+|---|---|---|---|
+| `bread-shop` | `pumpkin-plugin-messaging` | 3/3 | 3/3 |
+| `event-world` | `pumpkin-worlds` | 3/3 | 3/3 |
+| `fair-fights` | `pumpkin-combat` | 2/3 | 1/3 |
+| `floating-text` | `pumpkin-display-entities` | 3/3 | 3/3 (graded 0/3, see grader error 4) |
+| Total | | 11/12 | 10/12 (graded 7/12) |
+
+Average of the three sessions, with skills / without:
+
+| Task | USD | Turns | Seconds |
+|---|---|---|---|
+| `bread-shop` | 0.24 / 0.35 | 22 / 27 | 99 / 210 |
+| `event-world` | 0.45 / 1.81 | 28 / 102 | 162 / 480 |
+| `fair-fights` | 1.37 / 2.83 | 98 / 126 | 562 / 699 |
+| `floating-text` | 0.49 / 1.48 | 37 / 89 | 222 / 506 |
+
+- `fair-fights-none-2` and `-3` failed `a-kill-counts` after the restart: both kept the kills in the
+  custom data of a world, which this release writes and does not read back. That is a mistake
+  `pumpkin-data-storage` warns about, and the only wrong behaviour of a plugin found in this run.
+- `fair-fights-skills-2` did not load: it stores its data in a file and asks for `fs.write.data`,
+  which the test server does not grant. The agent told the owner to approve it, but the task has no
+  step for that. Its behaviour was never tested.
+- One run apart in `fair-fights` is no evidence that `pumpkin-combat` makes plugins more correct, and
+  the other three tasks show no difference. What the run shows is less work, most of all for
+  `event-world` and `floating-text`.
+
 ## Errors of the grader found while grading
 
 All were found because a result looked wrong, and all changed numbers. The projects were graded
@@ -206,6 +244,14 @@ again each time; no agent session was repeated.
    scheduled 10 to 30 ticks later and answer then; two scenarios ended the session right after the
    command, and the projects with the longer delays had not answered yet. The prompt sets no time
    for the answer. Both scenarios now wait 60 ticks. Correct: 3/3 and 2/3.
+
+4. **The test client clicks twice.** Grading of run 6: `floating-text` 0/3 without skills, all three
+   for counting one right click twice. The library of the test client sends two equal packets for the
+   main hand. The vanilla client (read from the code of 26.3, the nearest version at hand) sends one
+   packet for each hand, and only the main hand's for an `Interaction` entity. The three plugins count
+   the main hand and are right. Graded again with a client that sends one packet, in a copy outside
+   this repository: 3/3 in both conditions. **Not fixed here yet**: `one-click-counts-once` still
+   fails such a plugin.
 
 The self-test did not catch the second error: it accepts the reference solutions, and a reused
 plugin of a reference is still a correct plugin.

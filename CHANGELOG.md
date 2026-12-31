@@ -27,12 +27,14 @@ Notable changes to the skills and their verification. Versions of the skill coll
   `!throw <Kind>` pick the entity.
 - Fixtures `world-probe`, `display-probe`, `combat-probe`, `ipc-probe`, `ipc-peer` and `coin-bank`.
 - Evaluation tasks `event-world`, `floating-text`, `fair-fights` and `bread-shop`, one for each new
-  skill, each with a reference solution. No agent has been measured on them yet.
-- Scenarios: 30 server, 177 Java player, 20 Bedrock player. The Bedrock scenarios were also run on
+  skill, each with a reference solution. The paid run is run 6 in `eval/RESULTS.md`: the skills saved
+  about 60 % of the cost and showed no clear difference in correctness.
+- Scenarios: 32 server, 177 Java player, 20 Bedrock player. The Bedrock scenarios were also run on
   Linux x64 (Ubuntu 26.04).
 
 ### Fixed
 
+- `world-probe-what-is-saved` expected a path with `/` in a log line and failed on Windows.
 - The check scripts end after all their output is written. Before, a failed run lost the rest of its
   report when the output went through a pipe, as on GitHub Actions, with the failed scenario in it.
 - `probe-mob-frozen-does-not-walk` compares the mob's place with the one where it was frozen. It took
