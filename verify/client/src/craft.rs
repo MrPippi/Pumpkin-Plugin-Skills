@@ -14,7 +14,7 @@ use azalea::{
 
 use crate::{
     scenarios::say,
-    steps::{Outcome, PATIENCE_TICKS, fail, item_at, own_slots, screen, wait_for_block},
+    steps::{Outcome, PATIENCE_TICKS, fail, item_at, own_slots, screen, wait_for_block, wait_own_slot_with},
 };
 
 /// The result slot of the player's own grid and of a crafting table.
@@ -68,6 +68,7 @@ const TAKE: &str = "take ";
 
 /// Moves one item: picks the stack up, puts one down with a right click, puts the rest back.
 async fn put_one(bot: &Client, opened: &ContainerHandleRef, kind: ItemKind, to: usize) -> Outcome<()> {
+    wait_own_slot_with(bot, kind).await?;
     let from = source(bot, kind)?;
     opened.left_click(from);
     bot.wait_ticks(CLICK_TICKS).await;

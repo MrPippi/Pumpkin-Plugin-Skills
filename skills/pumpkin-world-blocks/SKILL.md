@@ -185,7 +185,7 @@ The record lives in memory. If placed blocks must be removable after a restart, 
 | A block placed with empty flags is on the server and not in the client's world | played by the test client with a test plugin (negative control) |
 | `true` for a far chunk and outside the build height with nothing placed; one stairs state | run once by hand, not part of the repeated checks |
 | Whether a block set in an unloaded chunk appears when the chunk loads later | not run |
-| Other worlds than the overworld, custom worlds | not run |
+| Other worlds than the overworld, custom worlds | not run with this template |
 | Block entities (chests, signs), biomes, light | not run |
 | Large areas, performance | not run |
 | Bedrock: `/blocks pillar` and `/blocks clear` answer (the blocks on the client were not read) | played by a headless Bedrock client (join, chat, commands, received screen packets); menu clicks, blocks, movement not run |
