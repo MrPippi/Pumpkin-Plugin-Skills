@@ -212,6 +212,8 @@ description: "中文說明。English description with trigger phrases."
   `billboard`、縮放、位移、旋轉、補間時間與方框大小；`!click Interaction`、`!hit Interaction` 指名最近的那一種實體。
 - `verify/fixtures/combat-probe/` 把一場戰鬥的事件依序寫進伺服器記錄（`event damage`、`event by-entity`、`event push`、`event player-death` 等），
   `/fight <模式>` 決定之後怎麼改這些事件，`/fight hard` 讓下一擊造成 100 點傷害。
+  `event damage` 記錄的是探測插件收到的值：Linux 上插件的載入順序不固定，範本可能已經先改過。要斷言傷害用 `event last damage`（所有插件處理完之後的值）。
+  放了兩個插件的情境，斷言要兩種載入順序都成立；`EventPriority` 不影響順序。
 - 需要兩位玩家的情境用 `guest`（`{ client, say }`）：第二個客戶端叫 `guest`，在 `setup` 之前加入，印出的行以 `GUEST` 開頭。兩邊各跑各的，只能用 `~<tick>` 對時；
   被打的人會被擊退到打不到的地方，要連打時先傳送回來。`!throw <種類>` 朝目標丟出手上的物品，目標要在 4 格以外，太近會變成右鍵點擊它。
 - 客戶端每次收到生命值都會印 `CLIENT SHOW health <生命> food <飢餓>`。

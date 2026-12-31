@@ -3,6 +3,26 @@
 Notable changes to the skills and their verification. Versions of the skill collection are the
 `version` of `skills/skills-registry.yml`.
 
+## 0.12.1 - 2026-12-31
+
+### Changed
+
+- `pumpkin-events` 1.0.3: which plugin sees an event first depends on the order in which the system
+  lists the plugin files, and that is not fixed on Linux.
+- `pumpkin-mobs-ai` 1.0.2: more about mobs that sink into the floor when the server starts again.
+- Scenarios: 30 server, 174 Java player, 19 Bedrock player.
+
+### Fixed
+
+- `combat-fall-alone-does-not-kill` failed when the template was loaded before the probe, which then
+  logged the damage the template had already lowered. It now checks the damage after all plugins, and
+  the new `probe-combat-fall-kills` shows that the same fall kills without the template.
+- `combat-fall-after-a-hit-is-a-kill` could fail in the same way: the template had already changed the
+  death message that the probe logged. It now checks the damage of the fall instead.
+- `probe-mob-goals-return-after-restart` failed when the mob had sunk through the platform while the
+  server started. It brings the mob back before it looks at what the mob does,
+  and the player stands farther away, so that the mob does not kill the player first.
+
 ## 0.12.0 - 2026-12-31
 
 ### Added

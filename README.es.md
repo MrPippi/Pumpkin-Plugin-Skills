@@ -17,7 +17,7 @@
 <table>
 <tr>
 <td align="center"><h3>16</h3>skills, cada una con un<br>proyecto Cargo completo</td>
-<td align="center"><h3>222</h3>escenarios en un servidor real<br>30 de servidor · 173 con jugador Java · 19 con jugador Bedrock</td>
+<td align="center"><h3>223</h3>escenarios en un servidor real<br>30 de servidor · 174 con jugador Java · 19 con jugador Bedrock</td>
 <td align="center"><h3>21/21 vs 12/21</h3>proyectos que el servidor cargó,<br>con y sin las skills</td>
 </tr>
 </table>

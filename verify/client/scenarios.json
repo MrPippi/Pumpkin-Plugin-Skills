@@ -4332,7 +4332,7 @@
       "client": "mobs",
       "say": [
         "/mob floor",
-        "/mob aside",
+        "/mob corner",
         "/mob husk",
         "/mob clear",
         "/mob halt",
@@ -4353,6 +4353,8 @@
           "say": [
             "~20",
             "/mob marked",
+            "/mob here",
+            "~20",
             "/mob who"
           ],
           "output": [
@@ -5574,7 +5576,7 @@
         ]
       },
       "log": [
-        "event player-death guest \"guest .*fell"
+        "event last damage guest\\(20\\.0\\) DamageType::Fall 37\\.0"
       ]
     },
     {
@@ -5612,7 +5614,38 @@
         "hit the ground"
       ],
       "log": [
-        "event damage probe\\(20\\.0\\) DamageType::Fall 3\\d\\.0"
+        "event last damage probe\\(20\\.0\\) DamageType::Fall 19\\.0"
+      ]
+    },
+    {
+      "id": "probe-combat-fall-kills",
+      "skills": [
+        "pumpkin-combat"
+      ],
+      "plugins": [
+        {
+          "fixture": "combat-probe"
+        }
+      ],
+      "client": "mobs",
+      "say": [
+        "/fight floor",
+        "/tp @s 3 240 0",
+        "~120"
+      ],
+      "setup": [
+        {
+          "command": "op probe",
+          "ack": "probe"
+        }
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT SHOW health 0\\.0 ",
+        "^CLIENT CHAT probe (fell|hit the ground)"
+      ],
+      "log": [
+        "event last damage probe\\(20\\.0\\) DamageType::Fall 37\\.0"
       ]
     },
     {
