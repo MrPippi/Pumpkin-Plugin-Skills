@@ -4352,12 +4352,13 @@
           "restart": true,
           "say": [
             "~20",
-            "/mob marked",
-            "/mob who"
+            "/mob marked"
           ],
           "output": [
-            "^CLIENT CHAT mob marked: marked 1: .*$",
-            "^CLIENT CHAT mob who: target EntityType::Player$"
+            "^CLIENT CHAT mob marked: marked 1: .*$"
+          ],
+          "log": [
+            "event target some=true reason TargetReason::ClosestPlayer"
           ]
         }
       ]
