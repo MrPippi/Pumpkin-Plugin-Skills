@@ -479,6 +479,105 @@
       "output": [
         "^CLIENT CHAT Your pet is gone\\.$"
       ]
+    },
+    {
+      "id": "arena-round-trip",
+      "skills": [
+        "pumpkin-worlds"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-worlds/assets/template"
+        },
+        {
+          "fixture": "world-probe"
+        }
+      ],
+      "say": [
+        "/arena join",
+        "?The arena is not open",
+        "/arena-admin open",
+        "?^CLIENT CHAT The arena is open\\.$",
+        "/arena join",
+        "?^CLIENT CHAT Welcome to the arena\\.$",
+        "/world where",
+        "?^CLIENT CHAT world where: my-worlds_arena ",
+        "/arena leave",
+        "?^CLIENT CHAT You left the arena\\.$",
+        "/world where",
+        "?^CLIENT CHAT world where: world minecraft:overworld ",
+        "/arena-admin close",
+        "?^CLIENT CHAT The arena is closed\\.$"
+      ],
+      "setup": [
+        {
+          "command": "op probe",
+          "ack": "probe"
+        }
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT world where: my-worlds_arena minecraft:overworld at 0\\.5 ",
+        "^CLIENT CHAT The arena is closed\\.$"
+      ]
+    },
+    {
+      "id": "holo-commands",
+      "skills": [
+        "pumpkin-display-entities"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-display-entities/assets/template"
+        },
+        {
+          "fixture": "display-probe"
+        }
+      ],
+      "say": [
+        "/show floor",
+        "~20",
+        "/holo text Hello",
+        "?^CLIENT CHAT The text floats above you\\.$",
+        "/show find",
+        "?^CLIENT CHAT show find: 1 ",
+        "/holo remove",
+        "?^CLIENT CHAT Removed\\.$"
+      ],
+      "setup": [
+        {
+          "command": "op probe",
+          "ack": "probe"
+        }
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT show find: 1 \\[EntityType::TextDisplay at .* text=\"Hello\"\\]$"
+      ]
+    },
+    {
+      "id": "combat-commands",
+      "skills": [
+        "pumpkin-combat"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-combat/assets/template"
+        }
+      ],
+      "say": [
+        "/kills",
+        "?^CLIENT CHAT Your kills: 0$",
+        "/pvp on",
+        "?^CLIENT CHAT You can fight players who want it too\\.$",
+        "/pvp off",
+        "?^CLIENT CHAT Players cannot hurt you\\.$"
+      ],
+      "setup": [],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT Players cannot hurt you\\.$"
+      ]
     }
   ]
 }

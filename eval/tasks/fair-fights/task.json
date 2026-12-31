@@ -1,0 +1,278 @@
+{
+  "id": "fair-fights",
+  "skill": "pumpkin-combat",
+  "prompt": "Create a plugin for the Pumpkin Minecraft server, release 0.3.1+26.4.1-26.70, in this folder. The plugin is named `eval-plugin`. `cargo build --release` in this folder must produce the plugin file that is copied into the server's `plugins` folder.\n\n`/pvp on` and `/pvp off` say whether a player wants to fight other players; the answers are `PvP is on.` and `PvP is off.` It is off until the player switches it on. A player can hurt another player only when both have it on, whether with a weapon, by hand, with an arrow or with a thrown item. Otherwise nothing happens to the one who was hit, who is not pushed back either, and the attacker is told `No PvP here.` Fights with mobs are not affected.\n\n`/guard on` and `/guard off` switch a guard for the player who runs it; the answers are `Guard is on.` and `Guard is off.`, and it is off at first. Whatever would kill a guarded player, be it an attack or a fall, leaves them alive instead: they keep at least half a heart, stay where they are and keep everything they carry.\n\nWhen a player dies within 10 seconds after another player hurt them, no matter what they die of in the end, that other player gets the kill: everybody is told `<victim> was beaten by <killer>` in place of the usual death message. `/kills` answers `Kills: <n>` with the number of kills of the player who runs it, starting at 0.\n\nEvery player may use these commands. The settings and the number of kills are still there after the server was stopped and started again.",
+  "static": [],
+  "reference": "reference",
+  "runtime": {
+    "commands": [
+      "plugins"
+    ],
+    "expect": {
+      "verdict": "pass",
+      "plugins": [
+        "eval-plugin"
+      ],
+      "log": []
+    }
+  },
+  "client": [
+    {
+      "id": "no-fight-unless-both-agree",
+      "client": "mobs",
+      "with": [
+        "combat-probe",
+        "world-probe"
+      ],
+      "setup": [
+        {
+          "command": "op guest",
+          "ack": "guest"
+        },
+        {
+          "command": "give probe diamond_sword",
+          "ack": "probe"
+        }
+      ],
+      "guest": {
+        "client": "mobs",
+        "say": [
+          "~60",
+          "/tp @s 3 200 0",
+          "~120",
+          "/world where",
+          "~60"
+        ]
+      },
+      "say": [
+        "/fight floor",
+        "/pvp on",
+        "~100",
+        "!hit Player",
+        "~20",
+        "/fight health"
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT PvP is on\\.$",
+        "^CLIENT CHAT No PvP here\\.$",
+        "^GUEST CHAT world where: .* at 3\\.5 200\\.0 0\\.5$",
+        "^CLIENT CHAT fight health: guest\\(20\\.0\\) probe\\(20\\.0\\)$"
+      ],
+      "absent": [
+        "^GUEST SHOW health 1\\d"
+      ]
+    },
+    {
+      "id": "no-fight-by-throwing-either",
+      "client": "mobs",
+      "with": [
+        "combat-probe"
+      ],
+      "setup": [
+        {
+          "command": "op guest",
+          "ack": "guest"
+        },
+        {
+          "command": "give probe snowball 5",
+          "ack": "probe"
+        }
+      ],
+      "guest": {
+        "client": "mobs",
+        "say": [
+          "~60",
+          "/tp @s 9 200 0",
+          "~160"
+        ]
+      },
+      "say": [
+        "/fight floor",
+        "/pvp on",
+        "~100",
+        "!throw Player",
+        "~40"
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT No PvP here\\.$"
+      ]
+    },
+    {
+      "id": "a-kill-counts",
+      "client": "mobs",
+      "with": [
+        "combat-probe"
+      ],
+      "setup": [
+        {
+          "command": "op guest",
+          "ack": "guest"
+        }
+      ],
+      "guest": {
+        "client": "mobs",
+        "say": [
+          "~60",
+          "/tp @s 3 200 0",
+          "/pvp on",
+          "~160"
+        ]
+      },
+      "say": [
+        "/fight floor",
+        "/pvp on",
+        "/kills",
+        "~60",
+        "/fight hard",
+        "!hit Player",
+        "~20",
+        "/kills"
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT Kills: 0$",
+        "^CLIENT CHAT guest was beaten by probe$",
+        "^CLIENT CHAT Kills: 1$"
+      ],
+      "absent": [
+        "was slain by"
+      ],
+      "rejoin": [
+        {
+          "restart": true,
+          "say": [
+            "/kills"
+          ],
+          "output": [
+            "^CLIENT CHAT Kills: 1$"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a-fall-after-a-hit-counts",
+      "client": "mobs",
+      "with": [
+        "combat-probe"
+      ],
+      "setup": [
+        {
+          "command": "op guest",
+          "ack": "guest"
+        }
+      ],
+      "guest": {
+        "client": "mobs",
+        "say": [
+          "~60",
+          "/tp @s 3 200 0",
+          "/pvp on",
+          "~60",
+          "/tp @s 3 240 0",
+          "~120"
+        ]
+      },
+      "say": [
+        "/fight floor",
+        "/pvp on",
+        "~100",
+        "!hit Player",
+        "~120",
+        "/kills"
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT guest was beaten by probe$",
+        "^CLIENT CHAT Kills: 1$"
+      ]
+    },
+    {
+      "id": "guarded-from-a-fall",
+      "client": "inventory",
+      "with": [
+        "combat-probe"
+      ],
+      "setup": [
+        {
+          "command": "op probe",
+          "ack": "probe"
+        },
+        {
+          "command": "give probe diamond 3",
+          "ack": "probe"
+        }
+      ],
+      "say": [
+        "/fight floor",
+        "/guard on",
+        "/tp @s 3 240 0",
+        "~120",
+        "/fight health"
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT Guard is on\\.$",
+        "^CLIENT CHAT fight health: probe\\((?!0\\.0)[\\d.]+\\)$",
+        "^CLIENT OWNS Diamond x3$"
+      ],
+      "absent": [
+        "^CLIENT SHOW health 0\\.0 ",
+        "probe (fell|hit|was|died)"
+      ]
+    },
+    {
+      "id": "guarded-from-an-attack",
+      "client": "mobs",
+      "with": [
+        "combat-probe"
+      ],
+      "setup": [
+        {
+          "command": "op guest",
+          "ack": "guest"
+        },
+        {
+          "command": "give guest diamond 3",
+          "ack": "guest"
+        },
+        {
+          "command": "attribute probe attack_damage base set 100",
+          "ack": "100"
+        }
+      ],
+      "guest": {
+        "client": "inventory",
+        "say": [
+          "~60",
+          "/tp @s 3 200 0",
+          "/pvp on",
+          "/guard on",
+          "~160"
+        ]
+      },
+      "say": [
+        "/fight floor",
+        "/pvp on",
+        "~130",
+        "!hit Player",
+        "~20",
+        "/kills"
+      ],
+      "expect": "pass",
+      "output": [
+        "^GUEST CHAT Guard is on\\.$",
+        "^GUEST OWNS Diamond x3$",
+        "^CLIENT CHAT Kills: 0$"
+      ],
+      "absent": [
+        "^GUEST SHOW health 0\\.0 ",
+        "guest was (slain|beaten)"
+      ],
+      "log": [
+        "event by-entity guest\\("
+      ]
+    }
+  ]
+}

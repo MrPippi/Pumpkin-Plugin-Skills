@@ -3,6 +3,48 @@
 Notable changes to the skills and their verification. Versions of the skill collection are the
 `version` of `skills/skills-registry.yml`.
 
+## 0.12.0 - 2026-12-31
+
+### Added
+
+- `pumpkin-worlds`: a world of the plugin's own, with opening, unloading, border, game rules, time,
+  and the way in and back. It says what goes wrong without an error: blocks placed in an empty world
+  vanish unless their chunk is force-loaded, an empty world name ends the plugin, the border and the
+  time are not saved, the border holds and hurts nobody, and a player who leaves the server inside
+  comes back in the main world. Template `my-worlds`.
+- `pumpkin-display-entities`: floating text with a live value, turning items and invisible boxes that
+  take clicks. They are saved with the world, so the skill is about finding them again; an item
+  display loses its item at every restart, and the template puts it back. Template `my-holograms`.
+- `pumpkin-combat`: cancelling and changing damage, PvP by consent, the player behind a projectile,
+  kills credited to the last attacker. It says what a death event cannot do: cancelling it saves
+  nobody and loses the inventory, and its `keep_inventory` is ignored. Template `my-combat`.
+- Player scenarios can have a second player: `guest` in `verify/client/scenarios.json`.
+- The Java test client prints its health when the server sends it, the world border, the start and
+  end of rain, and what a display or interaction entity shows; `!click <Kind>`, `!hit <Kind>` and
+  `!throw <Kind>` pick the entity.
+- Fixtures `world-probe`, `display-probe` and `combat-probe`.
+- Evaluation tasks `event-world`, `floating-text` and `fair-fights`, one for each new skill, each with
+  a reference solution. The paid run is run 6 in `eval/RESULTS.md`: the skills saved about 60 % of the
+  cost and showed no clear difference in correctness. A fourth skill, `pumpkin-plugin-messaging`, was
+  measured in the same run and left out, because it saved the least.
+- Scenarios: 30 server, 173 Java player, 19 Bedrock player. The Bedrock scenarios were also run on
+  Linux x64 (Ubuntu 26.04).
+
+### Fixed
+
+- The Java test client sent two packets for the main hand on every right click on an entity. It now
+  sends what the vanilla client sends: one for each hand, and only one to an `Interaction` entity
+  or a villager. `pumpkin-mobs-ai` said that every right click arrives as two equal events; it can be two, one for
+  each hand, and the skill now names the event that tells the hand.
+- `world-probe-what-is-saved` expected a path with `/` in a log line and failed on Windows.
+- The check scripts end after all their output is written. Before, a failed run lost the rest of its
+  report when the output went through a pipe, as on GitHub Actions, with the failed scenario in it.
+- `probe-mob-frozen-does-not-walk` compares the mob's place with the one where it was frozen. It took
+  the spawn point before, which the mob can leave between two commands on a slow machine.
+- `pumpkin-mobs-ai` said that players see a new `Ageable` baby or villager profession once they join
+  again. That was only so when the mob had been unloaded in between: every player is shown the old
+  look until the mob is loaded again. The scenario `probe-mob-data-shown-late` now checks both cases.
+
 ## 0.11.0 - 2026-12-29
 
 ### Added

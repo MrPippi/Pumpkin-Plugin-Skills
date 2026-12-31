@@ -6,8 +6,8 @@ use pumpkin_plugin_api::{
 
 use crate::pet;
 
-/// Right-clicking a pet makes it wait. One right click arrives as two events that look the same:
-/// set a state here, never toggle one.
+/// Right-clicking a pet makes it wait. One right click arrives as two events that look the same,
+/// one for each hand: set a state here, never toggle one.
 pub struct Wait;
 
 impl EventHandler<PlayerInteractEntityEvent> for Wait {

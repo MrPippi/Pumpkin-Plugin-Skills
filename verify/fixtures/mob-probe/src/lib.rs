@@ -11,7 +11,7 @@ use pumpkin_plugin_api::{
     commands::CommandHandler,
     events::{
         EntityDamageEvent, EntityDeathEvent, EntityRemoveEvent, EntitySpawnEvent, EntityTargetEvent, EventHandler, EventPriority, EventRef,
-        PlayerInteractEntityEvent,
+        PlayerInteractAtEntityEvent, PlayerInteractEntityEvent,
     },
     permission::{Permission, PermissionDefault},
     register_plugin,
@@ -22,11 +22,15 @@ const USE: &str = concat!(env!("CARGO_PKG_NAME"), ":use");
 /// Events lower than the platform are not logged.
 const FLOOR: f64 = 199.0;
 
-/// Whether spawns and damage are cancelled: `/mob nospawn`, `/mob nodamage`.
+/// Whether spawns, damage and clicks are cancelled: `/mob nospawn`, `/mob nodamage`, `/mob noclick`.
 static NO_SPAWN: AtomicBool = AtomicBool::new(false);
 static NO_DAMAGE: AtomicBool = AtomicBool::new(false);
+static NO_CLICK: AtomicBool = AtomicBool::new(false);
 /// How many clicks on a mob arrived: `/mob clicks`.
 static CLICKS: AtomicU32 = AtomicU32::new(0);
+/// How many of them the event that knows the hand reported, for each hand: `/mob hands`.
+static MAIN_HAND: AtomicU32 = AtomicU32::new(0);
+static OFF_HAND: AtomicU32 = AtomicU32::new(0);
 
 struct Act(&'static str);
 
@@ -41,7 +45,12 @@ impl CommandHandler for Act {
                 NO_DAMAGE.store(true, Ordering::Relaxed);
                 Ok("damage cancelled".to_string())
             }
+            "noclick" => {
+                NO_CLICK.store(true, Ordering::Relaxed);
+                Ok("clicks cancelled".to_string())
+            }
             "clicks" => Ok(CLICKS.load(Ordering::Relaxed).to_string()),
+            "hands" => Ok(format!("main {} off {}", MAIN_HAND.load(Ordering::Relaxed), OFF_HAND.load(Ordering::Relaxed))),
             word => match sender.as_player() {
                 Some(player) => acts::act(word, player).await,
                 None => Err("only a player".to_string()),
@@ -119,6 +128,19 @@ impl EventHandler<PlayerInteractEntityEvent> for Watch {
         CLICKS.fetch_add(1, Ordering::Relaxed);
         let entity = click.player.get_world().get_entity_by_id(click.entity_id);
         tracing::info!("event click {:?} on {:?}", click.action, entity.map(|entity| entity.get_type()));
+        if NO_CLICK.load(Ordering::Relaxed) {
+            let done = event.update(|click| click.cancelled = true).is_ok();
+            tracing::info!("event click cancelled: {done}");
+        }
+    }
+}
+
+impl EventHandler<PlayerInteractAtEntityEvent> for Watch {
+    async fn handle(&self, _server: Server, event: EventRef<'_, PlayerInteractAtEntityEvent>) {
+        let Ok(click) = event.get() else { return };
+        let hand = if click.hand == 0 { &MAIN_HAND } else { &OFF_HAND };
+        hand.fetch_add(1, Ordering::Relaxed);
+        tracing::info!("event click at with hand {}", click.hand);
     }
 }
 
@@ -147,6 +169,7 @@ impl Plugin for MobProbe {
         context.register_event_handler::<EntityRemoveEvent, _>(Watch, EventPriority::Normal, true);
         context.register_event_handler::<EntityTargetEvent, _>(Watch, EventPriority::Normal, true);
         context.register_event_handler::<PlayerInteractEntityEvent, _>(Watch, EventPriority::Normal, true);
+        context.register_event_handler::<PlayerInteractAtEntityEvent, _>(Watch, EventPriority::Normal, true);
 
         context.register_permission(&Permission {
             node: USE.to_string(),

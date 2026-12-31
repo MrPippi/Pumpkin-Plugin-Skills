@@ -1,0 +1,15 @@
+[package]
+name = "my-worlds"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.97"
+authors = ["Your Name"]
+description = "An arena in a world of its own: opened, joined, left and closed by command."
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+pumpkin-plugin-api = "=0.3.0"
+tracing = { version = "0.1.44", default-features = false, features = ["std"] }

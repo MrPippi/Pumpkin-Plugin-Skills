@@ -1,5 +1,5 @@
-version: "0.11.0"
-updated: "2026-12-29"
+version: "0.12.0"
+updated: "2026-12-31"
 description: "Pumpkin Plugin Skills 技能索引：Pumpkin（Rust 寫的 Minecraft 伺服器）WebAssembly 插件開發 / Skill index for WebAssembly plugins of Pumpkin, the Minecraft server written in Rust"
 
 # The only list of skills. Layout rules: scripts/lib/registry.mjs. Checked by scripts/check-skills.mjs.
@@ -434,7 +434,7 @@ skills:
       - "CraftItemEvent"
 
   - id: pumpkin-mobs-ai
-    version: "1.0.0"
+    version: "1.0.1"
     status: active
     category: mobs
     description: "生成生物並控制行為：跟隨、等待、導航、鎖定目標，在生物身上存資料讓它重啟後還認得；自訂 AI goal 在目前的伺服器上不會執行 / Spawn mobs and control them: follow, wait, navigate, target, and data on the mob that survives a restart; custom AI goals never run on the current server"
@@ -469,3 +469,120 @@ skills:
       - "AiGoal"
       - "mob pathfinding"
       - "pet follows player"
+
+  - id: pumpkin-worlds
+    version: "1.0.0"
+    status: active
+    category: world
+    description: "建立、載入與卸載額外的世界，把玩家送進去再送回原處，並設定該世界的邊界、遊戲規則與時間 / Create, load and unload extra worlds, send players in and back to where they came from, and set the world's border, game rules and time"
+    skill_file: pumpkin-worlds/SKILL.md
+    examples_file: pumpkin-worlds/examples.md
+    templates: [pumpkin-worlds/assets/template]
+    inputs:
+      - name: world
+        description: "世界名稱、維度與種子，以及何時開啟與關閉"
+        required: true
+      - name: return_place
+        description: "玩家離開時回到哪裡（預設為進入前的位置）"
+        required: false
+    outputs:
+      - name: "src/arena.rs"
+        description: "建立或載入世界、設定邊界與規則、清空後卸載"
+      - name: "src/travel.rs"
+        description: "記住原本的位置、送進去、送回來，以及重新加入伺服器時的處理"
+    tags: [pumpkin, rust, wasm, world, arena, border, game-rule]
+    trigger_keywords:
+      - "多世界"
+      - "建立世界"
+      - "卸載世界"
+      - "競技場世界"
+      - "世界邊界"
+      - "遊戲規則"
+      - "create world"
+      - "unload world"
+      - "multiworld"
+      - "arena world"
+      - "world border"
+      - "game rule"
+      - "create_world_with_seed"
+      - "unload_world"
+
+  - id: pumpkin-display-entities
+    version: "1.0.0"
+    status: active
+    category: display
+    description: "用展示實體做懸浮文字、會轉動的懸浮物品與可點擊的隱形方框，並在重啟後找回來、保持更新 / Floating text, turning items and clickable invisible boxes with display and interaction entities, found again and kept up to date after a restart"
+    skill_file: pumpkin-display-entities/SKILL.md
+    examples_file: pumpkin-display-entities/examples.md
+    templates: [pumpkin-display-entities/assets/template]
+    inputs:
+      - name: content
+        description: "要顯示的文字、物品或方塊，以及哪些部分會變動"
+        required: true
+      - name: click
+        description: "玩家點擊後發生什麼事"
+        required: false
+    outputs:
+      - name: "src/hologram.rs"
+        description: "放置、修改與定時更新懸浮文字"
+      - name: "src/stand.rs"
+        description: "會轉動的物品、接收點擊的方框，以及重啟後補回物品"
+      - name: "src/marks.rs"
+        description: "在實體上做記號，找回與移除屬於插件的實體"
+    tags: [pumpkin, rust, wasm, hologram, display-entity, interaction]
+    trigger_keywords:
+      - "懸浮文字"
+      - "懸浮字"
+      - "全息文字"
+      - "展示實體"
+      - "懸浮物品"
+      - "點擊實體"
+      - "hologram"
+      - "floating text"
+      - "floating item"
+      - "text display"
+      - "item display"
+      - "block display"
+      - "TextDisplay"
+      - "ItemDisplay"
+      - "TransformationBuilder"
+
+  - id: pumpkin-combat
+    version: "1.0.0"
+    status: active
+    category: combat
+    description: "改變或取消傷害、控制玩家對戰、辨認箭矢背後的射手，並把擊殺記到最後動手的人 / Change or cancel damage, control PvP, find the shooter behind an arrow, and credit a kill to the last attacker"
+    skill_file: pumpkin-combat/SKILL.md
+    examples_file: pumpkin-combat/examples.md
+    templates: [pumpkin-combat/assets/template]
+    inputs:
+      - name: rule
+        description: "哪種傷害、誰對誰，要取消還是改成多少"
+        required: true
+      - name: kill
+        description: "擊殺後發生什麼事，以及誰算兇手"
+        required: false
+    outputs:
+      - name: "src/damage.rs"
+        description: "找出攻擊者、取消或改變傷害"
+      - name: "src/credit.rs"
+        description: "記住最後一次攻擊、擊殺數與死亡訊息"
+      - name: "src/pvp.rs"
+        description: "玩家自己的對戰開關"
+    tags: [pumpkin, rust, wasm, combat, damage, pvp, death]
+    trigger_keywords:
+      - "PvP"
+      - "玩家對戰"
+      - "取消傷害"
+      - "傷害倍率"
+      - "擊殺數"
+      - "死亡訊息"
+      - "戰鬥標記"
+      - "cancel damage"
+      - "damage multiplier"
+      - "kill counter"
+      - "combat tag"
+      - "death message"
+      - "who killed"
+      - "EntityDamageByEntityEvent"
+      - "PlayerDeathEvent"

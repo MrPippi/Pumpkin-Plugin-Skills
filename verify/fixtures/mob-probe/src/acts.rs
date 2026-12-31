@@ -24,6 +24,8 @@ const HEADROOM: i32 = 4;
 const NAMESPACE: &str = env!("CARGO_PKG_NAME");
 
 static LAST: Mutex<Option<Uuid>> = Mutex::new(None);
+/// Where the mob was at `/mob spot`.
+static SPOT: Mutex<Option<(f64, f64, f64)>> = Mutex::new(None);
 
 fn last(world: &World) -> Result<Entity, String> {
     let id = LAST.lock().map_err(|_| "poisoned")?.ok_or("nothing spawned yet")?;
@@ -97,10 +99,28 @@ pub async fn act(word: &str, player: Player) -> Result<String, String> {
             let entity = last(&world)?;
             format!("at {} valid={} dead={}", place(&entity), entity.is_valid(), entity.is_dead())
         }
+        // A mob may wander between two commands, so where it spawned says nothing about a later one
+        "spot" => {
+            let entity = last(&world)?;
+            *SPOT.lock().map_err(|_| "poisoned")? = Some(entity.get_position());
+            format!("spot {}", place(&entity))
+        }
+        "moved" => {
+            let from = SPOT.lock().map_err(|_| "poisoned")?.ok_or("no spot yet")?;
+            let at = last(&world)?.get_position();
+            format!("moved {:.2}", (at.0 - from.0).hypot(at.1 - from.1).hypot(at.2 - from.2))
+        }
         // The number changes when the mob is loaded again; the UUID does not
         "id" => {
             let entity = last(&world)?;
             format!("id {} at {}", entity.get_id(), place(&entity))
+        }
+        // Keeps the platform loaded when no player is there: the mobs stay the same entities
+        "hold" => {
+            for (x, z) in [(-1, -1), (-1, 0), (0, -1), (0, 0)] {
+                world.set_chunk_force_loaded(x, z, true);
+            }
+            "platform held".to_string()
         }
         // The player steps out of the mob's way, off to where the mob is unloaded, and back
         "aside" => {
@@ -363,8 +383,8 @@ pub async fn act(word: &str, player: Player) -> Result<String, String> {
 }
 
 pub const WORDS: &[&str] = &[
-    "floor", "cow", "sheep", "zombie", "husk", "villager", "creeper", "slime", "golem", "stand", "far", "where", "count", "remove",
+    "floor", "cow", "sheep", "zombie", "husk", "villager", "creeper", "slime", "golem", "stand", "far", "where", "spot", "moved", "count", "remove",
     "name", "glow", "shield", "health", "hurt", "kill", "speed", "scale", "helmet", "freeze", "thaw", "clear", "hunt", "wander",
     "stare", "flee", "target", "untarget", "who", "goal", "errand", "rest", "goals", "walk", "follow", "walking", "halt", "pink",
-    "baby", "smith", "charge", "big", "mark", "marked", "id", "aside", "corner", "opposite", "away", "up", "here", "back", "stray", "zombiehunt", "nospawn", "nodamage", "clicks",
+    "baby", "smith", "charge", "big", "mark", "marked", "id", "hold", "aside", "corner", "opposite", "away", "up", "here", "back", "stray", "zombiehunt", "nospawn", "nodamage", "noclick", "clicks", "hands",
 ];

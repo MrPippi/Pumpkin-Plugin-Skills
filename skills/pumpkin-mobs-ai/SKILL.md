@@ -80,13 +80,14 @@ test client that walks away, clicks, hits, leaves and comes back.
 | Fact | Checked |
 |---|---|
 | Name, glowing, `Sheep` sheared, `Creeper` powered, `Slime` size and `Zombie` baby are shown at once | run |
-| `Ageable::set_baby` and the profession and level of a `Villager` change on the server, but players who already see the mob keep the old look until they join again. Set them before anyone is near | run |
+| `Ageable::set_baby` and the profession and level of a `Villager` change on the server only. Every player is shown the old look, also one who joins afterwards, until the mob is loaded again, for example by a server restart. For a small mob at once, use a `Zombie` | run |
 
 ## Events
 
 | Event | Fact | Checked |
 |---|---|---|
-| `PlayerInteractEntityEvent` | **One right click arrives as two equal events**, a hit as one (`action` is `Attack`). Set a state, do not toggle, and cancel both | run, with a client that imitates the vanilla one |
+| `PlayerInteractEntityEvent` | **One right click arrives as two equal events, one for each hand**, unless the client finds a use for the first: a villager gets one, a pig without a saddle two. A hit is one (`action` is `Attack`). Set a state, do not toggle, and cancel both | run, with a client that imitates the vanilla one; when that one sends two was read from its code (26.4.1) |
+| `PlayerInteractAtEntityEvent` | Follows each right click that was not cancelled, and knows the `hand`: 0 is the main hand, 1 the other. Act on 0 only to act once. Not sent for Bedrock players | run; Bedrock: source only |
 | `EntitySpawnEvent` | Can be cancelled. `entity_type` is a number as text (`"30"` for a cow), not a name: look the mob up by `entity_id` if it is needed | run |
 | `EntityDamageEvent` | Can be cancelled; also arrives for `damage()` of a plugin and for players | run |
 | `EntityDeathEvent` | `dropped_exp` is 0 even when experience drops | run |
@@ -184,8 +185,8 @@ pub async fn near(player: &Player) -> Vec<Mob> {
 ## Clicking
 
 ```rust
-/// Right-clicking a pet makes it wait. One right click arrives as two events that look the same:
-/// set a state here, never toggle one.
+/// Right-clicking a pet makes it wait. One right click arrives as two events that look the same,
+/// one for each hand: set a state here, never toggle one.
 pub struct Wait;
 
 impl EventHandler<PlayerInteractEntityEvent> for Wait {
@@ -236,6 +237,7 @@ impl EventHandler<PlayerInteractEntityEvent> for Wait {
 | Left behind by a teleport of 3000 blocks and found again on return | played by the test client |
 | A second pet made elsewhere: one is left when both are near | played by the test client |
 | Another plugin cancels the spawn: the player is told | played by the test client |
+| One right click: two events on a cow, one on a villager; the hand; a cancelled click has no `PlayerInteractAtEntityEvent` | played by the test client with separate test code |
 | Clicking somebody else's pet | not run: needs two players |
 | Stopping the server while the owner is online | not run |
 | Bedrock: `/pet` and `/pet dismiss` answer | played by the Bedrock test client; what the pet looks like and clicking it are not run |

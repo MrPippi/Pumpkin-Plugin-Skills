@@ -1,0 +1,180 @@
+{
+  "id": "event-world",
+  "skill": "pumpkin-worlds",
+  "prompt": "Create a plugin for the Pumpkin Minecraft server, release 0.3.1+26.4.1-26.70, in this folder. The plugin is named `eval-plugin`. `cargo build --release` in this folder must produce the plugin file that is copied into the server's `plugins` folder.\n\nThe plugin runs events in a world of its own, apart from the server's overworld, nether and end.\n\n`/event-admin start` makes that world ready and answers `The event is running.` In it there is a complete platform of 20 by 20 stone blocks at height y 120, from x -10 to 9 and from z -10 to 9, and the world border is centred on x 0, z 0 and 40 blocks wide. `/event-admin stop` first takes everybody who is in the event back to where they came from, then unloads the world, and answers `The event is over.` The event can be started and stopped any number of times, also after the server was stopped and started again, and what is said above about the platform and the border holds every time.\n\n`/event join` puts the player onto the middle of the platform (x 0.5, y 121, z 0.5) and answers `Welcome to the event.`, or answers `There is no event.` when none is running. `/event leave` takes the player back to exactly the spot they came from and answers `You left the event.`\n\nA player who leaves the server during the event and joins again, whether or not the event is still running, is back at the spot they came from within two seconds.\n\n`/event` is for every player, `/event-admin` for operators of permission level 2 or higher.",
+  "static": [],
+  "reference": "reference",
+  "runtime": {
+    "commands": [
+      "plugins"
+    ],
+    "expect": {
+      "verdict": "pass",
+      "plugins": [
+        "eval-plugin"
+      ],
+      "log": []
+    }
+  },
+  "client": [
+    {
+      "id": "join-and-leave",
+      "client": "chat",
+      "with": [
+        "world-probe"
+      ],
+      "setup": [
+        {
+          "command": "op probe",
+          "ack": "probe"
+        }
+      ],
+      "say": [
+        "/tp @s 5 80 5",
+        "~60",
+        "/event join",
+        "/event-admin start",
+        "~60",
+        "/event join",
+        "~40",
+        "/world where",
+        "/world stone",
+        "/event leave",
+        "~40",
+        "/world where"
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT .*There is no event\\.$",
+        "^CLIENT CHAT The event is running\\.$",
+        "^CLIENT CHAT Welcome to the event\\.$",
+        "^CLIENT CHAT world where: (?!world )\\S+ minecraft:overworld at 0\\.5 121\\.0 0\\.5$",
+        "^CLIENT CHAT world stone: 400 of 400$",
+        "^CLIENT SHOW border \\S+ -> 40 around 0 0$",
+        "^CLIENT CHAT You left the event\\.$",
+        "^CLIENT CHAT world where: world minecraft:overworld at 5\\.5 70\\.0 5\\.5$"
+      ]
+    },
+    {
+      "id": "stop-with-a-player-inside",
+      "client": "chat",
+      "with": [
+        "world-probe"
+      ],
+      "setup": [
+        {
+          "command": "op probe",
+          "ack": "probe"
+        }
+      ],
+      "say": [
+        "/tp @s 5 80 5",
+        "~60",
+        "/event-admin start",
+        "~60",
+        "/event join",
+        "~40",
+        "/event-admin stop",
+        "~60",
+        "/world where",
+        "/event join",
+        "~20",
+        "/event-admin start",
+        "~60",
+        "/event join",
+        "~40",
+        "/world where"
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT The event is over\\.$",
+        "^CLIENT CHAT world where: world minecraft:overworld at 5\\.5 70\\.0 5\\.5$",
+        "^CLIENT CHAT .*There is no event\\.$",
+        "^CLIENT CHAT world where: (?!world )\\S+ minecraft:overworld at 0\\.5 121\\.0 0\\.5$"
+      ]
+    },
+    {
+      "id": "left-the-server-during-the-event",
+      "client": "chat",
+      "with": [
+        "world-probe"
+      ],
+      "setup": [
+        {
+          "command": "op probe",
+          "ack": "probe"
+        }
+      ],
+      "say": [
+        "/tp @s 5 80 5",
+        "~60",
+        "/event-admin start",
+        "~60",
+        "/event join",
+        "~40",
+        "/world where"
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT world where: (?!world )\\S+ minecraft:overworld at 0\\.5 121\\.0 0\\.5$"
+      ],
+      "rejoin": [
+        {
+          "say": [
+            "~40",
+            "/world where"
+          ],
+          "output": [
+            "^CLIENT CHAT world where: world minecraft:overworld at 5\\.5 70\\.0 5\\.5$"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "started-again-after-a-restart",
+      "client": "chat",
+      "with": [
+        "world-probe"
+      ],
+      "setup": [
+        {
+          "command": "op probe",
+          "ack": "probe"
+        }
+      ],
+      "say": [
+        "/tp @s 5 80 5",
+        "~60",
+        "/event-admin start",
+        "~60",
+        "/event join",
+        "~40",
+        "/event leave",
+        "~40"
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT You left the event\\.$"
+      ],
+      "rejoin": [
+        {
+          "restart": true,
+          "say": [
+            "/event-admin start",
+            "~60",
+            "/event join",
+            "~40",
+            "/world where",
+            "/world stone"
+          ],
+          "output": [
+            "^CLIENT CHAT The event is running\\.$",
+            "^CLIENT CHAT world where: (?!world )\\S+ minecraft:overworld at 0\\.5 121\\.0 0\\.5$",
+            "^CLIENT CHAT world stone: 400 of 400$",
+            "^CLIENT SHOW border \\S+ -> 40 around 0 0$"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -43,8 +43,9 @@ becomes its body, and `stop` becomes `stop_navigation`.
 
 ## Example 3: "Right-clicking the NPC opens the shop twice"
 
-One right click arrives as two events. Opening a menu, paying or toggling in the handler happens
-twice. Do something that may be repeated:
+The player's client sends the click once for each hand, and `PlayerInteractEntityEvent` does not say
+which. Opening a menu, paying or toggling in the handler happens twice. Do something that may be
+repeated:
 
 ```rust
         let answer = if owner == click.player.get_id().to_string() {
@@ -57,8 +58,11 @@ twice. Do something that may be repeated:
         };
 ```
 
-For a menu, remember for each player that it is open and ignore the second event. Cancel both
-events, or what the mob normally does on a click happens as well.
+What must happen once, such as opening a menu, belongs in a handler of
+`PlayerInteractAtEntityEvent` that acts only when `hand` is 0. That event does not come when
+`PlayerInteractEntityEvent` was cancelled, so cancel it instead, for both hands: otherwise what the
+mob normally does on a click happens as well (source only). The server sends it for Java players
+only (source only); a click of a Bedrock player is just a `PlayerInteractEntityEvent`.
 
 ## Example 4: "The pet runs away after every restart"
 

@@ -2,6 +2,7 @@
 //!
 //!   probe-client <host:port> <scenario> [chat line ...]
 //!
+//! The player is called `probe`, or what `PROBE_NAME` says: some scenarios need two players.
 //! After the scenario started, every chat message the client receives is printed as `CLIENT CHAT ...`.
 //!
 //! Prints lines starting with `CLIENT`; exit code 0 means every step of the scenario held.
@@ -23,7 +24,7 @@ use std::{
 use azalea::{
     NoState,
     prelude::*,
-    protocol::packets::game::{ClientboundGamePacket, c_boss_event::Operation, c_set_objective::Method, c_set_player_team::Method as TeamMethod},
+    protocol::packets::game::{ClientboundGamePacket, c_boss_event::Operation, c_game_event::EventType as WorldEvent, c_set_objective::Method, c_set_player_team::Method as TeamMethod},
 };
 
 const WATCHDOG: Duration = Duration::from_secs(90);
@@ -34,6 +35,7 @@ static SCENARIO: OnceLock<String> = OnceLock::new();
 static LINES: OnceLock<Vec<String>> = OnceLock::new();
 /// How many entries at the end of the recipe book are printed: the recipes of plugins come last.
 const RECIPES_SHOWN: usize = 4;
+const PLAYER: &str = "probe";
 /// The test script says this in chat once its setup commands were answered.
 const READY_WORD: &str = "probe-ready";
 static READY: AtomicBool = AtomicBool::new(false);
@@ -56,9 +58,10 @@ async fn main() {
         println!("CLIENT FAIL timed out");
         exit(3);
     });
+    let name = std::env::var("PROBE_NAME").unwrap_or_else(|_| PLAYER.to_string());
     let ended = ClientBuilder::new()
         .set_handler(handle)
-        .start(Account::offline("probe"), address.as_str())
+        .start(Account::offline(&name), address.as_str())
         .await;
     println!("CLIENT FAIL connection ended: {ended:?}");
     exit(2);
@@ -137,10 +140,16 @@ fn show(packet: &ClientboundGamePacket) {
         // Amplifier 0 is level I, as in the plugin API; the duration is in ticks
         ClientboundGamePacket::UpdateMobEffect(p) => println!("CLIENT SHOW effect {:?} amplifier {} for {} ticks", p.mob_effect, p.data.amplifier, p.data.duration),
         ClientboundGamePacket::RemoveMobEffect(p) => println!("CLIENT SHOW effect {:?} removed", p.effect),
+        ClientboundGamePacket::SetHealth(p) => println!("CLIENT SHOW health {:.1} food {}", p.health, p.food),
         ClientboundGamePacket::PlayerAbilities(p) => println!("CLIENT SHOW abilities flying={} can_fly={}", p.flags.flying, p.flags.can_fly),
         // The world the player is put into: on joining and on every change of world
         ClientboundGamePacket::Login(p) => println!("CLIENT SHOW world {}", p.common.dimension),
         ClientboundGamePacket::Respawn(p) => println!("CLIENT SHOW world {}", p.common.dimension),
+        // The border is sent whole on joining and on every change of world, then only what changes
+        ClientboundGamePacket::InitializeBorder(p) => println!("CLIENT SHOW border {} -> {} around {} {}", p.old_size, p.new_size, p.new_center_x, p.new_center_z),
+        ClientboundGamePacket::SetBorderSize(p) => println!("CLIENT SHOW border set to {}", p.size),
+        ClientboundGamePacket::SetBorderLerpSize(p) => println!("CLIENT SHOW border moves {} -> {} in {}", p.old_size, p.new_size, p.lerp_time),
+        ClientboundGamePacket::GameEvent(p) if matches!(p.event, WorldEvent::StartRaining | WorldEvent::StopRaining) => println!("CLIENT SHOW weather {:?}", p.event),
         ClientboundGamePacket::RecipeBookAdd(p) => println!(
             "CLIENT SHOW recipe book {} entries replace={} ending with {}",
             p.entries.len(),

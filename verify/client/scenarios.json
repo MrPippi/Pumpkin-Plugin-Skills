@@ -4174,15 +4174,16 @@
         "/mob clear",
         "/mob halt",
         "/mob freeze",
+        "/mob spot",
         "/mob walk",
         "~60",
-        "/mob where"
+        "/mob moved"
       ],
       "setup": [],
       "expect": "pass",
       "output": [
         "^CLIENT CHAT mob walk: can_reach=true navigate=true navigating=true$",
-        "^CLIENT CHAT mob where: at 4\\.5 200\\.0 0\\.5 .*$"
+        "^CLIENT CHAT mob moved: moved 0\\.00$"
       ]
     },
     {
@@ -4374,6 +4375,7 @@
       "client": "mobs",
       "say": [
         "/mob floor",
+        "/mob hold",
         "/mob aside",
         "/mob cow",
         "/mob baby",
@@ -4396,6 +4398,20 @@
       ],
       "rejoin": [
         {
+          "say": [
+            "~20",
+            "!see"
+          ],
+          "output": [
+            "^CLIENT SEES Cow ",
+            "^CLIENT SEES Villager .* None level 1$"
+          ],
+          "absent": [
+            "^CLIENT SEES Cow .* baby"
+          ]
+        },
+        {
+          "restart": true,
           "say": [
             "~20",
             "!see"
@@ -4444,7 +4460,7 @@
       ]
     },
     {
-      "id": "probe-mob-one-click-two-events",
+      "id": "probe-mob-click-events",
       "skills": [
         "pumpkin-mobs-ai"
       ],
@@ -4466,14 +4482,35 @@
         "!click",
         "/mob clicks",
         "!hit",
-        "/mob clicks"
+        "/mob clicks",
+        "/mob hands",
+        "/mob cow",
+        "/mob clear",
+        "/mob halt",
+        "/mob freeze",
+        "/mob here",
+        "~10",
+        "!click Cow",
+        "/mob clicks",
+        "/mob hands",
+        "/mob noclick",
+        "!click Cow",
+        "/mob clicks",
+        "/mob hands"
       ],
       "setup": [],
       "expect": "pass",
       "output": [
         "^CLIENT CHAT mob clicks: 0$",
+        "^CLIENT CHAT mob clicks: 1$",
         "^CLIENT CHAT mob clicks: 2$",
-        "^CLIENT CHAT mob clicks: 3$"
+        "^CLIENT CHAT mob hands: main 1 off 0$",
+        "^CLIENT CHAT mob clicks: 4$",
+        "^CLIENT CHAT mob hands: main 2 off 1$",
+        "^CLIENT CHAT mob clicks: 6$"
+      ],
+      "absent": [
+        "^CLIENT CHAT mob hands: main (3|2 off 2)"
       ]
     },
     {
@@ -4596,6 +4633,1327 @@
       ],
       "absent": [
         "event remove"
+      ]
+    },
+    {
+      "id": "worlds-arena-and-back",
+      "skills": [
+        "pumpkin-worlds"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-worlds/assets/template"
+        },
+        {
+          "fixture": "world-probe"
+        }
+      ],
+      "client": "state",
+      "say": [
+        "/arena join",
+        "/arena leave",
+        "/tp @s 5 80 5",
+        "~60",
+        "/world where",
+        "/arena-admin open",
+        "/arena join",
+        "/world where",
+        "/arena join",
+        "/arena leave",
+        "/world where",
+        "/arena leave"
+      ],
+      "setup": [
+        {
+          "command": "op probe",
+          "ack": "probe"
+        }
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT Could not parse command: The arena is not open\\.$",
+        "^CLIENT CHAT Could not parse command: You are not in the arena\\.$",
+        "^CLIENT CHAT Welcome to the arena\\.$",
+        "^CLIENT SHOW border \\d+ -> 24 around 0 0$",
+        "^CLIENT CHAT world where: my-worlds_arena minecraft:overworld at 0\\.5 200\\.0 0\\.5$",
+        "^CLIENT CHAT Could not parse command: You are already in the arena\\.$",
+        "^CLIENT CHAT You left the arena\\.$",
+        "^CLIENT CHAT world where: world minecraft:overworld at 5\\.5 70\\.0 5\\.5$",
+        "^CLIENT STATE at 5\\.5 70\\.0 5\\.5$",
+        "^CLIENT STATE health 20\\.0 "
+      ]
+    },
+    {
+      "id": "worlds-close-moves-players-out",
+      "skills": [
+        "pumpkin-worlds"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-worlds/assets/template"
+        },
+        {
+          "fixture": "world-probe"
+        }
+      ],
+      "client": "state",
+      "say": [
+        "/arena-admin open",
+        "/arena join",
+        "~20",
+        "/world where",
+        "/arena-admin close",
+        "/world where",
+        "/world list",
+        "/arena join"
+      ],
+      "setup": [
+        {
+          "command": "op probe",
+          "ack": "probe"
+        }
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT world where: my-worlds_arena ",
+        "^CLIENT CHAT The arena is closed\\.$",
+        "^CLIENT CHAT world where: world minecraft:overworld at 0\\.5 70\\.0 0\\.5$",
+        "^CLIENT CHAT world list: world minecraft:overworld ",
+        "^CLIENT CHAT Could not parse command: The arena is not open\\.$",
+        "^CLIENT STATE at 0\\.5 70\\.0 0\\.5$"
+      ]
+    },
+    {
+      "id": "worlds-left-the-server-inside",
+      "skills": [
+        "pumpkin-worlds"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-worlds/assets/template"
+        },
+        {
+          "fixture": "world-probe"
+        }
+      ],
+      "client": "state",
+      "say": [
+        "/tp @s 5 80 5",
+        "~60",
+        "/arena-admin open",
+        "/arena join",
+        "/world where"
+      ],
+      "setup": [
+        {
+          "command": "op probe",
+          "ack": "probe"
+        }
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT world where: my-worlds_arena minecraft:overworld at 0\\.5 200\\.0 0\\.5$",
+        "^CLIENT STATE at 0\\.5 200\\.0 0\\.5$"
+      ],
+      "rejoin": [
+        {
+          "say": [
+            "/world where",
+            "/arena join",
+            "/world where"
+          ],
+          "output": [
+            "^CLIENT CHAT world where: world minecraft:overworld at 5\\.5 70\\.0 5\\.5$",
+            "^CLIENT CHAT world where: my-worlds_arena minecraft:overworld at 0\\.5 200\\.0 0\\.5$",
+            "^CLIENT STATE health 20\\.0 "
+          ]
+        },
+        {
+          "restart": true,
+          "say": [
+            "/world where",
+            "/arena leave",
+            "/arena join",
+            "/arena-admin open",
+            "/arena join",
+            "/world where"
+          ],
+          "output": [
+            "^CLIENT CHAT world where: world minecraft:overworld at 5\\.5 70\\.0 5\\.5$",
+            "^CLIENT CHAT Could not parse command: You are not in the arena\\.$",
+            "^CLIENT CHAT Could not parse command: The arena is not open\\.$",
+            "^CLIENT CHAT world where: my-worlds_arena minecraft:overworld at 0\\.5 200\\.0 0\\.5$"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "worlds-back-to-the-nether",
+      "skills": [
+        "pumpkin-worlds"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-worlds/assets/template"
+        },
+        {
+          "fixture": "world-probe"
+        },
+        {
+          "fixture": "state-probe"
+        }
+      ],
+      "client": "state",
+      "say": [
+        "/arena-admin open",
+        "/probe go nether",
+        "~60",
+        "/arena join",
+        "/world where",
+        "/arena leave",
+        "/world where"
+      ],
+      "setup": [
+        {
+          "command": "op probe",
+          "ack": "probe"
+        }
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT world where: my-worlds_arena ",
+        "^CLIENT CHAT world where: world minecraft:the_nether at 8\\.5 71\\.0 8\\.5$",
+        "^CLIENT STATE at 8\\.5 71\\.0 8\\.5$"
+      ]
+    },
+    {
+      "id": "worlds-back-when-the-world-is-gone",
+      "skills": [
+        "pumpkin-worlds"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-worlds/assets/template"
+        },
+        {
+          "fixture": "world-probe"
+        }
+      ],
+      "client": "state",
+      "say": [
+        "/world ground",
+        "/world remember",
+        "/arena leave",
+        "~20",
+        "/world where"
+      ],
+      "setup": [],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT world ground: spawn y 200 top block 69$",
+        "^CLIENT CHAT You left the arena\\.$",
+        "^CLIENT CHAT world where: world minecraft:overworld at 0\\.5 70\\.0 0\\.5$",
+        "^CLIENT STATE health 20\\.0 "
+      ]
+    },
+    {
+      "id": "worlds-without-permission",
+      "skills": [
+        "pumpkin-worlds"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-worlds/assets/template"
+        }
+      ],
+      "client": "chat",
+      "say": [
+        "/arena-admin open",
+        "/arena join"
+      ],
+      "setup": [],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT Could not parse command: The arena is not open\\.$"
+      ],
+      "absent": [
+        "The arena is open"
+      ]
+    },
+    {
+      "id": "probe-world-teleport-and-unload",
+      "skills": [
+        "pumpkin-worlds"
+      ],
+      "plugins": [
+        {
+          "fixture": "world-probe"
+        }
+      ],
+      "client": "state",
+      "say": [
+        "/world make",
+        "/world floor",
+        "/world border",
+        "/world enter",
+        "~40",
+        "/world where",
+        "/world drop",
+        "/world rain",
+        "~20",
+        "/world leave",
+        "/world drop",
+        "/world list"
+      ],
+      "setup": [],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT world enter: after the call world minecraft:overworld ",
+        "^CLIENT CHAT world where: room minecraft:overworld at 0\\.5 200\\.0 0\\.5$",
+        "^CLIENT CHAT world drop: Err\\(\"Cannot unload world 'room': 1 players are still in this world\"\\) loaded=true$",
+        "^CLIENT CHAT world rain: room true main false$",
+        "^CLIENT SHOW weather StartRaining$",
+        "^CLIENT CHAT world leave: after the call world minecraft:overworld ",
+        "^CLIENT CHAT world drop: Ok\\(\\(\\)\\) loaded=false$",
+        "^CLIENT CHAT world list: world minecraft:overworld "
+      ],
+      "log": [
+        "event change world world -> room",
+        "event change world room -> world",
+        "event world unload"
+      ]
+    },
+    {
+      "id": "probe-world-border-does-no-harm",
+      "skills": [
+        "pumpkin-worlds"
+      ],
+      "plugins": [
+        {
+          "fixture": "world-probe"
+        }
+      ],
+      "client": "state",
+      "say": [
+        "/world make",
+        "/world floor",
+        "/world enterslow",
+        "/world border",
+        "/world outside",
+        "~100",
+        "/world where",
+        "/world health"
+      ],
+      "setup": [],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT world enterslow: after the call room minecraft:overworld at 0\\.5 200\\.0 0\\.5$",
+        "^CLIENT SHOW border set to 20$",
+        "^CLIENT CHAT world outside: contains false$",
+        "^CLIENT CHAT world where: room minecraft:overworld at 11\\.8 200\\.0 0\\.5$",
+        "^CLIENT CHAT world health: 20\\.0$"
+      ]
+    },
+    {
+      "id": "probe-world-rejoin-lands-in-the-main-world",
+      "skills": [
+        "pumpkin-worlds"
+      ],
+      "plugins": [
+        {
+          "fixture": "world-probe"
+        }
+      ],
+      "client": "state",
+      "say": [
+        "/world make",
+        "/world floor",
+        "/world enterslow",
+        "/world where"
+      ],
+      "setup": [],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT world where: room minecraft:overworld at 0\\.5 200\\.0 0\\.5$"
+      ],
+      "rejoin": [
+        {
+          "say": [
+            "/world where",
+            "/world list"
+          ],
+          "output": [
+            "^CLIENT CHAT world where: world minecraft:overworld ",
+            "^CLIENT CHAT world list: room minecraft:overworld "
+          ]
+        }
+      ]
+    },
+    {
+      "id": "holo-text-and-edit",
+      "skills": [
+        "pumpkin-display-entities"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-display-entities/assets/template"
+        },
+        {
+          "fixture": "display-probe"
+        }
+      ],
+      "client": "mobs",
+      "say": [
+        "/holo edit nothing",
+        "/holo remove",
+        "/show floor",
+        "~20",
+        "/holo text Welcome|{online} online",
+        "~5",
+        "!see",
+        "/holo edit Shop|open",
+        "~5",
+        "!see",
+        "/holo remove",
+        "~5",
+        "!see"
+      ],
+      "setup": [
+        {
+          "command": "op probe",
+          "ack": "probe"
+        }
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT Could not parse command: No text of this plugin is near\\.$",
+        "^CLIENT CHAT Could not parse command: Nothing of this plugin is near\\.$",
+        "^CLIENT CHAT The text floats above you\\.$",
+        "^CLIENT SEES TextDisplay at 0\\.5 202\\.2 0\\.5 text=\"Welcome\\\\n1 online\" .*billboard=3 ",
+        "^CLIENT CHAT The text is changed\\.$",
+        "^CLIENT SEES TextDisplay at 0\\.5 202\\.2 0\\.5 text=\"Shop\\\\nopen\" ",
+        "^CLIENT CHAT Removed\\.$",
+        "^CLIENT SEES 0 mob\\(s\\)$"
+      ]
+    },
+    {
+      "id": "holo-text-is-kept-up-to-date",
+      "skills": [
+        "pumpkin-display-entities"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-display-entities/assets/template"
+        },
+        {
+          "fixture": "display-probe"
+        }
+      ],
+      "client": "mobs",
+      "say": [
+        "/show floor",
+        "~20",
+        "/holo text {online} online",
+        "/show retext",
+        "~40",
+        "!see"
+      ],
+      "setup": [
+        {
+          "command": "op probe",
+          "ack": "probe"
+        }
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT show retext: EntityType::TextDisplay .* text=\"two\\\\nlines\"$",
+        "^CLIENT SEES TextDisplay at 0\\.5 202\\.2 0\\.5 text=\"1 online\" "
+      ],
+      "absent": [
+        "CLIENT SEES .*text=\"two"
+      ]
+    },
+    {
+      "id": "holo-stand-turns-and-takes-clicks",
+      "skills": [
+        "pumpkin-display-entities"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-display-entities/assets/template"
+        },
+        {
+          "fixture": "display-probe"
+        }
+      ],
+      "client": "mobs",
+      "say": [
+        "/show floor",
+        "~20",
+        "/holo stand",
+        "~10",
+        "!see",
+        "~10",
+        "!see",
+        "~10",
+        "!see",
+        "~10",
+        "!see",
+        "~10",
+        "!see",
+        "~10",
+        "!see",
+        "~10",
+        "!see",
+        "~10",
+        "!see",
+        "!click Interaction",
+        "!hit Interaction",
+        "/holo remove",
+        "~10",
+        "!see"
+      ],
+      "setup": [
+        {
+          "command": "op probe",
+          "ack": "probe"
+        },
+        {
+          "command": "give probe diamond 3",
+          "ack": "probe"
+        }
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT The stand is where you stand\\.$",
+        "^CLIENT SEES Interaction at 0\\.5 200\\.0 0\\.5 box 1\\.0x1\\.6$",
+        "^CLIENT SEES ItemDisplay at 0\\.5 201\\.0 0\\.5 shows Diamond x1 .* turned 0\\.00 -?0\\.00 0\\.00 -?1\\.00 over 20 ",
+        "^CLIENT SEES ItemDisplay at 0\\.5 201\\.0 0\\.5 shows Diamond x1 .* turned 0\\.00 -?0\\.71 0\\.00 -?0\\.71 over 20 ",
+        "^CLIENT CHAT This stand shows: diamond$",
+        "^CLIENT CHAT Removed\\.$",
+        "^CLIENT SEES 0 mob\\(s\\)$"
+      ],
+      "log": [
+        "event click EntityInteractionAction::Attack on Some\\(EntityType::Interaction\\)"
+      ]
+    },
+    {
+      "id": "holo-stand-needs-an-item",
+      "skills": [
+        "pumpkin-display-entities"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-display-entities/assets/template"
+        },
+        {
+          "fixture": "display-probe"
+        }
+      ],
+      "client": "mobs",
+      "say": [
+        "/holo stand"
+      ],
+      "setup": [
+        {
+          "command": "op probe",
+          "ack": "probe"
+        }
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT Could not parse command: Hold the item to show\\.$"
+      ]
+    },
+    {
+      "id": "holo-stand-after-a-restart",
+      "skills": [
+        "pumpkin-display-entities"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-display-entities/assets/template"
+        },
+        {
+          "fixture": "display-probe"
+        }
+      ],
+      "client": "mobs",
+      "say": [
+        "/show floor",
+        "~20",
+        "/holo text Kept",
+        "/holo stand",
+        "~30",
+        "!see"
+      ],
+      "setup": [
+        {
+          "command": "op probe",
+          "ack": "probe"
+        },
+        {
+          "command": "give probe diamond 3",
+          "ack": "probe"
+        }
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT SEES 3 mob\\(s\\)$"
+      ],
+      "rejoin": [
+        {
+          "restart": true,
+          "say": [
+            "~60",
+            "!see",
+            "!click Interaction",
+            "/holo remove",
+            "/holo remove",
+            "~5",
+            "!see"
+          ],
+          "output": [
+            "^CLIENT SEES 3 mob\\(s\\)$",
+            "^CLIENT SEES ItemDisplay at 0\\.5 201\\.0 0\\.5 shows Diamond x1 ",
+            "^CLIENT SEES TextDisplay at 0\\.5 202\\.2 0\\.5 text=\"Kept\" .*billboard=3 ",
+            "^CLIENT CHAT This stand shows: diamond$",
+            "^CLIENT SEES 0 mob\\(s\\)$"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "holo-without-permission",
+      "skills": [
+        "pumpkin-display-entities"
+      ],
+      "plugins": [
+        {
+          "template": "pumpkin-display-entities/assets/template"
+        },
+        {
+          "fixture": "display-probe"
+        }
+      ],
+      "client": "mobs",
+      "say": [
+        "/show floor",
+        "~20",
+        "/holo text Hello",
+        "/holo remove",
+        "~5",
+        "!see"
+      ],
+      "setup": [],
+      "expect": "pass",
+      "output": [
+        "^CLIENT SEES 0 mob\\(s\\)$"
+      ],
+      "absent": [
+        "The text floats",
+        "Removed"
+      ]
+    },
+    {
+      "id": "probe-display-what-is-saved",
+      "skills": [
+        "pumpkin-display-entities"
+      ],
+      "plugins": [
+        {
+          "fixture": "display-probe"
+        }
+      ],
+      "client": "mobs",
+      "say": [
+        "/show floor",
+        "~20",
+        "/show text",
+        "/show style",
+        "/show item",
+        "/show spin",
+        "/show glide",
+        "/show block",
+        "/show box",
+        "/show widen",
+        "/show tag",
+        "~20",
+        "!see"
+      ],
+      "setup": [],
+      "expect": "pass",
+      "output": [
+        "^CLIENT SEES ItemDisplay at 3\\.5 201\\.0 3\\.5 shows Diamond x1 .* moved 0\\.0 1\\.0 0\\.0 turned 0\\.00 0\\.71 0\\.00 0\\.71 over 20 glides 20$"
+      ],
+      "rejoin": [
+        {
+          "restart": true,
+          "say": [
+            "/show floor",
+            "~40",
+            "/show find",
+            "!see"
+          ],
+          "output": [
+            "^CLIENT CHAT show find: 4 \\[.*BlockDisplay .* tag=mine \\| .*Interaction .* box=1\\.5x2 .* tag=mine \\| .*ItemDisplay .* item=nothing tag=mine \\| .*TextDisplay .* text=\"one\" tag=mine\\]$",
+            "^CLIENT SEES ItemDisplay at 3\\.5 201\\.0 3\\.5 shows Air x0 .* moved 0\\.0 1\\.0 0\\.0 turned 0\\.00 0\\.71 0\\.00 0\\.71 over 20 glides 0$",
+            "^CLIENT SEES TextDisplay at 3\\.5 201\\.0 0\\.5 text=\"one\" background=80ff0000 billboard=3 scale 2\\.0 2\\.0 2\\.0 ",
+            "^CLIENT SEES BlockDisplay at 3\\.5 201\\.0 -2\\.5 shows GoldBlock ",
+            "^CLIENT SEES Interaction at 2\\.0 200\\.0 0\\.5 box 1\\.5x2\\.0$"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "probe-display-block-id-is-no-state-id",
+      "skills": [
+        "pumpkin-display-entities"
+      ],
+      "plugins": [
+        {
+          "fixture": "display-probe"
+        }
+      ],
+      "client": "mobs",
+      "say": [
+        "/show floor",
+        "~20",
+        "/show block",
+        "~5",
+        "!see",
+        "/show blockid",
+        "~5",
+        "!see"
+      ],
+      "setup": [],
+      "expect": "pass",
+      "output": [
+        "^CLIENT SEES BlockDisplay at 3\\.5 201\\.0 -2\\.5 shows GoldBlock ",
+        "^CLIENT SEES BlockDisplay at 3\\.5 201\\.0 -2\\.5 shows BirchWood "
+      ]
+    },
+    {
+      "id": "probe-display-box-is-clicked",
+      "skills": [
+        "pumpkin-display-entities"
+      ],
+      "plugins": [
+        {
+          "fixture": "display-probe"
+        }
+      ],
+      "client": "mobs",
+      "say": [
+        "/show floor",
+        "~20",
+        "/show box",
+        "~5",
+        "!click Interaction",
+        "/show clicked",
+        "!hit Interaction",
+        "/show clicked"
+      ],
+      "setup": [],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT show clicked: .* box=1x1 used=true hit=false events=1$",
+        "^CLIENT CHAT show clicked: .* box=1x1 used=true hit=true events=2$"
+      ],
+      "log": [
+        "event click EntityInteractionAction::InteractAt on Some\\(EntityType::Interaction\\)",
+        "event click EntityInteractionAction::Attack on Some\\(EntityType::Interaction\\)",
+        "event click at with hand 0"
+      ]
+    },
+    {
+      "id": "combat-no-pvp-by-default",
+      "skills": [
+        "pumpkin-combat"
+      ],
+      "plugins": [
+        {
+          "fixture": "combat-probe"
+        },
+        {
+          "template": "pumpkin-combat/assets/template"
+        }
+      ],
+      "client": "mobs",
+      "say": [
+        "/fight floor",
+        "/pvp on",
+        "~100",
+        "!hit Player",
+        "~20",
+        "/fight health"
+      ],
+      "setup": [
+        {
+          "command": "op guest",
+          "ack": "guest"
+        }
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT You can fight players who want it too\\.$",
+        "^CLIENT SHOW actionbar You two are not in a fight\\.$",
+        "^CLIENT CHAT fight health: guest\\(20\\.0\\) probe\\(20\\.0\\)$"
+      ],
+      "guest": {
+        "client": "mobs",
+        "say": [
+          "~60",
+          "/tp @s 3 200 0",
+          "~200"
+        ]
+      },
+      "absent": [
+        "^GUEST SHOW health 1\\d"
+      ],
+      "log": [
+        "event by-entity guest\\(20\\.0\\) from probe\\(20\\.0\\) shooter None 1\\.0"
+      ]
+    },
+    {
+      "id": "combat-pvp-when-both-agree",
+      "skills": [
+        "pumpkin-combat"
+      ],
+      "plugins": [
+        {
+          "fixture": "combat-probe"
+        },
+        {
+          "template": "pumpkin-combat/assets/template"
+        }
+      ],
+      "client": "mobs",
+      "say": [
+        "/fight floor",
+        "/pvp on",
+        "~100",
+        "!hit Player",
+        "~10",
+        "/fight health",
+        "~60"
+      ],
+      "setup": [
+        {
+          "command": "op guest",
+          "ack": "guest"
+        }
+      ],
+      "expect": "pass",
+      "output": [
+        "^GUEST CHAT You can fight players who want it too\\.$",
+        "^GUEST SHOW health 19\\.0 ",
+        "^GUEST CHAT Could not parse command: You were hit a moment ago\\. Wait a little\\.$",
+        "^GUEST CHAT Players cannot hurt you\\.$"
+      ],
+      "guest": {
+        "client": "mobs",
+        "say": [
+          "~60",
+          "/tp @s 3 200 0",
+          "/pvp on",
+          "~60",
+          "/pvp off",
+          "~200",
+          "/pvp off"
+        ]
+      },
+      "absent": [
+        "not in a fight"
+      ]
+    },
+    {
+      "id": "combat-kill-is-counted",
+      "skills": [
+        "pumpkin-combat"
+      ],
+      "plugins": [
+        {
+          "fixture": "combat-probe"
+        },
+        {
+          "template": "pumpkin-combat/assets/template"
+        }
+      ],
+      "client": "mobs",
+      "say": [
+        "/fight floor",
+        "/pvp on",
+        "/kills",
+        "~60",
+        "/fight hard",
+        "!hit Player",
+        "~20",
+        "/kills"
+      ],
+      "setup": [
+        {
+          "command": "op guest",
+          "ack": "guest"
+        }
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT Your kills: 0$",
+        "^CLIENT CHAT guest was beaten by probe$",
+        "^CLIENT CHAT Your kills: 1$"
+      ],
+      "guest": {
+        "client": "mobs",
+        "say": [
+          "~60",
+          "/tp @s 3 200 0",
+          "/pvp on",
+          "~160",
+          "/kills"
+        ]
+      },
+      "absent": [
+        "was slain by",
+        "^GUEST CHAT Your kills: 1"
+      ],
+      "rejoin": [
+        {
+          "restart": true,
+          "say": [
+            "/kills"
+          ],
+          "output": [
+            "^CLIENT CHAT Your kills: 1$"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "combat-fall-after-a-hit-is-a-kill",
+      "skills": [
+        "pumpkin-combat"
+      ],
+      "plugins": [
+        {
+          "fixture": "combat-probe"
+        },
+        {
+          "template": "pumpkin-combat/assets/template"
+        }
+      ],
+      "client": "mobs",
+      "say": [
+        "/fight floor",
+        "/pvp on",
+        "~100",
+        "!hit Player",
+        "~120",
+        "/kills"
+      ],
+      "setup": [
+        {
+          "command": "op guest",
+          "ack": "guest"
+        }
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT guest was beaten by probe$",
+        "^CLIENT CHAT Your kills: 1$"
+      ],
+      "guest": {
+        "client": "mobs",
+        "say": [
+          "~60",
+          "/tp @s 3 200 0",
+          "/pvp on",
+          "~60",
+          "/tp @s 3 240 0",
+          "~120"
+        ]
+      },
+      "log": [
+        "event player-death guest \"guest .*fell"
+      ]
+    },
+    {
+      "id": "combat-fall-alone-does-not-kill",
+      "skills": [
+        "pumpkin-combat"
+      ],
+      "plugins": [
+        {
+          "fixture": "combat-probe"
+        },
+        {
+          "template": "pumpkin-combat/assets/template"
+        }
+      ],
+      "client": "mobs",
+      "say": [
+        "/fight floor",
+        "/tp @s 3 240 0",
+        "~120",
+        "/fight health"
+      ],
+      "setup": [
+        {
+          "command": "op probe",
+          "ack": "probe"
+        }
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT SHOW health 1\\.0 "
+      ],
+      "absent": [
+        "fell",
+        "hit the ground"
+      ],
+      "log": [
+        "event damage probe\\(20\\.0\\) DamageType::Fall 3\\d\\.0"
+      ]
+    },
+    {
+      "id": "combat-more-damage-to-mobs",
+      "skills": [
+        "pumpkin-combat"
+      ],
+      "plugins": [
+        {
+          "fixture": "combat-probe"
+        },
+        {
+          "template": "pumpkin-combat/assets/template"
+        }
+      ],
+      "client": "mobs",
+      "say": [
+        "/fight floor",
+        "/fight cow",
+        "~20",
+        "!hit Cow",
+        "/fight health"
+      ],
+      "setup": [],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT fight health: EntityType::Cow\\(8\\.5\\) probe\\(20\\.0\\)$"
+      ]
+    },
+    {
+      "id": "probe-combat-change-a-hit",
+      "skills": [
+        "pumpkin-combat"
+      ],
+      "plugins": [
+        {
+          "fixture": "combat-probe"
+        }
+      ],
+      "client": "mobs",
+      "say": [
+        "/fight floor",
+        "/fight cow",
+        "~20",
+        "!hit Cow",
+        "/fight health",
+        "/fight cancel",
+        "~20",
+        "!hit Cow",
+        "/fight health",
+        "/fight double",
+        "~20",
+        "!hit Cow",
+        "/fight health",
+        "/fight negative",
+        "~20",
+        "!hit Cow",
+        "/fight health"
+      ],
+      "setup": [],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT fight health: EntityType::Cow\\(9\\.0\\) ",
+        "^CLIENT CHAT fight health: EntityType::Cow\\(7\\.0\\) "
+      ],
+      "absent": [
+        "Cow\\(([0-6]|8|1\\d)\\.\\d\\) probe"
+      ]
+    },
+    {
+      "id": "probe-combat-cooldown-still-fires",
+      "skills": [
+        "pumpkin-combat"
+      ],
+      "plugins": [
+        {
+          "fixture": "combat-probe"
+        }
+      ],
+      "client": "mobs",
+      "say": [
+        "/fight floor",
+        "/fight cactus",
+        "~40",
+        "/fight health"
+      ],
+      "setup": [],
+      "expect": "pass",
+      "output": [
+        "^CLIENT SHOW health 1[4-9]\\.\\d "
+      ],
+      "log": [
+        "event damage probe\\([\\d.]+\\) DamageType::Cactus 1\\.0",
+        "event by-block probe\\([\\d.]+\\) from None 1\\.0"
+      ]
+    },
+    {
+      "id": "probe-combat-arrow-has-a-shooter",
+      "skills": [
+        "pumpkin-combat"
+      ],
+      "plugins": [
+        {
+          "fixture": "combat-probe"
+        }
+      ],
+      "client": "mobs",
+      "say": [
+        "/fight floor",
+        "/fight skeleton",
+        "~160",
+        "/fight clear"
+      ],
+      "setup": [],
+      "expect": "pass",
+      "output": [
+        "^CLIENT SHOW health 1\\d\\.\\d "
+      ],
+      "log": [
+        "event by-entity probe\\([\\d.]+\\) from EntityType::Arrow shooter Some\\(\"EntityType::Skeleton\"\\) "
+      ]
+    },
+    {
+      "id": "probe-combat-death-message",
+      "skills": [
+        "pumpkin-combat"
+      ],
+      "plugins": [
+        {
+          "fixture": "combat-probe"
+        }
+      ],
+      "client": "mobs",
+      "say": [
+        "/fight floor",
+        "/fight message",
+        "/fight hard",
+        "~80",
+        "!hit Player",
+        "~20",
+        "!see"
+      ],
+      "setup": [
+        {
+          "command": "op guest",
+          "ack": "guest"
+        },
+        {
+          "command": "give guest diamond 3",
+          "ack": "guest"
+        },
+        {
+          "command": "gamerule keep_inventory true",
+          "ack": "[Kk]eep"
+        }
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT Somebody is gone\\.$",
+        "^GUEST OWNS Diamond x3$"
+      ],
+      "guest": {
+        "client": "inventory",
+        "say": [
+          "~60",
+          "/tp @s 3 200 0",
+          "~160"
+        ]
+      },
+      "absent": [
+        "was slain by"
+      ]
+    },
+    {
+      "id": "probe-combat-keep-inventory-is-ignored",
+      "skills": [
+        "pumpkin-combat"
+      ],
+      "plugins": [
+        {
+          "fixture": "combat-probe"
+        }
+      ],
+      "client": "mobs",
+      "say": [
+        "/fight floor",
+        "/fight keep",
+        "/fight hard",
+        "~80",
+        "!hit Player",
+        "~20",
+        "!see"
+      ],
+      "setup": [
+        {
+          "command": "op guest",
+          "ack": "guest"
+        },
+        {
+          "command": "give guest diamond 3",
+          "ack": "guest"
+        }
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT guest was slain by probe$",
+        "^CLIENT SEES Item "
+      ],
+      "guest": {
+        "client": "inventory",
+        "say": [
+          "~60",
+          "/tp @s 3 200 0",
+          "~160"
+        ]
+      },
+      "absent": [
+        "^GUEST OWNS"
+      ]
+    },
+    {
+      "id": "probe-combat-cancelled-death-loses-items",
+      "skills": [
+        "pumpkin-combat"
+      ],
+      "plugins": [
+        {
+          "fixture": "combat-probe"
+        }
+      ],
+      "client": "mobs",
+      "say": [
+        "/fight floor",
+        "/fight nodeath",
+        "/fight hard",
+        "~80",
+        "!hit Player",
+        "~20",
+        "!see"
+      ],
+      "setup": [
+        {
+          "command": "op guest",
+          "ack": "guest"
+        },
+        {
+          "command": "give guest diamond 3",
+          "ack": "guest"
+        }
+      ],
+      "expect": "pass",
+      "output": [
+        "^GUEST SHOW health 0\\.0 "
+      ],
+      "guest": {
+        "client": "inventory",
+        "say": [
+          "~60",
+          "/tp @s 3 200 0",
+          "~160"
+        ]
+      },
+      "absent": [
+        "was slain by",
+        "^GUEST OWNS",
+        "^CLIENT SEES Item "
+      ]
+    },
+    {
+      "id": "combat-no-pvp-by-snowball",
+      "skills": [
+        "pumpkin-combat"
+      ],
+      "plugins": [
+        {
+          "fixture": "combat-probe"
+        },
+        {
+          "template": "pumpkin-combat/assets/template"
+        }
+      ],
+      "client": "mobs",
+      "say": [
+        "/fight floor",
+        "/pvp on",
+        "~100",
+        "!throw Player",
+        "~40"
+      ],
+      "setup": [
+        {
+          "command": "op guest",
+          "ack": "guest"
+        },
+        {
+          "command": "give probe snowball 5",
+          "ack": "probe"
+        }
+      ],
+      "expect": "pass",
+      "output": [
+        "^CLIENT SHOW actionbar You two are not in a fight\\.$"
+      ],
+      "guest": {
+        "client": "mobs",
+        "say": [
+          "~60",
+          "/tp @s 9 200 0",
+          "~160"
+        ]
+      },
+      "log": [
+        "event by-entity guest\\(20\\.0\\) from EntityType::Snowball shooter Some\\(\"probe\"\\) 0\\.0"
+      ]
+    },
+    {
+      "id": "probe-combat-pvp-setting-stops-all-melee",
+      "skills": [
+        "pumpkin-combat"
+      ],
+      "plugins": [
+        {
+          "fixture": "combat-probe"
+        }
+      ],
+      "client": "mobs",
+      "say": [
+        "/fight floor",
+        "/fight cow",
+        "~20",
+        "!hit Cow",
+        "/fight health"
+      ],
+      "setup": [],
+      "expect": "pass",
+      "output": [
+        "^CLIENT CHAT fight health: EntityType::Cow\\(10\\.0\\) "
+      ],
+      "pumpkinToml": "[pvp]\nenabled = false",
+      "log": [
+        "event attack by probe"
       ]
     }
   ]

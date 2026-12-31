@@ -22,10 +22,15 @@ Results: [`RESULTS.md`](RESULTS.md).
 | `block-marker` | `pumpkin-world-blocks` | A column of a named block next to the player that the player sees, at negative coordinates and at the top of the world, with a count of what was really placed |
 | `coins-sidebar` | `pumpkin-scoreboard-display` | A sidebar with each player's coins that are not lost over a restart, and an event boss bar that players who join later or come back also see |
 | `home-and-heal` | `pumpkin-player-state` | A home that still works after a restart and when it was set in the nether, healing to full health also with extra hearts, a game mode switch that tells when nothing changed |
+| `event-world` | `pumpkin-worlds` | A world of its own with a complete platform and a border, started and stopped with players inside, the same after a restart, and the way back for a player who left the server inside |
+| `floating-text` | `pumpkin-display-entities` | Floating texts and items that are there once after a restart and look as before; one right click counts once; removing leaves nothing behind |
+| `fair-fights` | `pumpkin-combat` | PvP only when both agree, also for thrown items and without a push; a guard against death; a kill that counts when the victim dies of a fall; numbers that last over a restart |
 
 The first seven tasks were used in the runs of `RESULTS.md` and, once both sides knew the compile target, passed almost every time without
 skills. They were then reviewed against what the skills warn about (the table "What the server
-does" of each `SKILL.md`), and the last four were written for the skills that had no task:
+does" of each `SKILL.md`), and `item-trade`, `block-marker`, `coins-sidebar` and `home-and-heal` were written for the skills that
+had no task. The last three tasks came with the three skills of version 0.12.0 and were
+used in run 6, together with `bread-shop`, which went with its skill (see `RESULTS.md`). For all of them:
 
 - For every new or extended check, a second solution was written that makes the mistake the skill
   warns about. It builds, loads and passes the other checks, and fails that check. A check no such
@@ -46,7 +51,8 @@ A task may name a file the agent has to write for the server owner (`pumpkinToml
 A player scenario may load helper plugins next to the graded one (`"with": ["state-probe"]`, a
 folder of `verify/fixtures/`). They only bring the player into the situation the task is about:
 `home-and-heal` uses one to send the player to the nether and back. The prompt does not mention
-them and the graded plugin does not need to know them.
+them and the graded plugin does not need to know them. `fair-fights` also has a second
+player (`guest`).
 
 A run **passes** when `cargo build --release` in the agent's folder produces one plugin for the
 current target, the server loads it and logs what the task expects, and every player scenario passes.
@@ -77,10 +83,11 @@ be identical in every run, and a run where they differ is dropped too.
 ## Running it
 
 Requires Claude Code logged in, Rust with the current target, Node.js, and the built test client.
-**Generation spends money**: 66 agent sessions for the default of 11 tasks, 2 conditions and 3 repeats
+**Generation spends money**: 84 agent sessions for the default of 14 tasks, 2 conditions and 3 repeats
 on Sonnet. Grading and the self-test start no agent.
 
 ```sh
+node scripts/compile-templates.mjs                # the helper plugins of some scenarios
 node scripts/client-check.mjs --build
 node scripts/eval-score.mjs --self-test          # the graders accept the reference solutions and reject the unsolved task
 node scripts/eval-score.mjs --self-test --tasks saved-data,countdown   # only these tasks

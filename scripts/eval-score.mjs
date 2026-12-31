@@ -193,7 +193,7 @@ async function main() {
         console.log(`${start.pass ? 'FAIL' : 'PASS'}  starting project of ${task.id} is ${start.pass ? 'accepted, the grader is too weak' : `rejected (${start.checks.filter((c) => !c.ok).map((c) => c.id).join(', ')})`}`);
       }
     }
-    if (results.some((r) => !r.pass)) process.exit(1);
+    if (results.some((r) => !r.pass)) process.exitCode = 1;
     return;
   }
 

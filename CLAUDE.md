@@ -149,6 +149,7 @@ description: "中文說明。English description with trigger phrases."
 
 - 需要玩家操作才能驗證的行為（選單點擊、玩家下指令、聊天、挖方塊）寫在 `verify/client/scenarios.json`，由 `verify/client/` 的測試客戶端執行；
   客戶端的情境寫在 `verify/client/src/scenarios.rs`，只用 azalea 的高階 API，不手寫協定封包。
+  唯一例外是 `mobs.rs` 的 `right_click`（右鍵點實體）：azalea 的 `entity_interact` 固定把主手的封包送兩次，和原版不同，所以自己送 `ServerboundInteract`。
 - 伺服器以離線模式啟動（`online_mode = false`、`encryption = false`），只監聽 `127.0.0.1`。
 - Bedrock 客戶端是另一套，見下面的「Bedrock 檢查」；Java 玩家情境的伺服器一律關閉 Bedrock。
 - 客戶端需要 nightly（`verify/client/rust-toolchain.toml` 固定日期）。nightly 自己的 `cargo` 在開發機上會卡住不動
@@ -177,7 +178,9 @@ description: "中文說明。English description with trigger phrases."
   印出 `CLIENT CRAFT offers <物品>|nothing`、`CLIENT CRAFT then offers ...`（拿完之後的產物格）與 `CLIENT OWNS ...`。
   `smelt` 的三行是熔爐種類、材料、燃料，印出 `CLIENT SMELT result ...`；斷言「沒有作用」時一定要有原版配方的對照情境。要開工作台或熔爐的情境設 `spawn_protection = 0`。
 - 生物情境 `mobs`（`verify/client/src/mobs.rs`）：同 `chat`，另外 `!see` 印出 20 格內看得到的生物（`CLIENT SEES <n> mob(s)`，再每隻一行：種類、座標、`name=`、`baby`、`sheared` 等），
-  `!click` 右鍵、`!hit` 攻擊最近的一隻（伺服器只接受約 4 格內）。玩家剛從很遠處傳送回來時客戶端的位置還沒更新，`!see` 會是 0 隻：先再傳送一次（`/mob aside`）再看。
+  `!click` 右鍵、`!hit` 攻擊最近的一隻（伺服器只接受約 4 格內）。`!click` 照原版 26.4.1 客戶端：主手、副手各送一次，
+  點 `Interaction` 或村民只送主手（上鞍的豬、手持飼料也該如此，沒有模擬）；升級版本時要重新確認。
+  玩家剛從很遠處傳送回來時客戶端的位置還沒更新，`!see` 會是 0 隻：先再傳送一次（`/mob aside`）再看。
   `health` 只有伺服器送過才準，沒送過時一律是 1.0，不要拿來斷言。生物會自己走動：要比對座標就先 `clear`、`halt`（或 `freeze`）。
 - 客戶端從加入那一刻起，把伺服器送來的畫面內容印成 `CLIENT SHOW ...`（計分板目標、顯示欄位、分數、標題、副標題、動作列、Tab 列表、Boss 條），以及狀態效果（`CLIENT SHOW effect <效果> amplifier <n> for <ticks> ticks`、`... removed`）、
   飛行能力（`CLIENT SHOW abilities flying=<bool> can_fly=<bool>`）、隊伍（`CLIENT SHOW team <名稱> added|changed|removed|joined by|left by ...`）、
@@ -186,6 +189,7 @@ description: "中文說明。English description with trigger phrases."
   音效與粒子也一樣：`CLIENT SHOW sound <音效> in <分類> at <x> <y> <z> volume <v> pitch <p> seed <n>`、`CLIENT SHOW entity sound ...`、
   `CLIENT SHOW sound stopped name <名稱> in <分類>`、`CLIENT SHOW particles <粒子> x<數量> at <x> <y> <z> spread ... speed <s> far=<bool>`。
   配方書是 `CLIENT SHOW recipe book <n> entries replace=<bool> ending with <最後四筆>`（插件的配方排在最後；總數每個版本不同，不要拿來斷言）。
+  世界邊界是 `CLIENT SHOW border <原直徑> -> <新直徑> around <x> <z>`（加入與每次換世界）、`... border set to <直徑>`、`... border moves <從> -> <到> in <時間>`，天氣是 `CLIENT SHOW weather StartRaining|StopRaining`。
   世界裡的生物也會發出音效，斷言要指名音效與座標（先 `tp` 到固定位置）。
   這是讀取收到的封包，不是手寫封包；它不代表畫面實際長相。
 - 玩家情境的世界種子固定（`scripts/lib/client-run.mjs` 的 `WORLD_SEED`）：隨機種子下玩家有時重生在海裡（一直漂動，永遠等不到靜止）
@@ -201,6 +205,16 @@ description: "中文說明。English description with trigger phrases."
   在未載入的區塊放方塊不會有任何效果。
 - `verify/fixtures/recipe-probe/` 同樣是探測插件：載入時為每個疑問註冊一個配方並記錄回傳值，`/recipes late|names|deny|count` 是遊戲中的操作。
 - `verify/fixtures/mob-probe/` 同樣是探測插件：`/mob floor` 在 y=199 鋪一塊平台並把玩家傳過去，其餘 `/mob <動作>` 對最後生成的生物做一件 API 呼叫；也用來把寵物範本的玩家帶到各個位置。
+- `verify/fixtures/world-probe/` 同樣是探測插件：`/world <動作>` 對 `room` 這個世界或主世界做一件 API 呼叫；`holes` 數世界範本的地板缺了幾格，
+  `stone` 數評測題 `event-world` 的平台有幾格石頭。
+  在沒有玩家的世界放方塊之前要先 `set_chunk_force_loaded`，只 `load_chunk` 的話伺服器有時會先把區塊卸載，方塊就消失了。
+- `verify/fixtures/display-probe/` 同樣是探測插件：`/show <動作>` 對平台上的展示實體做一件 API 呼叫。`!see` 對展示實體另外印出文字、背景、物品或方塊、
+  `billboard`、縮放、位移、旋轉、補間時間與方框大小；`!click Interaction`、`!hit Interaction` 指名最近的那一種實體。
+- `verify/fixtures/combat-probe/` 把一場戰鬥的事件依序寫進伺服器記錄（`event damage`、`event by-entity`、`event push`、`event player-death` 等），
+  `/fight <模式>` 決定之後怎麼改這些事件，`/fight hard` 讓下一擊造成 100 點傷害。
+- 需要兩位玩家的情境用 `guest`（`{ client, say }`）：第二個客戶端叫 `guest`，在 `setup` 之前加入，印出的行以 `GUEST` 開頭。兩邊各跑各的，只能用 `~<tick>` 對時；
+  被打的人會被擊退到打不到的地方，要連打時先傳送回來。`!throw <種類>` 朝目標丟出手上的物品，目標要在 4 格以外，太近會變成右鍵點擊它。
+- 客戶端每次收到生命值都會印 `CLIENT SHOW health <生命> food <飢餓>`。
 
 ## Bedrock 檢查（bedrock-check）
 
@@ -226,7 +240,7 @@ description: "中文說明。English description with trigger phrases."
 
 ## 評測（eval）
 
-- `eval-generate.mjs` 每次執行都會啟動付費的 `claude -p` 工作階段（預設 11 任務 × 2 條件 × 3 次 = 66 次）。
+- `eval-generate.mjs` 每次執行都會啟動付費的 `claude -p` 工作階段（預設 14 任務 × 2 條件 × 3 次 = 84 次）。
   **未經使用者明確同意不可執行**；`--dry-run` 只列出清單，可以隨時跑。
 - `eval-score.mjs --self-test` 不花錢：用參考解答（技能範本改名，或任務的 `reference/`）驗證評分器，
   並確認未解的起始專案會被判失敗。改了任務、評分器或範本之後都要跑。
