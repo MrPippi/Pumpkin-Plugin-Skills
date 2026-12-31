@@ -60,7 +60,7 @@ by a test client that chats and mines.
 | `BlockBreakEvent.player` is an `Option` | Handle `None`: a decision that needs a permission has no one to ask | source only |
 | Spawn protection is applied before `BlockBreakEvent` | Near spawn (default radius 16) a non-operator's break is refused and the event never fires. Opening a chest there is refused the same way. Test elsewhere or set `spawn_protection = 0` | run |
 | Editing `join_message` of `PlayerJoinEvent` replaces the message | The server log shows the new text instead of `<name> joined the game` | run |
-| The crate declares 285 event records | Declared does not mean fired. Only `PlayerChatEvent`, `PlayerJoinEvent` and `BlockBreakEvent` were run here; test any other event before building on it | run (those three) |
+| The crate declares 285 event records | Declared does not mean fired. Only `PlayerChatEvent`, `PlayerJoinEvent`, `BlockBreakEvent` and, for the order between plugins, `EntityDamageEvent` were run for this skill; test any other event before building on it | run (those four) |
 
 ## Registration
 
@@ -220,5 +220,5 @@ impl EventHandler<PlayerChatEvent> for Audit {
 | Whether other players receive the edited chat text | not run: the test client does not print player chat |
 | `unregister_event_handler` | not run |
 | Breaks without a player (`player` is `None`) | not run |
-| Any other of the declared events | not run |
+| Any other of the declared events | not run for this skill |
 | Bedrock: banned chat is stopped and the sender is told, other chat goes out, `!text` is rewritten | played by a headless Bedrock client (join, chat, commands, received screen packets); menu clicks, blocks, movement not run |

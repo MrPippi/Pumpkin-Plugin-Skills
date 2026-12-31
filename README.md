@@ -31,13 +31,13 @@ npx skills add MrPippi/Pumpkin-Plugin-Skills
 Then ask your AI coding tool in plain words: *"Add a /shop command that opens a chest menu where nothing can be taken out."*
 
 > [!NOTE]
-> **Unofficial.** Not affiliated with or endorsed by the Pumpkin project, Mojang or Microsoft. Pumpkin is in early development and its plugin API changes between releases, so the skills pin one release: Pumpkin 0.3.1. Scenario counts are those of v0.12.0.
+> **Unofficial.** Not affiliated with or endorsed by the Pumpkin project, Mojang or Microsoft. Pumpkin is in early development and its plugin API changes between releases, so the skills pin one release: Pumpkin 0.3.1. Scenario counts are those of v0.12.2.
 
 ## What the numbers mean
 
 Pumpkin is the Minecraft server written in Rust; its plugins are WebAssembly components. The skills give an AI coding tool three things it cannot reliably find on its own: the build setup the server accepts, the calls of the plugin API as they really behave, and the mistakes the API does not report.
 
-- **The measured difference is the build setup.** In our own small evaluation, agents without the skills configured a compile target the server does not load in 11 of 18 projects, and in 9 of 21 in a later run on other tasks. With the skills every project loaded.
+- **The measured difference is the build setup.** In our own small evaluation, agents without the skills configured a compile target the server does not load in 11 of 18 projects, and in 9 of 21 in a later run on other tasks. In those two runs every project written with the skills loaded; in a third, 1 of 12 did not, because it asked for a file permission the test server does not grant.
 - **It is not better code.** Once both sides were told the target, the agent without skills wrote working plugins too, at about twice the turns and cost.
 - **Small sample, one model, our own tasks.** Method, numbers, grader errors and limits are in [`eval/RESULTS.md`](eval/RESULTS.md).
 
@@ -87,7 +87,7 @@ flowchart LR
 
 The runtime check does not trust the exit code: a Pumpkin server whose plugin failed to load still starts and exits with 0. Some scenarios are negative controls, such as a deliberately broken `.wasm`, that the checker must report as a failure.
 
-The scripts need Node.js 22 or newer and no npm packages; only the Bedrock client in [`verify/bedrock-client/`](verify/bedrock-client) has them. Compiling needs rustup with the stable toolchain and the target above. The runtime check runs on Linux x64 and Windows x64, the platforms `targets.json` pins a server binary for. On Linux the pinned server needs glibc 2.43 or newer (Ubuntu 26.04; it does not start on 24.04). The first three layers run in GitHub Actions on every change ([`skills-compile.yml`](.github/workflows/skills-compile.yml), [`skills-runtime.yml`](.github/workflows/skills-runtime.yml)). The player layer has its own workflow ([`skills-client.yml`](.github/workflows/skills-client.yml)) that runs weekly, on request, and when the test client changes: a scenario with a player in it fails by itself now and then, so it does not gate every change. The Bedrock layer likewise has [`skills-bedrock.yml`](.github/workflows/skills-bedrock.yml).
+The scripts need Node.js 22 or newer and no npm packages; only the Bedrock client in [`verify/bedrock-client/`](verify/bedrock-client) has them. Compiling needs rustup with the stable toolchain and the target above. The runtime check runs on Linux x64 and Windows x64, the platforms `targets.json` pins a server binary for. On Linux the pinned server needs glibc 2.43 or newer (Ubuntu 26.04; it does not start on 24.04). GitHub Actions runs the static and compile layers on every change ([`skills-compile.yml`](.github/workflows/skills-compile.yml)) and the runtime layer when skills, scripts or `verify/` change ([`skills-runtime.yml`](.github/workflows/skills-runtime.yml)). The player layer has its own workflow ([`skills-client.yml`](.github/workflows/skills-client.yml)) that runs weekly, on request, and when the test client changes: a scenario with a player in it fails by itself now and then, so it does not gate every change. The Bedrock layer likewise has [`skills-bedrock.yml`](.github/workflows/skills-bedrock.yml).
 
 **What was not run** is written at the end of every skill, in a table that separates "played by the test client" from `not run`. Nothing here was looked at on a real game client: the checks read what the server sends, not what the screen shows.
 
@@ -202,9 +202,9 @@ Pumpkin-Plugin-Skills/
 │   ├── runtime/scenarios.json    # Server scenarios, judged from the server log
 │   ├── client/                   # Test client and the scenarios that need a player
 │   ├── bedrock-client/           # headless Bedrock client and its scenarios
-│   └── fixtures/                 # Plugins that are broken or outdated on purpose (negative controls)
+│   └── fixtures/                 # Test plugins: broken or outdated on purpose, or trying single API calls
 ├── eval/                         # Evaluation: the same tasks with and without the skills
-├── scripts/                      # Static check, template build, runtime check, player check, evaluation
+├── scripts/                      # Static check, template build, runtime check, player check, evaluation, release check
 ├── targets.json                  # The only place versions are written
 ├── CHANGELOG.md
 └── CLAUDE.md                     # Maintainer rules for AI agents working in this repository (Traditional Chinese)
@@ -232,7 +232,7 @@ Contributions are welcome. To add a skill:
    node scripts/bedrock-check.mjs --install  # Bedrock player scenarios; Node.js 24
    ```
 
-6. Add the row to the skill table of every README, update the skill count, and describe the change in `CHANGELOG.md`.
+6. Add the row to the skill table of every README, update the skill and scenario counts, and describe the change in `CHANGELOG.md`.
 
 API facts come from the source of the pinned `pumpkin-plugin-api` crate or from a run, never from memory. A failing check gets a cause, not a looser check. The full rules are in [`CLAUDE.md`](CLAUDE.md).
 

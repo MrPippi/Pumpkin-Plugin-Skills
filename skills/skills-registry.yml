@@ -1,4 +1,4 @@
-version: "0.12.1"
+version: "0.12.2"
 updated: "2026-12-31"
 description: "Pumpkin Plugin Skills 技能索引：Pumpkin（Rust 寫的 Minecraft 伺服器）WebAssembly 插件開發 / Skill index for WebAssembly plugins of Pumpkin, the Minecraft server written in Rust"
 
@@ -6,7 +6,7 @@ description: "Pumpkin Plugin Skills 技能索引：Pumpkin（Rust 寫的 Minecra
 # A skill is listed here only once its folder, template and checks exist.
 skills:
   - id: pumpkin-project-setup
-    version: "1.1.2"
+    version: "1.1.3"
     status: active
     category: project
     description: "建立能編譯、能被 Pumpkin 載入的最小 Rust 插件專案（wasm 元件），並排查載入失敗與舊版升級 / Scaffold a minimal Rust plugin that compiles to a WebAssembly component and loads on Pumpkin; diagnose load failures and upgrade from the previous API"
@@ -116,7 +116,7 @@ skills:
       - "CommandNode"
 
   - id: pumpkin-events
-    version: "1.0.3"
+    version: "1.0.4"
     status: active
     category: events
     description: "註冊事件處理器來修改、取消或觀察事件（聊天、加入、破壞方塊），了解 blocking 的意義與實際執行順序 / Register event handlers that edit, cancel or observe events (chat, join, block break), with what blocking means and the order handlers really run in"
@@ -366,7 +366,7 @@ skills:
       - "set_health"
 
   - id: pumpkin-particles-sounds
-    version: "1.0.0"
+    version: "1.0.1"
     status: active
     category: effects
     description: "播放音效與顯示粒子：只給一位玩家或給附近所有人、停止音效、有顏色的粉塵粒子（要自己組額外資料） / Play sounds and show particles: for one player or everyone nearby, stopping sounds, and coloured dust particles (which need hand-built extra data)"
@@ -434,7 +434,7 @@ skills:
       - "CraftItemEvent"
 
   - id: pumpkin-mobs-ai
-    version: "1.0.2"
+    version: "1.0.3"
     status: active
     category: mobs
     description: "生成生物並控制行為：跟隨、等待、導航、鎖定目標，在生物身上存資料讓它重啟後還認得；自訂 AI goal 在目前的伺服器上不會執行 / Spawn mobs and control them: follow, wait, navigate, target, and data on the mob that survives a restart; custom AI goals never run on the current server"

@@ -109,7 +109,7 @@ checks of its task and fails this one. The reference solution passes all of them
 | `countdown` | checks added, prompt unchanged | The repeating task not cancelled on `stop` (double pace afterwards); the players collected once at the start |
 | `saved-data` | prompt extended | A note kept in the world's custom data, which is not read back after a restart; approval lines for `pumpkin.toml` that the server does not accept |
 | `chat-and-blocks` | unchanged | Already caught before: relying on `EventPriority` for the order of handlers; rewriting a message without looking at `cancelled` |
-| `shop-menu` | unchanged | What is left needs steps the test client does not have: dragging, number keys, a full inventory when paying, the cancel button |
+| `shop-menu` | unchanged | What is left needed steps the test client did not have on that day: dragging, number keys, a full inventory when paying, the cancel button |
 
 What this does not say:
 
@@ -316,8 +316,8 @@ Open before the first trial (kept for the record; both are now addressed):
 - whether both conditions may read the web. With `cargo` only, the condition without skills has no
   way to learn the API except from the crate source that `cargo` downloads.
 
-Also still true: `node scripts/eval-score.mjs --self-test` accepts the reference solution of all eleven
-tasks and rejects the unsolved starting project of `upgrade-from-0-2`.
+Also still true: `node scripts/eval-score.mjs --self-test` accepts the reference solution of every
+task and rejects the unsolved starting project of `upgrade-from-0-2`.
 
 Results are added here as they are, including runs that fail and tasks on which the skills make no
 difference.

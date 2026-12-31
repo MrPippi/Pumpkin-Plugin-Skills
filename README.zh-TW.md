@@ -31,13 +31,13 @@ npx skills add MrPippi/Pumpkin-Plugin-Skills
 接著用白話告訴你的 AI 程式設計工具：「加一個 /shop 指令，打開拿不走東西的箱子選單」。
 
 > [!NOTE]
-> **非官方專案。** 本專案與 Pumpkin 專案、Mojang、Microsoft 無關，也未獲其背書。Pumpkin 仍在早期開發，插件 API 每個版本都可能變動，所以技能固定對應一個版本：Pumpkin 0.3.1。情境數量是 v0.12.0 的數字。
+> **非官方專案。** 本專案與 Pumpkin 專案、Mojang、Microsoft 無關，也未獲其背書。Pumpkin 仍在早期開發，插件 API 每個版本都可能變動，所以技能固定對應一個版本：Pumpkin 0.3.1。情境數量是 v0.12.2 的數字。
 
 ## 這些數字代表什麼
 
 Pumpkin 是用 Rust 寫的 Minecraft 伺服器，插件是 WebAssembly 元件。技能給 AI 程式設計工具三樣它自己找不準的東西：伺服器接受的建置設定、插件 API 各個呼叫的實際行為，以及 API 不會回報的錯誤。
 
-- **量到的差別是建置設定。** 在我們自己的小規模評測中，沒有技能的 agent 在 18 個專案裡有 11 個設定成伺服器不會載入的編譯目標，之後換一批題目再測是 21 個有 9 個。有技能時每個專案都載入成功。
+- **量到的差別是建置設定。** 在我們自己的小規模評測中，沒有技能的 agent 在 18 個專案裡有 11 個設定成伺服器不會載入的編譯目標，之後換一批題目再測是 21 個有 9 個。這兩次評測裡，有技能的專案全部載入成功；第三次則是 12 個有 1 個沒載入，因為它要求了測試伺服器沒有給的檔案權限。
 - **不是程式碼寫得比較好。** 雙方都被告知編譯目標之後，沒有技能的 agent 也寫得出能用的插件，但回合數與花費大約是兩倍。
 - **樣本小、只測一個模型、題目是我們自己出的。** 方法、數字、評分器出過的錯與限制見 [`eval/RESULTS.md`](eval/RESULTS.md)。
 
@@ -87,7 +87,7 @@ flowchart LR
 
 實機檢查不看結束碼：插件載入失敗時 Pumpkin 伺服器照常啟動，結束碼仍是 0。部分情境是對照組（例如故意放入壞掉的 `.wasm`），檢查器必須把它判定為失敗。
 
-腳本需要 Node.js 22 以上，不需要任何 npm 套件；只有 [`verify/bedrock-client/`](verify/bedrock-client) 的 Bedrock 客戶端用到。編譯需要 rustup 的 stable 工具鏈與上表的編譯目標。實機檢查可在 Linux x64 與 Windows x64 執行（`targets.json` 有固定伺服器執行檔的平台）。在 Linux 上，這個版本的伺服器需要 glibc 2.43 以上（Ubuntu 26.04；在 24.04 上無法啟動）。前三層在每次變更時都會由 GitHub Actions 執行（[`skills-compile.yml`](.github/workflows/skills-compile.yml)、[`skills-runtime.yml`](.github/workflows/skills-runtime.yml)）。玩家這一層有自己的 workflow（[`skills-client.yml`](.github/workflows/skills-client.yml)），每週一次、手動觸發、以及測試客戶端變更時執行：有玩家參與的情境偶爾會自己失敗，所以不擋每一次變更。Bedrock 這一層同樣有自己的 [`skills-bedrock.yml`](.github/workflows/skills-bedrock.yml)。
+腳本需要 Node.js 22 以上，不需要任何 npm 套件；只有 [`verify/bedrock-client/`](verify/bedrock-client) 的 Bedrock 客戶端用到。編譯需要 rustup 的 stable 工具鏈與上表的編譯目標。實機檢查可在 Linux x64 與 Windows x64 執行（`targets.json` 有固定伺服器執行檔的平台）。在 Linux 上，這個版本的伺服器需要 glibc 2.43 以上（Ubuntu 26.04；在 24.04 上無法啟動）。GitHub Actions 在每次變更時執行靜態與編譯兩層（[`skills-compile.yml`](.github/workflows/skills-compile.yml)），在技能、腳本或 `verify/` 變更時執行伺服器這一層（[`skills-runtime.yml`](.github/workflows/skills-runtime.yml)）。玩家這一層有自己的 workflow（[`skills-client.yml`](.github/workflows/skills-client.yml)），每週一次、手動觸發、以及測試客戶端變更時執行：有玩家參與的情境偶爾會自己失敗，所以不擋每一次變更。Bedrock 這一層同樣有自己的 [`skills-bedrock.yml`](.github/workflows/skills-bedrock.yml)。
 
 **沒有跑過的部分**寫在每個技能最後的表格裡，區分「測試客戶端跑過」與 `not run`。這裡沒有任何內容是在真正的遊戲客戶端上看過的：檢查讀的是伺服器送出的內容，不是畫面實際的樣子。
 
@@ -202,9 +202,9 @@ Pumpkin-Plugin-Skills/
 │   ├── runtime/scenarios.json    # 實機情境，從伺服器記錄判定
 │   ├── client/                   # 測試客戶端與需要玩家操作的情境
 │   ├── bedrock-client/           # 無介面的 Bedrock 客戶端與它的情境
-│   └── fixtures/                 # 故意寫壞或用舊版 API 的插件（對照組）
+│   └── fixtures/                 # 測試用插件：故意寫壞、用舊版 API，或逐一試 API 呼叫
 ├── eval/                         # 評測：同樣的題目，有技能與沒有技能的結果比較
-├── scripts/                      # 靜態檢查、編譯範本、實機檢查、玩家情境檢查、評測
+├── scripts/                      # 靜態檢查、編譯範本、實機檢查、玩家情境檢查、評測、發布前檢查
 ├── targets.json                  # 版本的唯一來源
 ├── CHANGELOG.md
 └── CLAUDE.md                     # 供在此倉庫工作的 AI 代理使用的維護者指引
@@ -232,7 +232,7 @@ Pumpkin-Plugin-Skills/
    node scripts/bedrock-check.mjs --install  # Bedrock player scenarios; Node.js 24
    ```
 
-6. 在每份 README 的技能表各加一列、更新技能數量，並在 `CHANGELOG.md` 說明變更。
+6. 在每份 README 的技能表各加一列、更新技能數量與情境數量，並在 `CHANGELOG.md` 說明變更。
 
 API 的事實一律來自固定版本 `pumpkin-plugin-api` 的 crate 原始碼或實際執行，不憑記憶。測試失敗要找原因，不可放寬檢查。完整規則記載於 [`CLAUDE.md`](CLAUDE.md)。
 

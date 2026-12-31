@@ -3,6 +3,30 @@
 Notable changes to the skills and their verification. Versions of the skill collection are the
 `version` of `skills/skills-registry.yml`.
 
+## 0.12.2 - 2026-12-31
+
+### Added
+
+- `scripts/release-check.mjs`, to be run before a release: state of the tree and of the workflows on
+  `main`, links, newer releases of what is pinned, and a list of what has to be read by hand.
+  `CLAUDE.md` describes the steps of a release.
+- `check-skills.mjs` compares the scenario counts and the version in every README, the first entry of
+  this file and the task list of the evaluation with the files they describe, and requires a
+  checklist and a verification status in every skill.
+- `pumpkin-project-setup` 1.1.3: a checklist and a verification status, which it was the only skill
+  to lack.
+
+### Fixed
+
+- The READMEs named the wrong version beside the scenario counts, said that every project written with
+  the skills loaded (one of run 6 did not), that the server check runs on every change, and that all
+  test plugins are broken or outdated on purpose.
+- `pumpkin-events` 1.0.4 names the fourth event that was run. `pumpkin-mobs-ai` 1.0.3 and
+  `pumpkin-particles-sounds` 1.0.1 no longer give "one test client" as the reason why something was
+  not run.
+- `eval/README.md`, `eval/RESULTS.md` and `eval-generate.mjs` had old task counts and an old limit of the
+  test client.
+
 ## 0.12.1 - 2026-12-31
 
 ### Changed

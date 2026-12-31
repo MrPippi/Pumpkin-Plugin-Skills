@@ -238,7 +238,7 @@ impl EventHandler<PlayerInteractEntityEvent> for Wait {
 | A second pet made elsewhere: one is left when both are near | played by the test client |
 | Another plugin cancels the spawn: the player is told | played by the test client |
 | One right click: two events on a cow, one on a villager; the hand; a cancelled click has no `PlayerInteractAtEntityEvent` | played by the test client with separate test code |
-| Clicking somebody else's pet | not run: needs two players |
+| Clicking somebody else's pet | not run |
 | Stopping the server while the owner is online | not run |
 | Bedrock: `/pet` and `/pet dismiss` answer | played by the Bedrock test client; what the pet looks like and clicking it are not run |
 | `set_attribute_base`, `set_equipment`, `set_health` | run: the server reports the new values. Their effect on a client was not checked |

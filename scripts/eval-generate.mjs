@@ -6,7 +6,8 @@
  *   node scripts/eval-generate.mjs [--tasks a,b] [--conditions skills,none] [--repeat 3] [--model sonnet] [--out DIR] [--give-target]
  *
  * THIS SPENDS MONEY: every run is a Claude Code session (`claude -p`) billed to the plan or API
- * key `claude` is logged in to. Default: 3 tasks x 2 conditions x 3 repeats = 18 sessions.
+ * key `claude` is logged in to. Default: every task x 2 conditions x 3 repeats; --dry-run counts
+ * the sessions.
  *
  * Each run gets a new folder outside this repository: the task's starting project when it has
  * one, and for the `skills` condition every skill copied to .claude/skills/<id>/ (the layout
