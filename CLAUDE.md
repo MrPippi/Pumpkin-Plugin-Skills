@@ -74,6 +74,7 @@ node scripts/check-skills.mjs            # 靜態檢查，不需要 Rust
 node scripts/compile-templates.mjs       # 需要 rustup stable 與 targets.json 的編譯目標
 node scripts/runtime-check.mjs           # Linux x64（glibc 2.43 以上）或 Windows x64；先跑過 compile-templates
 node scripts/client-check.mjs --build    # 玩家情境；--build 會編譯 verify/client（需要它的 nightly 工具鏈）
+node scripts/client-check.mjs --part=2/6 # 只跑六份中的第二份；CI 用六台機器各跑一份，一台一次只跑一個情境（機器太忙時玩家會失敗）
 node scripts/bedrock-check.mjs --install  # Bedrock 玩家情境；Node 24；--install 在 verify/bedrock-client 跑 npm ci
 ```
 
