@@ -250,7 +250,7 @@ again each time; no agent session was repeated.
 
 4. **The test client clicks twice.** Grading of run 6: `floating-text` 0/3 without skills, all three
    for counting one right click twice. The library of the test client sends two equal packets for the
-   main hand. The vanilla client (read from the code of 26.3, the nearest version at hand) sends one
+   main hand. The vanilla client (read from the code of 26.4.1) sends one
    packet for each hand, and only the main hand's for an `Interaction` entity. The three plugins count
    the main hand and are right. Graded again with a client that sends one packet, in a copy outside
    this repository: 3/3 in both conditions. Since then `!click` sends what the vanilla client sends.

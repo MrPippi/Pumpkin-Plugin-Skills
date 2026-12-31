@@ -148,6 +148,7 @@ description: "中文說明。English description with trigger phrases."
 
 - 需要玩家操作才能驗證的行為（選單點擊、玩家下指令、聊天、挖方塊）寫在 `verify/client/scenarios.json`，由 `verify/client/` 的測試客戶端執行；
   客戶端的情境寫在 `verify/client/src/scenarios.rs`，只用 azalea 的高階 API，不手寫協定封包。
+  唯一例外是 `mobs.rs` 的 `right_click`（右鍵點實體）：azalea 的 `entity_interact` 固定把主手的封包送兩次，和原版不同，所以自己送 `ServerboundInteract`。
 - 伺服器以離線模式啟動（`online_mode = false`、`encryption = false`），只監聽 `127.0.0.1`。
 - Bedrock 客戶端是另一套，見下面的「Bedrock 檢查」；Java 玩家情境的伺服器一律關閉 Bedrock。
 - 客戶端需要 nightly（`verify/client/rust-toolchain.toml` 固定日期）。nightly 自己的 `cargo` 在開發機上會卡住不動
@@ -176,7 +177,9 @@ description: "中文說明。English description with trigger phrases."
   印出 `CLIENT CRAFT offers <物品>|nothing`、`CLIENT CRAFT then offers ...`（拿完之後的產物格）與 `CLIENT OWNS ...`。
   `smelt` 的三行是熔爐種類、材料、燃料，印出 `CLIENT SMELT result ...`；斷言「沒有作用」時一定要有原版配方的對照情境。要開工作台或熔爐的情境設 `spawn_protection = 0`。
 - 生物情境 `mobs`（`verify/client/src/mobs.rs`）：同 `chat`，另外 `!see` 印出 20 格內看得到的生物（`CLIENT SEES <n> mob(s)`，再每隻一行：種類、座標、`name=`、`baby`、`sheared` 等），
-  `!click` 右鍵、`!hit` 攻擊最近的一隻（伺服器只接受約 4 格內）。玩家剛從很遠處傳送回來時客戶端的位置還沒更新，`!see` 會是 0 隻：先再傳送一次（`/mob aside`）再看。
+  `!click` 右鍵、`!hit` 攻擊最近的一隻（伺服器只接受約 4 格內）。`!click` 照原版 26.4.1 客戶端：主手、副手各送一次，
+  點 `Interaction` 或村民只送主手（上鞍的豬、手持飼料也該如此，沒有模擬）；升級版本時要重新確認。
+  玩家剛從很遠處傳送回來時客戶端的位置還沒更新，`!see` 會是 0 隻：先再傳送一次（`/mob aside`）再看。
   `health` 只有伺服器送過才準，沒送過時一律是 1.0，不要拿來斷言。生物會自己走動：要比對座標就先 `clear`、`halt`（或 `freeze`）。
 - 客戶端從加入那一刻起，把伺服器送來的畫面內容印成 `CLIENT SHOW ...`（計分板目標、顯示欄位、分數、標題、副標題、動作列、Tab 列表、Boss 條），以及狀態效果（`CLIENT SHOW effect <效果> amplifier <n> for <ticks> ticks`、`... removed`）、
   飛行能力（`CLIENT SHOW abilities flying=<bool> can_fly=<bool>`）、隊伍（`CLIENT SHOW team <名稱> added|changed|removed|joined by|left by ...`）、

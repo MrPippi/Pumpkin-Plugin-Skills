@@ -4460,7 +4460,7 @@
       ]
     },
     {
-      "id": "probe-mob-one-click-for-each-hand",
+      "id": "probe-mob-click-events",
       "skills": [
         "pumpkin-mobs-ai"
       ],
@@ -4472,7 +4472,7 @@
       "client": "mobs",
       "say": [
         "/mob floor",
-        "/mob cow",
+        "/mob villager",
         "/mob clear",
         "/mob halt",
         "/mob freeze",
@@ -4482,18 +4482,35 @@
         "!click",
         "/mob clicks",
         "!hit",
-        "/mob clicks"
+        "/mob clicks",
+        "/mob hands",
+        "/mob cow",
+        "/mob clear",
+        "/mob halt",
+        "/mob freeze",
+        "/mob here",
+        "~10",
+        "!click Cow",
+        "/mob clicks",
+        "/mob hands",
+        "/mob noclick",
+        "!click Cow",
+        "/mob clicks",
+        "/mob hands"
       ],
       "setup": [],
       "expect": "pass",
       "output": [
         "^CLIENT CHAT mob clicks: 0$",
+        "^CLIENT CHAT mob clicks: 1$",
         "^CLIENT CHAT mob clicks: 2$",
-        "^CLIENT CHAT mob clicks: 3$"
+        "^CLIENT CHAT mob hands: main 1 off 0$",
+        "^CLIENT CHAT mob clicks: 4$",
+        "^CLIENT CHAT mob hands: main 2 off 1$",
+        "^CLIENT CHAT mob clicks: 6$"
       ],
-      "log": [
-        "event click at with hand 0",
-        "event click at with hand 1"
+      "absent": [
+        "^CLIENT CHAT mob hands: main (3|2 off 2)"
       ]
     },
     {
@@ -5340,8 +5357,8 @@
       "setup": [],
       "expect": "pass",
       "output": [
-        "^CLIENT CHAT show clicked: .* box=1x1 used=true hit=false$",
-        "^CLIENT CHAT show clicked: .* box=1x1 used=true hit=true$"
+        "^CLIENT CHAT show clicked: .* box=1x1 used=true hit=false events=1$",
+        "^CLIENT CHAT show clicked: .* box=1x1 used=true hit=true events=2$"
       ],
       "log": [
         "event click EntityInteractionAction::InteractAt on Some\\(EntityType::Interaction\\)",

@@ -74,13 +74,14 @@ fn describe(entity: &EntityRef) -> Outcome<String> {
     Ok(line)
 }
 
-/// Sends what the vanilla client sends for a right click, read from its code (26.3): a packet for the
-/// main hand, and one for the off hand unless the entity took the first. An `Interaction` entity
-/// always takes it, an animal does not take an empty hand. `Client::entity_interact` of azalea sends
+/// Sends what the vanilla client sends for a right click, read from its code (26.4.1): a packet for the
+/// main hand, and one for the off hand unless the entity took the first. An `Interaction` entity and
+/// a villager take it, an animal does not take an empty hand. A saddled pig or food in the hand would
+/// also count as taken, which is not imitated. `Client::entity_interact` of azalea sends
 /// two packets for the main hand instead, which no player does.
 fn right_click(bot: &Client, entity: &EntityRef) -> Outcome<()> {
     let entity_id = *entity.component::<MinecraftEntityId>()?;
-    let takes_it = **entity.component::<EntityKindComponent>()? == EntityKind::Interaction;
+    let takes_it = matches!(**entity.component::<EntityKindComponent>()?, EntityKind::Interaction | EntityKind::Villager);
     let hands: &[InteractionHand] = if takes_it { &[InteractionHand::MainHand] } else { &[InteractionHand::MainHand, InteractionHand::OffHand] };
     for hand in hands {
         bot.write_packet(ServerboundInteract {

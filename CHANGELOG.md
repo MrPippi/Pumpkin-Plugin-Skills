@@ -3,7 +3,7 @@
 Notable changes to the skills and their verification. Versions of the skill collection are the
 `version` of `skills/skills-registry.yml`.
 
-## 0.12.0 - 2026-12-30
+## 0.12.0 - 2026-12-31
 
 ### Added
 
@@ -33,8 +33,8 @@ Notable changes to the skills and their verification. Versions of the skill coll
 ### Fixed
 
 - The Java test client sent two packets for the main hand on every right click on an entity. It now
-  sends what the vanilla client sends: one for each hand, and only one to an `Interaction` entity.
-  `pumpkin-mobs-ai` said that every right click arrives as two equal events; it can be two, one for
+  sends what the vanilla client sends: one for each hand, and only one to an `Interaction` entity
+  or a villager. `pumpkin-mobs-ai` said that every right click arrives as two equal events; it can be two, one for
   each hand, and the skill now names the event that tells the hand.
 - `world-probe-what-is-saved` expected a path with `/` in a log line and failed on Windows.
 - The check scripts end after all their output is written. Before, a failed run lost the rest of its

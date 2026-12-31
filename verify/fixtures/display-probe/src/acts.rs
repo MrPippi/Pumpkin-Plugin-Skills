@@ -1,5 +1,7 @@
 //! What each word after `/show` does. Each kind of display has one place on the platform.
 
+use std::sync::atomic::Ordering;
+
 use pumpkin_plugin_api::{
     BillboardMode, EntityDisplayExt, ItemDisplayMode, ItemStack, Player, Server, TextComponent, TextDisplayEntityExt, TransformationBuilder, World,
     host::{
@@ -206,7 +208,10 @@ pub async fn act(word: &str, player: Option<Player>, _server: Server) -> Result<
             found.sort();
             format!("{} [{}]", found.len(), found.join(" | "))
         }
-        "clicked" => describe(&one(&world, EntityType::Interaction)?).await,
+        "clicked" => {
+            let entity = describe(&one(&world, EntityType::Interaction)?).await;
+            format!("{entity} events={}", crate::CLICKS.load(Ordering::Relaxed))
+        }
         "remove" => {
             one(&world, EntityType::TextDisplay)?.remove();
             "removed".to_string()

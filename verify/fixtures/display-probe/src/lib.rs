@@ -2,6 +2,8 @@
 //! reports. It is no negative control: it must load.
 mod acts;
 
+use std::sync::atomic::{AtomicU32, Ordering};
+
 use pumpkin_plugin_api::{
     Context, Plugin, PluginMetadata, Result, Server, TextComponent,
     command::{Command, CommandError, CommandNode, CommandSender, ConsumedArgs},
@@ -12,6 +14,9 @@ use pumpkin_plugin_api::{
 };
 
 const USE: &str = concat!(env!("CARGO_PKG_NAME"), ":use");
+
+/// How many clicks and hits on an entity arrived: part of the answer of `/show clicked`.
+pub static CLICKS: AtomicU32 = AtomicU32::new(0);
 
 struct Act(&'static str);
 
@@ -29,6 +34,7 @@ struct Watch;
 impl EventHandler<PlayerInteractEntityEvent> for Watch {
     async fn handle(&self, _server: Server, event: EventRef<'_, PlayerInteractEntityEvent>) {
         let Ok(click) = event.get() else { return };
+        CLICKS.fetch_add(1, Ordering::Relaxed);
         let entity = click.player.get_world().get_entity_by_id(click.entity_id);
         tracing::info!("event click {:?} on {:?}", click.action, entity.map(|entity| entity.get_type()));
     }

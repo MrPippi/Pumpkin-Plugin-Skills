@@ -56,7 +56,7 @@ reports the text, item, size and rotation it received.
 | `\n` in the text starts a new line | | run (text received), the look not run |
 | The default `BillboardMode::Fixed` has one front side | `BillboardMode::Center` turns the text to each viewer | run (value received), the look not run |
 | No display can be clicked. Only an `Interaction` entity can, and it is invisible | Put one around the item or text | Interaction run; displays: how the vanilla client behaves, not run |
-| One right click on an `Interaction` entity arrives as one `PlayerInteractEntityEvent`, a hit as one with the action `Attack`. For a Java player's right click `PlayerInteractAtEntityEvent` follows | Handle one of the two events, see below | run; that the vanilla client sends one packet was read from its code (26.3) |
+| One right click on an `Interaction` entity arrives as one `PlayerInteractEntityEvent`, a hit as one with the action `Attack`. For a Java player's right click `PlayerInteractAtEntityEvent` follows | Handle one of the two events, see below | run; that the vanilla client sends one packet was read from its code (26.4.1) |
 | `get_entities_in_box` returns only what is in loaded chunks | "Not found" does not mean it is gone | run |
 | Bedrock Edition has no display entities. The server sends them under their Java names | Give Bedrock players the same information in another way | the name was read by a Bedrock client; that nothing is drawn is not run |
 

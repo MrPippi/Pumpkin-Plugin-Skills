@@ -1,5 +1,5 @@
 version: "0.12.0"
-updated: "2026-12-30"
+updated: "2026-12-31"
 description: "Pumpkin Plugin Skills 技能索引：Pumpkin（Rust 寫的 Minecraft 伺服器）WebAssembly 插件開發 / Skill index for WebAssembly plugins of Pumpkin, the Minecraft server written in Rust"
 
 # The only list of skills. Layout rules: scripts/lib/registry.mjs. Checked by scripts/check-skills.mjs.
@@ -434,7 +434,7 @@ skills:
       - "CraftItemEvent"
 
   - id: pumpkin-mobs-ai
-    version: "1.0.0"
+    version: "1.0.1"
     status: active
     category: mobs
     description: "生成生物並控制行為：跟隨、等待、導航、鎖定目標，在生物身上存資料讓它重啟後還認得；自訂 AI goal 在目前的伺服器上不會執行 / Spawn mobs and control them: follow, wait, navigate, target, and data on the mob that survives a restart; custom AI goals never run on the current server"

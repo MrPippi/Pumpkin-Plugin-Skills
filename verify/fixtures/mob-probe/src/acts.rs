@@ -386,5 +386,5 @@ pub const WORDS: &[&str] = &[
     "floor", "cow", "sheep", "zombie", "husk", "villager", "creeper", "slime", "golem", "stand", "far", "where", "spot", "moved", "count", "remove",
     "name", "glow", "shield", "health", "hurt", "kill", "speed", "scale", "helmet", "freeze", "thaw", "clear", "hunt", "wander",
     "stare", "flee", "target", "untarget", "who", "goal", "errand", "rest", "goals", "walk", "follow", "walking", "halt", "pink",
-    "baby", "smith", "charge", "big", "mark", "marked", "id", "hold", "aside", "corner", "opposite", "away", "up", "here", "back", "stray", "zombiehunt", "nospawn", "nodamage", "clicks",
+    "baby", "smith", "charge", "big", "mark", "marked", "id", "hold", "aside", "corner", "opposite", "away", "up", "here", "back", "stray", "zombiehunt", "nospawn", "nodamage", "noclick", "clicks", "hands",
 ];
