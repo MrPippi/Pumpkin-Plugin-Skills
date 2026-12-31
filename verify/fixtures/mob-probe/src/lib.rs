@@ -11,7 +11,7 @@ use pumpkin_plugin_api::{
     commands::CommandHandler,
     events::{
         EntityDamageEvent, EntityDeathEvent, EntityRemoveEvent, EntitySpawnEvent, EntityTargetEvent, EventHandler, EventPriority, EventRef,
-        PlayerInteractEntityEvent,
+        PlayerInteractAtEntityEvent, PlayerInteractEntityEvent,
     },
     permission::{Permission, PermissionDefault},
     register_plugin,
@@ -122,6 +122,13 @@ impl EventHandler<PlayerInteractEntityEvent> for Watch {
     }
 }
 
+impl EventHandler<PlayerInteractAtEntityEvent> for Watch {
+    async fn handle(&self, _server: Server, event: EventRef<'_, PlayerInteractAtEntityEvent>) {
+        let Ok(click) = event.get() else { return };
+        tracing::info!("event click at with hand {}", click.hand);
+    }
+}
+
 struct MobProbe;
 
 impl Plugin for MobProbe {
@@ -147,6 +154,7 @@ impl Plugin for MobProbe {
         context.register_event_handler::<EntityRemoveEvent, _>(Watch, EventPriority::Normal, true);
         context.register_event_handler::<EntityTargetEvent, _>(Watch, EventPriority::Normal, true);
         context.register_event_handler::<PlayerInteractEntityEvent, _>(Watch, EventPriority::Normal, true);
+        context.register_event_handler::<PlayerInteractAtEntityEvent, _>(Watch, EventPriority::Normal, true);
 
         context.register_permission(&Permission {
             node: USE.to_string(),

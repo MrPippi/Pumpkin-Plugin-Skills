@@ -2,7 +2,7 @@
 
 use azalea::{
     EntityRef, Vec3,
-    core::entity_id::MinecraftEntityId,
+    core::{delta::LpVec3, entity_id::MinecraftEntityId},
     ecs::prelude::{With, Without},
     entity::{
         EntityKindComponent, LocalEntity, Position,
@@ -13,6 +13,7 @@ use azalea::{
         },
     },
     prelude::*,
+    protocol::packets::game::s_interact::{InteractionHand, ServerboundInteract},
     registry::builtin::{BlockKind, EntityKind},
 };
 
@@ -73,6 +74,25 @@ fn describe(entity: &EntityRef) -> Outcome<String> {
     Ok(line)
 }
 
+/// Sends what the vanilla client sends for a right click, read from its code (26.3): a packet for the
+/// main hand, and one for the off hand unless the entity took the first. An `Interaction` entity
+/// always takes it, an animal does not take an empty hand. `Client::entity_interact` of azalea sends
+/// two packets for the main hand instead, which no player does.
+fn right_click(bot: &Client, entity: &EntityRef) -> Outcome<()> {
+    let entity_id = *entity.component::<MinecraftEntityId>()?;
+    let takes_it = **entity.component::<EntityKindComponent>()? == EntityKind::Interaction;
+    let hands: &[InteractionHand] = if takes_it { &[InteractionHand::MainHand] } else { &[InteractionHand::MainHand, InteractionHand::OffHand] };
+    for hand in hands {
+        bot.write_packet(ServerboundInteract {
+            entity_id,
+            hand: *hand,
+            location: LpVec3::from(Vec3 { x: 0.0, y: 0.5, z: 0.0 }),
+            using_secondary_action: false,
+        });
+    }
+    Ok(())
+}
+
 /// What a display or interaction entity shows: `text="..." background=<argb> shows <block or item>
 /// billboard=<n> scale .. moved .. turned .. over <ticks> glides <ticks> box <width>x<height>`.
 fn describe_display(entity: &EntityRef, line: &mut String) {
@@ -130,7 +150,7 @@ pub async fn mobs(bot: &Client, lines: &[String]) -> Outcome<()> {
             return fail(format!("no mob near the player to {action}"));
         };
         match action {
-            "click" => bot.entity_interact(nearest.id()),
+            "click" => right_click(bot, nearest)?,
             "hit" => bot.attack(nearest.id()),
             // Uses the held item in its direction: a snowball flies there
             "throw" => {

@@ -56,7 +56,7 @@ reports the text, item, size and rotation it received.
 | `\n` in the text starts a new line | | run (text received), the look not run |
 | The default `BillboardMode::Fixed` has one front side | `BillboardMode::Center` turns the text to each viewer | run (value received), the look not run |
 | No display can be clicked. Only an `Interaction` entity can, and it is invisible | Put one around the item or text | Interaction run; displays: how the vanilla client behaves, not run |
-| **One right click arrives as two equal `PlayerInteractEntityEvent`s**, a hit as one with the action `Attack` | Ignore the second, see below | run, with a client that imitates the vanilla one |
+| One right click on an `Interaction` entity arrives as one `PlayerInteractEntityEvent`, a hit as one with the action `Attack`. For a Java player's right click `PlayerInteractAtEntityEvent` follows | Handle one of the two events, see below | run; that the vanilla client sends one packet was read from its code (26.3) |
 | `get_entities_in_box` returns only what is in loaded chunks | "Not found" does not mean it is gone | run |
 | Bedrock Edition has no display entities. The server sends them under their Java names | Give Bedrock players the same information in another way | the name was read by a Bedrock client; that nothing is drawn is not run |
 
@@ -150,18 +150,32 @@ at a time, since the client takes the shorter way round. To slide an entity to a
 ## Clicks
 
 ```rust
-/// One right click arrives as two equal events.
-fn is_repeat(player: &Player) -> bool {
-    let now = player.as_entity().get_ticks_lived();
-    let mut clicks = LAST_CLICK.lock().unwrap_or_else(PoisonError::into_inner);
-    let last = clicks.get_or_insert_with(HashMap::new).insert(player.get_id().to_string(), now);
-    last.is_some_and(|last| (0..CLICK_TICKS).contains(&(now - last)))
+pub struct Click;
+
+impl EventHandler<PlayerInteractEntityEvent> for Click {
+    async fn handle(&self, _server: Server, event: EventRef<'_, PlayerInteractEntityEvent>) {
+        let Ok(click) = event.get() else { return };
+        if matches!(click.action, EntityInteractionAction::Attack) {
+            return;
+        }
+        let Some(entity) = click.player.get_world().get_entity_by_id(click.entity_id) else { return };
+        if entity.as_interaction().is_none() {
+            return;
+        }
+        let Some(key) = marks::content(&entity).await else { return };
+        // Your action goes here.
+        click.player.send_system_message(TextComponent::text(&format!("This stand shows: {key}")), false);
+    }
 }
 ```
 
-The handler looks up the entity by `click.entity_id`, takes only entities with the plugin's custom
-data, and leaves the action `Attack` alone. `get_last_interaction()` of the entity tells who clicked
-last, but not when: the event is the way to react.
+One right click on an `Interaction` entity is one event. Do not filter by time: that swallows the
+second of two quick clicks. For the same click of a Java player `PlayerInteractAtEntityEvent` comes
+as well, so act in one of the two only; this one also arrives for Bedrock players. On a mob it is
+different: there one right click can be two events, one for each hand.
+
+`get_last_interaction()` of the entity tells who clicked last, but not when: the event is the way to
+react.
 
 ## Checklist
 
@@ -172,7 +186,7 @@ last, but not when: the event is the way to react.
 5. Block displays get a state id, not a block id.
 6. Text that must be readable from everywhere has `BillboardMode::Center`.
 7. A change is sent only when the content differs; movement is interpolated by the client.
-8. A click acts once.
+8. A click acts once: one of the two click events is handled, and hits are left out.
 9. Tested with a restart, and by joining again afterwards.
 
 ## Verification status

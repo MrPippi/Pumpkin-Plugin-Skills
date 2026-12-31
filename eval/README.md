@@ -25,13 +25,12 @@ Results: [`RESULTS.md`](RESULTS.md).
 | `event-world` | `pumpkin-worlds` | A world of its own with a complete platform and a border, started and stopped with players inside, the same after a restart, and the way back for a player who left the server inside |
 | `floating-text` | `pumpkin-display-entities` | Floating texts and items that are there once after a restart and look as before; one right click counts once; removing leaves nothing behind |
 | `fair-fights` | `pumpkin-combat` | PvP only when both agree, also for thrown items and without a push; a guard against death; a kill that counts when the victim dies of a fall; numbers that last over a restart |
-| `bread-shop` | `pumpkin-plugin-messaging` | A shop that takes payment through another plugin, tells a refusal from a failure, stays usable without the other plugin or after it crashed, and answers a question itself |
 
 The first seven tasks were used in the runs of `RESULTS.md` and, once both sides knew the compile target, passed almost every time without
 skills. They were then reviewed against what the skills warn about (the table "What the server
 does" of each `SKILL.md`), and `item-trade`, `block-marker`, `coins-sidebar` and `home-and-heal` were written for the skills that
-had no task. The last four tasks came with the four skills of version 0.12.0 and were
-used in run 6. For all of them:
+had no task. The last three tasks came with the three skills of version 0.12.0 and were
+used in run 6, together with `bread-shop`, which went with its skill (see `RESULTS.md`). For all of them:
 
 - For every new or extended check, a second solution was written that makes the mistake the skill
   warns about. It builds, loads and passes the other checks, and fails that check. A check no such
@@ -52,8 +51,8 @@ A task may name a file the agent has to write for the server owner (`pumpkinToml
 A player scenario may load helper plugins next to the graded one (`"with": ["state-probe"]`, a
 folder of `verify/fixtures/`). They only bring the player into the situation the task is about:
 `home-and-heal` uses one to send the player to the nether and back. The prompt does not mention
-them and the graded plugin does not need to know them. `bread-shop` is the exception: the fixture
-`coin-bank` is the other plugin the prompt describes. `fair-fights` also has a second player (`guest`).
+them and the graded plugin does not need to know them. `fair-fights` also has a second
+player (`guest`).
 
 A run **passes** when `cargo build --release` in the agent's folder produces one plugin for the
 current target, the server loads it and logs what the task expects, and every player scenario passes.
@@ -84,7 +83,7 @@ be identical in every run, and a run where they differ is dropped too.
 ## Running it
 
 Requires Claude Code logged in, Rust with the current target, Node.js, and the built test client.
-**Generation spends money**: 90 agent sessions for the default of 15 tasks, 2 conditions and 3 repeats
+**Generation spends money**: 84 agent sessions for the default of 14 tasks, 2 conditions and 3 repeats
 on Sonnet. Grading and the self-test start no agent.
 
 ```sh

@@ -578,40 +578,6 @@
       "output": [
         "^CLIENT CHAT Players cannot hurt you\\.$"
       ]
-    },
-    {
-      "id": "bank-shop-commands",
-      "skills": [
-        "pumpkin-plugin-messaging"
-      ],
-      "plugins": [
-        {
-          "template": "pumpkin-plugin-messaging/assets/shop-template"
-        },
-        {
-          "template": "pumpkin-plugin-messaging/assets/template"
-        }
-      ],
-      "say": [
-        "/coins",
-        "?^CLIENT CHAT You have 0 coins\\.$",
-        "/buy",
-        "?The bank says: not enough coins\\.",
-        "/coins-give probe 15",
-        "?^CLIENT CHAT probe has 15 coins now\\.$",
-        "/buy",
-        "?^CLIENT CHAT Enjoy your bread\\. 5 coins left\\.$"
-      ],
-      "setup": [
-        {
-          "command": "op probe",
-          "ack": "probe"
-        }
-      ],
-      "expect": "pass",
-      "output": [
-        "^CLIENT CHAT Enjoy your bread\\. 5 coins left\\.$"
-      ]
     }
   ]
 }

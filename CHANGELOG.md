@@ -18,22 +18,24 @@ Notable changes to the skills and their verification. Versions of the skill coll
 - `pumpkin-combat`: cancelling and changing damage, PvP by consent, the player behind a projectile,
   kills credited to the last attacker. It says what a death event cannot do: cancelling it saves
   nobody and loses the inventory, and its `keep_inventory` is ignored. Template `my-combat`.
-- `pumpkin-plugin-messaging`: one plugin asking another, with the contract, who may ask, the load
-  order and missing plugins. An error can be a refusal or the backtrace of a crashed plugin, so
-  refusals belong in the answer. Two templates, `my-bank` and `my-shop`.
 - Player scenarios can have a second player: `guest` in `verify/client/scenarios.json`.
 - The Java test client prints its health when the server sends it, the world border, the start and
   end of rain, and what a display or interaction entity shows; `!click <Kind>`, `!hit <Kind>` and
   `!throw <Kind>` pick the entity.
-- Fixtures `world-probe`, `display-probe`, `combat-probe`, `ipc-probe`, `ipc-peer` and `coin-bank`.
-- Evaluation tasks `event-world`, `floating-text`, `fair-fights` and `bread-shop`, one for each new
-  skill, each with a reference solution. The paid run is run 6 in `eval/RESULTS.md`: the skills saved
-  about 60 % of the cost and showed no clear difference in correctness.
-- Scenarios: 32 server, 177 Java player, 20 Bedrock player. The Bedrock scenarios were also run on
+- Fixtures `world-probe`, `display-probe` and `combat-probe`.
+- Evaluation tasks `event-world`, `floating-text` and `fair-fights`, one for each new skill, each with
+  a reference solution. The paid run is run 6 in `eval/RESULTS.md`: the skills saved about 60 % of the
+  cost and showed no clear difference in correctness. A fourth skill, `pumpkin-plugin-messaging`, was
+  measured in the same run and left out, because it saved the least.
+- Scenarios: 30 server, 173 Java player, 19 Bedrock player. The Bedrock scenarios were also run on
   Linux x64 (Ubuntu 26.04).
 
 ### Fixed
 
+- The Java test client sent two packets for the main hand on every right click on an entity. It now
+  sends what the vanilla client sends: one for each hand, and only one to an `Interaction` entity.
+  `pumpkin-mobs-ai` said that every right click arrives as two equal events; it can be two, one for
+  each hand, and the skill now names the event that tells the hand.
 - `world-probe-what-is-saved` expected a path with `/` in a log line and failed on Windows.
 - The check scripts end after all their output is written. Before, a failed run lost the rest of its
   report when the output went through a pipe, as on GitHub Actions, with the failed scenario in it.

@@ -43,8 +43,8 @@ becomes its body, and `stop` becomes `stop_navigation`.
 
 ## Example 3: "Right-clicking the NPC opens the shop twice"
 
-One right click arrives as two events. Opening a menu, paying or toggling in the handler happens
-twice. Do something that may be repeated:
+One right click can arrive as two events, one for each hand. Opening a menu, paying or toggling in
+the handler then happens twice. Do something that may be repeated:
 
 ```rust
         let answer = if owner == click.player.get_id().to_string() {

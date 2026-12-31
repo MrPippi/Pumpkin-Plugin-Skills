@@ -86,7 +86,8 @@ test client that walks away, clicks, hits, leaves and comes back.
 
 | Event | Fact | Checked |
 |---|---|---|
-| `PlayerInteractEntityEvent` | **One right click arrives as two equal events**, a hit as one (`action` is `Attack`). Set a state, do not toggle, and cancel both | run, with a client that imitates the vanilla one |
+| `PlayerInteractEntityEvent` | **One right click can arrive as two events that look the same**: one for the main hand, and one for the off hand when the mob did not take the first, as an animal and an empty hand. A hit is one (`action` is `Attack`). Set a state, do not toggle, and cancel both | run; that the vanilla client sends a packet for each hand was read from its code (26.3) |
+| `PlayerInteractAtEntityEvent` | Follows for each of them that was not cancelled, and names the hand: `hand` is 0 for the main hand. Java players only | run; Bedrock: source only |
 | `EntitySpawnEvent` | Can be cancelled. `entity_type` is a number as text (`"30"` for a cow), not a name: look the mob up by `entity_id` if it is needed | run |
 | `EntityDamageEvent` | Can be cancelled; also arrives for `damage()` of a plugin and for players | run |
 | `EntityDeathEvent` | `dropped_exp` is 0 even when experience drops | run |
@@ -184,8 +185,8 @@ pub async fn near(player: &Player) -> Vec<Mob> {
 ## Clicking
 
 ```rust
-/// Right-clicking a pet makes it wait. One right click arrives as two events that look the same:
-/// set a state here, never toggle one.
+/// Right-clicking a pet makes it wait. One right click can arrive as two events that look the same,
+/// one for each hand: set a state here, never toggle one.
 pub struct Wait;
 
 impl EventHandler<PlayerInteractEntityEvent> for Wait {

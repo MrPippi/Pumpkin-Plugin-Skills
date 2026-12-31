@@ -2,12 +2,8 @@
 //! itself cannot be clicked: no display entity can.
 
 use std::{
-    collections::HashMap,
     f32::consts::PI,
-    sync::{
-        Mutex, PoisonError,
-        atomic::{AtomicU8, Ordering},
-    },
+    sync::atomic::{AtomicU8, Ordering},
 };
 
 use pumpkin_plugin_api::{
@@ -24,12 +20,9 @@ use crate::{PERIOD_TICKS, answer, failed, marks, only_player};
 const ITEM_HEIGHT: f64 = 1.0;
 const BOX_WIDTH: f32 = 1.0;
 const BOX_HEIGHT: f32 = 1.6;
-/// Two clicks closer together than this many ticks are one.
-const CLICK_TICKS: i32 = 4;
 
 /// Eighths of two full turns: a rotation is only back at the same four numbers after two.
 static STEP: AtomicU8 = AtomicU8::new(0);
-static LAST_CLICK: Mutex<Option<HashMap<String, i32>>> = Mutex::new(None);
 
 async fn place(player: &Player, item: ItemStack) -> Option<()> {
     let world = player.get_world();
@@ -78,14 +71,6 @@ pub fn turn(entity: &Entity) {
     display.set_transformation(TransformationBuilder::new().left_rotation(0.0, half_angle.sin(), 0.0, half_angle.cos()).build());
 }
 
-/// One right click arrives as two equal events.
-fn is_repeat(player: &Player) -> bool {
-    let now = player.as_entity().get_ticks_lived();
-    let mut clicks = LAST_CLICK.lock().unwrap_or_else(PoisonError::into_inner);
-    let last = clicks.get_or_insert_with(HashMap::new).insert(player.get_id().to_string(), now);
-    last.is_some_and(|last| (0..CLICK_TICKS).contains(&(now - last)))
-}
-
 pub struct Click;
 
 impl EventHandler<PlayerInteractEntityEvent> for Click {
@@ -99,10 +84,8 @@ impl EventHandler<PlayerInteractEntityEvent> for Click {
             return;
         }
         let Some(key) = marks::content(&entity).await else { return };
-        if !is_repeat(&click.player) {
-            // Your action goes here.
-            click.player.send_system_message(TextComponent::text(&format!("This stand shows: {key}")), false);
-        }
+        // Your action goes here.
+        click.player.send_system_message(TextComponent::text(&format!("This stand shows: {key}")), false);
     }
 }
 

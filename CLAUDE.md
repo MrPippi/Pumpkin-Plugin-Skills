@@ -211,9 +211,6 @@ description: "中文說明。English description with trigger phrases."
 - 需要兩位玩家的情境用 `guest`（`{ client, say }`）：第二個客戶端叫 `guest`，在 `setup` 之前加入，印出的行以 `GUEST` 開頭。兩邊各跑各的，只能用 `~<tick>` 對時；
   被打的人會被擊退到打不到的地方，要連打時先傳送回來。`!throw <種類>` 朝目標丟出手上的物品，目標要在 4 格以外，太近會變成右鍵點擊它。
 - 客戶端每次收到生命值都會印 `CLIENT SHOW health <生命> food <飢餓>`。
-- `verify/fixtures/ipc-probe/` 與 `ipc-peer/` 是一對：`/ipc <動作>` 向 `ipc-peer` 傳一則訊息並印出回覆，`/say-to <插件> <文字>` 可以對任何插件（例如範本的 `my-bank`）傳文字。
-  `ipc-peer` 的 `panic` 會讓它自己當掉，用來看其他插件收到什麼。
-- `verify/fixtures/coin-bank/` 是評測題 `bread-shop` 描述的另一個插件：保管金幣並回答 `take <數量> <玩家>`，`/bank-give <數量>` 給金幣，`/bank-break` 讓它之後每次收到訊息都崩潰。
 
 ## Bedrock 檢查（bedrock-check）
 
@@ -239,7 +236,7 @@ description: "中文說明。English description with trigger phrases."
 
 ## 評測（eval）
 
-- `eval-generate.mjs` 每次執行都會啟動付費的 `claude -p` 工作階段（預設 15 任務 × 2 條件 × 3 次 = 90 次）。
+- `eval-generate.mjs` 每次執行都會啟動付費的 `claude -p` 工作階段（預設 14 任務 × 2 條件 × 3 次 = 84 次）。
   **未經使用者明確同意不可執行**；`--dry-run` 只列出清單，可以隨時跑。
 - `eval-score.mjs --self-test` 不花錢：用參考解答（技能範本改名，或任務的 `reference/`）驗證評分器，
   並確認未解的起始專案會被判失敗。改了任務、評分器或範本之後都要跑。

@@ -47,8 +47,8 @@ half, take the id from the list of the block's states instead.
 
 Request: "Right-clicking the floating item should open my shop."
 
-- Keep `Click` as it is and put the call that opens the menu where the message is sent. It stands
-  behind `is_repeat`, otherwise the menu opens twice.
+- Keep `Click` as it is and put the call that opens the menu where the message is sent. Do not also
+  open it from `PlayerInteractAtEntityEvent`, which comes for the same click.
 - Tell stands apart by their content, or store a shop name next to it in the same namespace.
 - The box is an entity: it takes clicks and hits meant for whatever is behind it. Keep it as small
   as the item.

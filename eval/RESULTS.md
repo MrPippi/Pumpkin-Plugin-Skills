@@ -224,6 +224,9 @@ Average of the three sessions, with skills / without:
 - One run apart in `fair-fights` is no evidence that `pumpkin-combat` makes plugins more correct, and
   the other three tasks show no difference. What the run shows is less work, most of all for
   `event-world` and `floating-text`.
+- `pumpkin-plugin-messaging` was left out of the collection after this run: no difference in
+  correctness and the smallest saving, 0.11 USD a session. Its task `bread-shop` went with it. Both
+  can be restored from commit `7c8ecf6`.
 
 ## Errors of the grader found while grading
 
@@ -250,8 +253,9 @@ again each time; no agent session was repeated.
    main hand. The vanilla client (read from the code of 26.3, the nearest version at hand) sends one
    packet for each hand, and only the main hand's for an `Interaction` entity. The three plugins count
    the main hand and are right. Graded again with a client that sends one packet, in a copy outside
-   this repository: 3/3 in both conditions. **Not fixed here yet**: `one-click-counts-once` still
-   fails such a plugin.
+   this repository: 3/3 in both conditions. Since then `!click` sends what the vanilla client sends.
+   `one-click-counts-once` passes a plugin that counts the main hand, and fails one that counts both
+   click events of the server.
 
 The self-test did not catch the second error: it accepts the reference solutions, and a reused
 plugin of a reference is still a correct plugin.

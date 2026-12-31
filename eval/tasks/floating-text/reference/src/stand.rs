@@ -24,12 +24,9 @@ use crate::{PERIOD_TICKS, answer, failed, marks, only_player};
 const ITEM_HEIGHT: f64 = 1.0;
 const BOX_WIDTH: f32 = 1.0;
 const BOX_HEIGHT: f32 = 1.6;
-/// Two clicks closer together than this many ticks are one.
-const CLICK_TICKS: i32 = 4;
 
 /// Eighths of two full turns: a rotation is only back at the same four numbers after two.
 static STEP: AtomicU8 = AtomicU8::new(0);
-static LAST_CLICK: Mutex<Option<HashMap<String, i32>>> = Mutex::new(None);
 /// How often each item was clicked, by the UUID of its box.
 static COUNTS: Mutex<Option<HashMap<String, u32>>> = Mutex::new(None);
 
@@ -80,14 +77,6 @@ pub fn turn(entity: &Entity) {
     display.set_transformation(TransformationBuilder::new().left_rotation(0.0, half_angle.sin(), 0.0, half_angle.cos()).build());
 }
 
-/// One right click arrives as two equal events.
-fn is_repeat(player: &Player) -> bool {
-    let now = player.as_entity().get_ticks_lived();
-    let mut clicks = LAST_CLICK.lock().unwrap_or_else(PoisonError::into_inner);
-    let last = clicks.get_or_insert_with(HashMap::new).insert(player.get_id().to_string(), now);
-    last.is_some_and(|last| (0..CLICK_TICKS).contains(&(now - last)))
-}
-
 pub struct Click;
 
 impl EventHandler<PlayerInteractEntityEvent> for Click {
@@ -100,7 +89,7 @@ impl EventHandler<PlayerInteractEntityEvent> for Click {
         if entity.as_interaction().is_none() {
             return;
         }
-        if marks::content(&entity).await.is_none() || is_repeat(&click.player) {
+        if marks::content(&entity).await.is_none() {
             return;
         }
         let count = {
