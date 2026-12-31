@@ -259,7 +259,7 @@ skills:
       - "count_item"
 
   - id: pumpkin-world-blocks
-    version: "1.0.1"
+    version: "1.0.2"
     status: active
     category: world
     description: "讀取、放置與移除方塊，讓伺服器與玩家看到的一致：方塊座標、更新旗標、放置後確認、方塊狀態 / Read, place and remove blocks so that server and players agree: block positions, update flags, reading back, block states"

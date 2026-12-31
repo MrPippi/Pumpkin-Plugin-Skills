@@ -16,14 +16,21 @@ Notable changes to the skills and their verification. Versions of the skill coll
 - `pumpkin-project-setup` 1.1.3: a checklist and a verification status, which it was the only skill
   to lack.
 
+### Changed
+
+- The Java test client uses azalea 0.18.0 from crates.io, the first release for Minecraft 26.4.1, in
+  place of a commit of its main branch. The code is the same.
+
 ### Fixed
 
+- Scenarios that start by taking an item from the player's inventory (`drag-carried`, crafting) could
+  look before the item had arrived. The test client now waits for it.
 - The READMEs named the wrong version beside the scenario counts, said that every project written with
   the skills loaded (one of run 6 did not), that the server check runs on every change, and that all
   test plugins are broken or outdated on purpose.
 - `pumpkin-events` 1.0.4 names the fourth event that was run. `pumpkin-mobs-ai` 1.0.3 and
   `pumpkin-particles-sounds` 1.0.1 no longer give "one test client" as the reason why something was
-  not run.
+  not run. `pumpkin-world-blocks` 1.0.2 says that other worlds were not run with its template.
 - `eval/README.md`, `eval/RESULTS.md` and `eval-generate.mjs` had old task counts and an old limit of the
   test client.
 
