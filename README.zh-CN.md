@@ -17,7 +17,7 @@
 <table>
 <tr>
 <td align="center"><h3>16</h3>个技能，各附一个<br>完整的 Cargo 项目</td>
-<td align="center"><h3>222</h3>个在真实服务器上运行的场景<br>30 服务器 · 173 Java 玩家 · 19 Bedrock 玩家</td>
+<td align="center"><h3>223</h3>个在真实服务器上运行的场景<br>30 服务器 · 174 Java 玩家 · 19 Bedrock 玩家</td>
 <td align="center"><h3>21/21 对 12/21</h3>服务器能加载的项目，<br>有技能与没有技能</td>
 </tr>
 </table>

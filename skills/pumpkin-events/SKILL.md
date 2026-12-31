@@ -51,6 +51,7 @@ by a test client that chats and mines.
 | The third argument of `register_event_handler` (`blocking`) decides whether the handler may change the event | `true`: `set` and `update` work. `false`: they return an error and the event is unchanged | run |
 | `event.get()` returns a copy | Changing the copy does nothing. Write it back with `set`, or use `update` | run |
 | Handlers registered with `true` run one at a time, in the order they were registered | The order of the lines in `on_load` is the order of execution | run |
+| **Between plugins the handlers of the plugin that was loaded first run first.** Plugins load in the order in which the system lists the folder: by file name on Windows, in no fixed order on Linux. The same two plugins changed places between two Linux machines | Do not count on seeing an event before or after another plugin. To see what all of them left, register with `false` | run |
 | `EventPriority` does not reorder handlers | Four handlers registered as `Lowest`, `Highest`, `Normal`, `High` ran in exactly that order. Do not rely on priority | run |
 | Handlers registered with `false` run after all the others | They see the final event, including `cancelled` | run |
 | A cancelled event still reaches every later handler | There is no "ignore cancelled" option. Check `cancelled` yourself | run |
@@ -215,6 +216,7 @@ impl EventHandler<PlayerChatEvent> for Audit {
 | A protected block stays for a normal player, breaks for an operator, breaks without the plugin | played by the test client |
 | Inside spawn protection the event does not fire | played by the test client |
 | Handlers run in registration order whatever their priority; an observer cannot edit | played by the test client with a separate test plugin |
+| Two plugins with a handler for the same event, loaded in either order | played by the test client with separate test code (`EntityDamageEvent`) |
 | Whether other players receive the edited chat text | not run: the test client does not print player chat |
 | `unregister_event_handler` | not run |
 | Breaks without a player (`player` is `None`) | not run |

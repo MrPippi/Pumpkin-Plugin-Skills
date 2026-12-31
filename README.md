@@ -17,7 +17,7 @@ English · [繁體中文](README.zh-TW.md) · [简体中文](README.zh-CN.md) ·
 <table>
 <tr>
 <td align="center"><h3>16</h3>skills, each with a<br>complete Cargo project</td>
-<td align="center"><h3>222</h3>scenarios on a real server<br>30 server · 173 Java player · 19 Bedrock player</td>
+<td align="center"><h3>223</h3>scenarios on a real server<br>30 server · 174 Java player · 19 Bedrock player</td>
 <td align="center"><h3>21/21 vs 12/21</h3>projects the server loaded,<br>with and without the skills</td>
 </tr>
 </table>

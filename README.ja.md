@@ -17,7 +17,7 @@
 <table>
 <tr>
 <td align="center"><h3>16</h3>スキル。それぞれに<br>完全な Cargo プロジェクト付き</td>
-<td align="center"><h3>222</h3>実際のサーバーで実行するシナリオ<br>サーバー 30 · Java プレイヤー 173 · Bedrock プレイヤー 19</td>
+<td align="center"><h3>223</h3>実際のサーバーで実行するシナリオ<br>サーバー 30 · Java プレイヤー 174 · Bedrock プレイヤー 19</td>
 <td align="center"><h3>21/21 対 12/21</h3>サーバーが読み込めたプロジェクト数<br>(スキルあり / なし)</td>
 </tr>
 </table>

@@ -66,6 +66,19 @@ impl EventHandler<EntityDamageEvent> for Watch {
     }
 }
 
+/// Runs after the handlers of every plugin, whichever was loaded first, and sees what they left.
+struct Last;
+
+impl EventHandler<EntityDamageEvent> for Last {
+    async fn handle(&self, server: Server, event: EventRef<'_, EntityDamageEvent>) {
+        let Ok(hit) = event.get() else { return };
+        if hit.target_world.get_entity_by_id(hit.entity_id).is_none_or(|entity| entity.get_position().1 < 190.0) {
+            return;
+        }
+        tracing::info!("event last damage {} {:?} {:.1}", name(&server, &hit.target_world, hit.entity_id), hit.damage_type, hit.damage);
+    }
+}
+
 impl EventHandler<EntityDamageByEntityEvent> for Watch {
     async fn handle(&self, server: Server, event: EventRef<'_, EntityDamageByEntityEvent>) {
         let Ok(hit) = event.get() else { return };
@@ -256,6 +269,7 @@ impl Plugin for CombatProbe {
         context.register_event_handler::<PlayerInteractEntityEvent, _>(Watch, EventPriority::Lowest, true);
         context.register_event_handler::<ProjectileHitEvent, _>(Watch, EventPriority::Lowest, true);
         context.register_event_handler::<EntityDamageEvent, _>(Watch, EventPriority::Lowest, true);
+        context.register_event_handler::<EntityDamageEvent, _>(Last, EventPriority::Normal, false);
         context.register_event_handler::<EntityDamageByEntityEvent, _>(Watch, EventPriority::Lowest, true);
         context.register_event_handler::<EntityDamageByBlockEvent, _>(Watch, EventPriority::Lowest, true);
         context.register_event_handler::<EntityKnockbackEvent, _>(Watch, EventPriority::Lowest, true);

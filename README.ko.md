@@ -17,7 +17,7 @@
 <table>
 <tr>
 <td align="center"><h3>16</h3>개의 스킬, 각각<br>완전한 Cargo 프로젝트 포함</td>
-<td align="center"><h3>222</h3>개의 실제 서버 시나리오<br>서버 30 · Java 플레이어 173 · Bedrock 플레이어 19</td>
+<td align="center"><h3>223</h3>개의 실제 서버 시나리오<br>서버 30 · Java 플레이어 174 · Bedrock 플레이어 19</td>
 <td align="center"><h3>21/21 대 12/21</h3>서버가 로드한 프로젝트,<br>스킬을 쓴 경우와 쓰지 않은 경우</td>
 </tr>
 </table>

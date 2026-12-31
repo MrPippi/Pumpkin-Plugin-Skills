@@ -72,7 +72,7 @@ test client that walks away, clicks, hits, leaves and comes back.
 | **Goals are not saved.** After a restart the mob has the normal behaviour of its kind back | Clear them again, see `prepare` below | run |
 | `get_id()` changes when the mob is loaded again, `get_uuid()` does not | Keep the UUID, or no list at all. Entity handles are for the moment | run |
 | A mob in a chunk that is not loaded is in none of the lists, and `get_entity_by_uuid` returns `None` | "Not found" does not mean dead | run |
-| After a restart a mob can be found far below the floor it stood on. This happened in 2 of 6 runs with mobs that could move, and in none with a disabled AI | Disable the AI when nobody uses the mob, as the template does when the owner leaves | run; the cause is not known |
+| **When the server starts again, mobs can sink into the floor they stood on**, before its blocks hold them. Seen in 3 of 36 runs with several servers on four cores. In each of the three, 12 to 15 animals of the world died in the same seconds; the player was unharmed by it. It was never seen with a disabled AI | Disable the AI when nobody uses the mob, as the template does when the owner leaves. A mob that has to stay awake: store its place on it and teleport it back | run; the cause in the server is not known |
 | `remove()` deletes without drops or a death; `damage()` with a large amount kills, with drops | | run |
 
 ## Seen by players
