@@ -157,8 +157,8 @@ description: "中文說明。English description with trigger phrases."
 - 客戶端需要 nightly（`verify/client/rust-toolchain.toml` 固定日期）。nightly 自己的 `cargo` 在開發機上會卡住不動
   （試過兩個日期），所以 `--build` 用 stable 的 `cargo` 搭配 nightly 的 `rustc`，並移除 `RUSTUP_TOOLCHAIN`
   （azalea 的 build script 靠它判斷是否 nightly）。不要直接在 `verify/client` 下 `cargo build`。
-- azalea 是 git 相依，固定到 `main` 的一個 commit（`verify/client/Cargo.toml` 的 `rev`）：crates.io 上的版本只會講 Minecraft 26.4 的協定（778），
-  目前的 Pumpkin release 是 26.4.1（779），協定不合時伺服器直接斷線、每個情境都逾時。crates.io 出了支援該協定的版本就換回固定版本號。
+- azalea 固定到 crates.io 的 `=0.18.0`（Minecraft 26.4.1，協定 779，與目前的 Pumpkin release 相同）。協定不合時伺服器直接斷線、每個情境都逾時；
+  crates.io 還沒有對應版本時，才暫時固定到 azalea `main` 的一個 commit。
   升級 Pumpkin 時先比對伺服器啟動記錄的 `Protocol <n>` 與 azalea 的 `PROTOCOL_VERSION`。
 - 在 Windows x64 與 Linux x64（WSL）跑過。0.3.1 的 Linux 執行檔需要 glibc 2.43：Ubuntu 24.04 上每個情境都是「伺服器沒啟動」，要用 26.04。CI 是獨立的 `skills-client.yml`：每週一次、手動觸發、測試客戶端或其執行腳本變更時才跑，
   不掛在每次技能變更上（玩家情境偶爾會自己失敗）。Linux 上把 repo 複製到 Linux 檔案系統再跑，不要直接用 `/mnt/` 下的工作目錄：

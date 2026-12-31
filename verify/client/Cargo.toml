@@ -6,7 +6,6 @@ description = "Test client for the runtime checks: joins the test server, opens 
 publish = false
 
 [dependencies]
-# No crates.io release speaks the protocol of the pinned Pumpkin release yet (Minecraft 26.4.1),
-# so this is one commit of the main branch. Go back to a crates.io version when one is published.
-azalea = { git = "https://github.com/azalea-rs/azalea", rev = "6b785f8fedd1f83e460d7020cbb3e3674b29ee8d" }
+# The release must speak the protocol of the pinned Pumpkin release (Minecraft 26.4.1)
+azalea = "=0.18.0"
 tokio = { version = "1.54", features = ["macros", "rt-multi-thread", "time"] }
