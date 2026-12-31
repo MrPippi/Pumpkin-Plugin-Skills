@@ -17,7 +17,7 @@ use azalea::{
     registry::{builtin::ItemKind, item::ItemStack},
 };
 
-use crate::steps::{Outcome, expect_item, fail, own_slot_with, own_slots, owned, run_command, screen, wait_closed, wait_for_screen};
+use crate::steps::{Outcome, expect_item, fail, own_slots, owned, run_command, screen, wait_closed, wait_for_screen, wait_own_slot_with};
 
 /// The slot of the button in both menus: the bread of the dialog, the diamond of the fixture.
 const BUTTON: usize = 4;
@@ -128,7 +128,7 @@ async fn drag(bot: &Client, opened: &ContainerHandleRef) {
 }
 
 async fn drag_over(bot: &Client, opened: &ContainerHandleRef, kind: QuickCraftKind, slots: &[u16]) {
-    // azalea 0.17.0 has no `From` for this variant
+    // azalea 0.18.0 has no `From` for this variant
     let step = |status| ClickOperation::QuickCraft(QuickCraftClick { kind: kind.clone(), status });
     opened.click(step(QuickCraftStatus::Start));
     for &slot in slots {
@@ -169,7 +169,7 @@ pub async fn menu_op(bot: &Client, lines: &[String]) -> Outcome<()> {
 pub async fn drag_carried(bot: &Client, lines: &[String]) -> Outcome<()> {
     let [menu, operation] = lines else { return fail("expected a menu and drag or keep") };
     let own = screen(bot)?;
-    own.left_click(own_slot_with(bot, ItemKind::Emerald)?);
+    own.left_click(wait_own_slot_with(bot, ItemKind::Emerald).await?);
     bot.wait_ticks(SETTLE_TICKS).await;
     let command = if menu == "shop" { "shop" } else { "unsafe" };
     let opened = run_command(bot, command, 0).await?;

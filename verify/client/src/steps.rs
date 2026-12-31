@@ -87,6 +87,18 @@ pub fn own_slot_with(bot: &Client, kind: ItemKind) -> Outcome<usize> {
     found.map(|(index, _, _)| *index).ok_or_else(|| format!("the player holds no {kind:?}").into())
 }
 
+/// As `own_slot_with`, for the first look into the inventory. The word that the setup is done comes
+/// as chat, and can overtake the items the setup gave, which the server sends with its next tick.
+pub async fn wait_own_slot_with(bot: &Client, kind: ItemKind) -> Outcome<usize> {
+    for _ in 0..PATIENCE_TICKS {
+        if let Ok(slot) = own_slot_with(bot, kind) {
+            return Ok(slot);
+        }
+        bot.wait_ticks(1).await;
+    }
+    own_slot_with(bot, kind)
+}
+
 pub fn expect_owned(bot: &Client, kind: ItemKind, expected: i32) -> Outcome<()> {
     let found = owned(bot, kind)?;
     if found == expected { Ok(()) } else { fail(format!("expected to hold {expected} {kind:?}, holds {found}")) }
