@@ -5576,7 +5576,7 @@
         ]
       },
       "log": [
-        "event player-death guest \"guest .*fell"
+        "event last damage guest\\(20\\.0\\) DamageType::Fall 37\\.0"
       ]
     },
     {

@@ -17,6 +17,8 @@ Notable changes to the skills and their verification. Versions of the skill coll
 - `combat-fall-alone-does-not-kill` failed when the template was loaded before the probe, which then
   logged the damage the template had already lowered. It now checks the damage after all plugins, and
   the new `probe-combat-fall-kills` shows that the same fall kills without the template.
+- `combat-fall-after-a-hit-is-a-kill` could fail in the same way: the template had already changed the
+  death message that the probe logged. It now checks the damage of the fall instead.
 - `probe-mob-goals-return-after-restart` failed when the mob had sunk through the platform while the
   server started. It brings the mob back before it looks at what the mob does,
   and the player stands farther away, so that the mob does not kill the player first.
