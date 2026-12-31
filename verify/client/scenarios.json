@@ -5575,7 +5575,7 @@
         ]
       },
       "log": [
-        "event player-death guest \"guest .*fell"
+        "event damage guest\\(20\\.0\\) DamageType::Fall 37\\.0"
       ]
     },
     {
@@ -5613,7 +5613,7 @@
         "hit the ground"
       ],
       "log": [
-        "event damage probe\\(20\\.0\\) DamageType::Fall 3\\d\\.0"
+        "event damage probe\\(20\\.0\\) DamageType::Fall (?:37|19)\\.0"
       ]
     },
     {

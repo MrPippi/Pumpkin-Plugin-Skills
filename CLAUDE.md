@@ -166,6 +166,8 @@ description: "中文說明。English description with trigger phrases."
   情境可用 `output`（必須出現）、`absent`（不可出現）、`log`（伺服器記錄必須出現）、`rootToml`（`pumpkin.toml` 最上層設定）、
   `pumpkinToml`（附加在 `pumpkin.toml` 後面）、`rejoin`（同一位玩家再加入；`restart: true` 會先重啟伺服器，各次的樣式只比對該次的記錄）。
 - 客戶端在收到 ready 訊號後才印聊天訊息：玩家加入當下送出的訊息看不到，要用伺服器記錄驗證。
+- 情境放了兩個插件時，誰先載入由檔案系統決定，每台機器不同（`EventPriority` 不影響），先載入的插件先收到事件。測試插件印出的事件內容可能已被範本改過，
+  斷言要兩種順序都成立；Linux 上用 `TMPDIR=/dev/shm` 可以跑到相反的順序。
 - 通用情境 `inventory`：同 `chat`，結束時把玩家持有的每一格印成 `CLIENT OWNS <物品> x<數量>`。
 - 選單情境（`menu-op`、`drag-carried`、`buy-and-count`，見 `verify/client/src/menu_ops.rs`）把地上看得到的物品印成 `CLIENT DROPPED <物品> x<count>`。
   世界本身偶爾會掉物品，斷言要指名物品種類，不可用「地上沒有任何物品」。物品有沒有移動，一律看之後重開的選單（內容由伺服器送出），不看客戶端點擊時的預測。
